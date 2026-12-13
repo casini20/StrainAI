@@ -65,7 +65,13 @@ function rank({data,base,D,RANGE,saved=[]}){
  const cur=evaluate(recs,base),usePaths=recs.filter(hasPath).length>=15;
  const need=N>=60;
  const fit=(rs,keep,mode)=>{const minKeep=Math.max(8,Math.ceil(rs.length*keep));
-  return climb(rs,base,RANGE,r=>{const e=evaluate(rs,r);return e.kept<minKeep?-Infinity:mode==='steady'?Math.min(e.half[0],e.half[1]):e.pnl},eps,usePaths)};
+  const score=r=>{const e=evaluate(rs,r);return e.kept<minKeep?-Infinity:mode==='steady'?Math.min(e.half[0],e.half[1]):e.pnl};
+  /* one greedy climb can get stuck, so also start from each of the best single changes and keep the best end point */
+  const keys=[...Object.keys(TUNE),...(usePaths?['tp','sl','trail']:[])],first=[];
+  for(const k of keys)for(const v of(TUNE[k]?grid(k,rs,RANGE,base[k]):EXITS[k])){if(v===base[k])continue;const sc=score({...base,[k]:v});if(sc>-Infinity)first.push({k,v,sc})}
+  first.sort((a,b)=>b.sc-a.sc);const starts=[base],used=new Set();for(const f of first){if(used.has(f.k))continue;used.add(f.k);starts.push({...base,[f.k]:f.v});if(starts.length>=5)break}
+  let best=null;for(const st of starts){const r=climb(rs,st,RANGE,score,eps,usePaths),sc=score(r);if(!best||sc>best.sc)best={r,sc}}
+  return best.r};
  const found=[];
  if(need){
   found.push({name:'Best on your trades',note:'The rules with the best result on everything collected so far.',rules:fit(recs,0.4)});
@@ -75,13 +81,16 @@ function rank({data,base,D,RANGE,saved=[]}){
   const singles=[];for(const k of[...Object.keys(TUNE),...(usePaths?['tp','sl','trail']:[])])for(const v of(TUNE[k]?grid(k,recs,RANGE,base[k]):EXITS[k])){if(v===base[k])continue;
    const e=evaluate(recs,{...base,[k]:v});if(e.kept>=Math.max(8,Math.ceil(N*0.4)))singles.push({k,v,gain:e.pnl-cur.pnl})}
   singles.sort((a,b)=>b.gain-a.gain);const two=[];for(const s of singles){if(s.gain<=eps)break;if(!two.some(x=>x.k===s.k))two.push(s);if(two.length===2)break}
-  if(two.length)found.push({name:'Smallest change',note:'Only the '+two.length+' rule change'+(two.length>1?'s':'')+' that helped most.',rules:{...base,...Object.fromEntries(two.map(s=>[s.k,s.v]))}})}
+  if(two.length)found.push({name:'Smallest change',note:'Only the '+two.length+' rule change'+(two.length>1?'s':'')+' that helped most.',rules:{...base,...Object.fromEntries(two.map(s=>[s.k,s.v]))}})
+  /* "Best on your trades" must never be beaten by another suggestion that is allowed to take as few trades */
+  const b0=found[0],mk=Math.max(8,Math.ceil(N*0.4));let bp=evaluate(recs,b0.rules).pnl;
+  for(const f of found){if(f===b0||f.name==='Steadiest')continue;const e=evaluate(recs,f.rules);if(e.kept>=mk&&e.pnl>bp){bp=e.pnl;b0.rules=f.rules}}}
  /* does the method work? Three times: fit on the older trades, then look at the next stretch the fit never saw. All three must win. */
  let valid=null;
  if(N>=60){const folds=[];for(const f of[0.55,0.7,0.85]){const c=Math.floor(N*f),e=Math.min(N,c+Math.ceil(N*0.15)),tr=recs.slice(0,c),te=recs.slice(c,e),bt=fit(tr,0.4),a=evaluate(te,bt),b=evaluate(te,base);
    folds.push({test:te.length,gain:a.pnl-b.pnl,kept:a.kept})}
   const total=folds.reduce((x,f)=>x+f.gain,0);
-  valid={folds,gain:total,test:folds.reduce((x,f)=>x+f.test,0),ok:folds.every(f=>f.gain>A*0.005&&f.kept>=Math.max(4,f.test*0.3))&&total>A*0.05}}
+  valid={folds,gain:total,test:folds.reduce((x,f)=>x+f.test,0),ok:folds.every(f=>f.gain>A*0.01&&f.kept>=Math.max(4,f.test*0.3))&&total>A*0.07}}
  const all=[{id:'now',name:'Your rules now',note:'What this sandbox uses at the moment.',rules:base,kind:'now'},
   ...found.map(f=>({...f,kind:'found'})),
   ...PRESETS.map(p=>({id:p.id,name:p.name,note:p.note,rules:p.rules?{...base,...p.rules}:{...base,...pick(D)},kind:'preset'})),
@@ -93,8 +102,9 @@ function rank({data,base,D,RANGE,saved=[]}){
  const list=[...seen.values()].map(s=>{const h=hash(s.rules),e=evaluate(recs,{...base,...s.rules});
   return{id:s.id||'f'+h,name:s.name,note:s.note,kind:s.kind,rules:s.rules,changes:diff(base,{...base,...s.rules}),n:e.n,kept:e.kept,pnl:e.pnl,avg:e.avg,win:e.win,gain:e.pnl-cur.pnl,paths:e.paths,
    unmeasured:unmeasured(recs,s.rules,base),isNow:same(s.rules,base),alias:s.alias||'',aliasId:s.aliasId||''}});
+ const mk2=Math.max(8,Math.ceil(N*0.4));for(const x of list)x.trust=x.unmeasured.length?'unmeasured':x.kept<mk2?'few':'ok';
  const nowIdx=list.findIndex(s=>s.isNow);if(nowIdx>=0){list[nowIdx].kind='now';list[nowIdx].name='Your rules now'}
- list.sort((a,b)=>(a.kind==='now'?-1:0)-(b.kind==='now'?-1:0)||b.pnl-a.pnl);
+ const tr=x=>x.trust==='ok'?0:1;list.sort((a,b)=>(a.kind==='now'?-1:0)-(b.kind==='now'?-1:0)||tr(a)-tr(b)||b.pnl-a.pnl);
  return{sets:list,trades:N,enough:need,validated:valid,exitsReplayed:usePaths,spread:A,now:cur}}
 
 /* the one set that auto-pick would switch to, or null: validated method, measurable, and a clear gain over the current rules */
