@@ -248,6 +248,10 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .rv{padding:10px 0 10px 10px;border-top:1px solid var(--ln);font-size:13px;border-left:2px solid transparent}.rv.cur{border-left-color:var(--up)}.rv .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rv .rh small{font-size:11px}
 .rv .ch{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.rv .ch span{border:1px solid var(--ln2);padding:2px 7px;font:11px "IBM Plex Mono",monospace}.rv .rr{font-size:12px;overflow-wrap:anywhere}
 .sc{border:1px solid var(--ln2);border-radius:12px;padding:12px 14px;margin:10px 0}.sc.now{border-color:var(--up)}.sc .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.sc .ch{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.sc .ch span{border:1px solid var(--ln2);padding:2px 7px;font:11px "IBM Plex Mono",monospace}.sc p{margin:4px 0;font-size:12.5px}.sc .dact{margin-top:10px}
+.sc .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.sc .st div{border:1px solid var(--ln);border-radius:8px;padding:6px 9px}.sc .st small{display:block;font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mu,#888)}.sc .st b{font-size:15px}
+.sc .bd{font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;border:1px solid var(--ln2);border-radius:20px;padding:2px 8px;color:var(--mu,#888)}.sc .bd.on{border-color:var(--up);color:var(--up)}
+.sc .ct{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}.sc .ct th{text-align:left;font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mu,#888);font-weight:400;padding:3px 6px}.sc .ct td{padding:4px 6px;border-top:1px solid var(--ln)}
+.sc .wn{font-size:12px;color:#e0a43a;margin:6px 0}.sh{margin:20px 0 4px;font:11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase}.sh small{text-transform:none;letter-spacing:0;color:var(--mu,#888);font-size:11px;margin-left:6px}
 .auto{display:flex;gap:8px;align-items:center;margin:10px 0 2px;font-size:13px}.auto input{width:auto}
 .trader h2{margin:0 0 6px;font-size:15px;font-weight:600}.trader p{margin:4px 0}.trader pre{margin:12px 0 0;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11.5px "IBM Plex Mono",monospace;color:var(--mu)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
@@ -1027,18 +1031,24 @@ function spaint(){const el=g('dlgb'),r=RSV;let h='<h3>Rule sets</h3>';
  if(rserr)h+=`<p class="dn">${esc(rserr)}</p>`;
  else if(!r)h+='<p class="mu">Loading…</p>';
  else{
-  h+=`<p class="mu">Every set is replayed over the ${r.trades} trades your bots have made. A trade a set would have refused does not count; the others count with the result they had${r.exitsReplayed?'; exits (take profit, stop loss, trailing stop) are replayed from saved price paths':''}. It can only judge coins the bots really bought: it can say "stricter would have been better", never "looser".</p>`;
+  h+=`<p class="mu">Each card shows what <b>would have happened</b> if this sandbox had used that set of rules on the ${r.trades} trades your bots have made. Trades a set would have refused are left out; the others keep the result they had${r.exitsReplayed?', and exits (take profit, stop loss, trailing stop) are replayed from saved price paths':''}. It only knows coins your bots really bought, so it can show that <b>stricter</b> would have been better, never <b>looser</b>.</p>`;
   h+=!r.enough?`<p class="mu"><b>No suggestions yet</b>: ${r.trades} of ${r.need} trades collected. The ready-made sets below are still measured.</p>`
    :r.validated&&r.validated.ok?`<p class="mu"><b class="up">Suggestions passed a test</b>: fitted on older trades, the method beat your rules on all 3 newer stretches it had not seen.</p>`
    :`<p class="mu"><b class="dn">Suggestions did not pass the test</b>: fitted on older trades, the method did not clearly beat your rules on newer ones. Treat them as ideas. Auto-pick will not switch.</p>`;
   h+=`<label class="auto"><input id="aut" type="checkbox"${r.auto.on?' checked':''}> Auto-pick the best rule set for this sandbox</label><p class="mu" style="font-size:12px;margin:2px 0 8px">Looks every few minutes after 25 new trades. Switches at most once a day, only when the test passed and the gain is clear. Every switch shows under "Rule changes".${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}${r.auto.on&&r.auto.next?' Next switch would be: <b>'+esc(r.auto.next)+'</b>.':''}</p>`;
-  h+=r.sets.map(s=>`<div class="sc${s.now?' now':''}"><div class="rh"><b>${esc(s.now?'Your rules now'+(s.alias?' ('+s.alias+')':''):s.name)}</b><small class="mu">${s.now?'in use':s.kind==='found'?'suggested':s.kind==='saved'?'saved by you':'ready-made'}</small></div>
+  const card=(s,i)=>{const lab=s.now?'IN USE NOW':s.kind==='found'?'SUGGESTED':s.kind==='saved'?'SAVED BY YOU':'READY-MADE';
+   const stat=(l,v,c)=>`<div><small>${l}</small><b${c?' class="'+c+'"':''}>${v}</b></div>`;
+   const warn=s.trust==='few'?'<p class="wn">Only '+s.kept+' trades would have passed, so this result says little.</p>':s.trust==='unmeasured'?'<p class="wn">Looser than any past trade ('+esc(s.unmeasured.join(', '))+'), so it cannot be measured. The result ignores that.</p>':'';
+   return `<div class="sc${s.now?' now':''}"><div class="rh"><b>${esc(s.now?'Your rules now'+(s.alias?' ('+s.alias+')':''):s.name)}</b><span class="bd${s.now?' on':''}">${lab}</span></div>
    ${s.note&&!s.now?`<p class="mu">${esc(s.note)}</p>`:''}
-   ${!s.now&&s.changes.length?`<div class="ch">${s.changes.map(c=>`<span>${esc(c.name)}: ${esc(unitv(c,c.from))} → <b>${esc(unitv(c,c.to))}</b></span>`).join('')}</div>`:''}
-   <p>On past trades: would have taken <b>${s.kept} of ${s.n}</b> · ${Math.round(s.win*100)}% won · result <b class="${s.pnl>=0?'up':'dn'}">${sg(s.pnl)}</b>${s.now?'':` · <b class="${s.gain>=0?'up':'dn'}">${sg(s.gain)}</b> vs your rules now`}</p>
-   ${s.unmeasured.length?`<p class="mu">Not measurable: looser than any past trade (${esc(s.unmeasured.join(', '))}). The number above ignores that.</p>`:''}
-   ${s.kept<Math.max(8,s.n*0.2)&&!s.now?'<p class="mu">Very few trades would pass, so the result says little.</p>':''}
-   ${s.now&&!s.aliasId?'':`<div class="dact">${s.kind==='saved'||s.aliasId?`<button data-del="${esc(s.aliasId||s.id)}">Delete</button>`:''}${s.now?'':`<button class="p" data-use="${esc(s.id)}" data-n="${esc(s.name)}">Use in this sandbox</button>`}</div>`}</div>`).join('');
+   <div class="st">${stat('Trades it takes',s.kept+' of '+s.n)}${stat('Won',Math.round(s.win*100)+'%')}${stat('Result',sg(s.pnl),s.pnl>=0?'up':'dn')}${s.now?'':stat('Compared to now',sg(s.gain),s.gain>=0?'up':'dn')}</div>
+   ${!s.now&&s.changes.length?`<table class="ct"><tr><th>Rule</th><th>Now</th><th>This set</th></tr>${s.changes.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(unitv(c,c.from))}</td><td><b>${esc(unitv(c,c.to))}</b></td></tr>`).join('')}</table>`:''}
+   ${warn}
+   ${s.now&&!s.aliasId?'':`<div class="dact">${s.kind==='saved'||s.aliasId?`<button data-del="${esc(s.aliasId||s.id)}">Delete</button>`:''}${s.now?'':`<button class="p" data-use="${esc(s.id)}" data-n="${esc(s.name)}">Use in this sandbox</button>`}</div>`}</div>`};
+  const now=r.sets.filter(s=>s.now),good=r.sets.filter(s=>!s.now&&s.trust==='ok'),weak=r.sets.filter(s=>!s.now&&s.trust!=='ok');
+  h+=now.map(card).join('');
+  h+=`<h4 class="sh">Ranked by result on your past trades</h4>`+(good.length?good.map(card).join(''):'<p class="mu">No other set takes enough of your past trades to be compared fairly.</p>');
+  if(weak.length)h+=`<h4 class="sh">Less reliable <small>too few trades, or cannot be measured</small></h4>`+weak.map(card).join('');
  }
  h+='<div class="dact"><button id="rssv">Save my rules as a set</button><button id="rsx" class="p">Close</button></div>';
  el.innerHTML=h}
