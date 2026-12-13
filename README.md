@@ -111,16 +111,18 @@ Before buying, the bot refuses a coin when, among other things, the biggest pool
 
 If Jupiter cannot quote a held coin, the bot shows it as worth nothing and keeps trying. In practice mode, after 5 minutes without any quote it is closed as a total loss (**could not be sold**). With real money it stays open until it can be sold.
 
-## Migrating coins (pump.fun)
-When a pump.fun coin sells out its bonding curve, it moves (migrates) to its own pool. For a few minutes there is then no price, or a nonsense one, and the old pool empties. That looks like -100% or a rug pull, but it is not.
+## Coins with no price, and migrating coins (pump.fun)
+Jupiter sometimes has no price for a coin you hold. The most common cause is a pump.fun coin that sold out its bonding curve and is moving (migrating) to its own pool: for a few minutes there is no price, or a nonsense one, and the old pool empties. That looks like -100% or a rug pull, but it is not.
 
-The bot checks this on the chain: right after buying it looks at the coin's bonding curve, and when a held coin later suddenly looks like -100% (no price, more than 80% gone in one look, or its pool shrinking) it looks again. If the curve was still open after the buy and is now complete, the coin is migrating. The bot then:
-- holds: no stop loss, trailing stop, liquidity-drop or time-limit sale while it migrates. **Stop** (sell everything) still tries to sell.
-- keeps showing the last real price, with a yellow **MIGRATING** label on the position.
-- sends a phone notification if it is on.
-- goes back to normal as soon as the coin trades on its new pool. If the real price is then below your stop loss, it sells right away.
+A missing price is never treated as "worth nothing" and never as a stop loss. The bot keeps the last real price, makes no exit decision, and carries on when a price comes back.
+- A quote more than 80% below the last one only counts after it shows up twice, at least 2.5 seconds apart. A real crash is sold within seconds; one odd quote is ignored.
+- The bot checks the coin's pump.fun bonding curve on the chain only to put a label on the position: yellow **MIGRATING** when the curve was open after the buy and is now complete, **NO PRICE** otherwise.
+- While there is no price there is no stop loss, trailing stop, liquidity-drop or time-limit sale. **Stop** (sell everything) still tries to sell.
+- As soon as the coin trades again, the normal rules apply. If the real price is below your stop loss, it sells right away.
+- In practice mode, a coin that has had no price for 15 minutes (migrating) or 5 minutes (anything else) is counted as lost. Real money never gives up by itself.
+- You get a phone notification when a coin starts migrating.
 
-After 15 minutes without a real price the normal rules apply again. Coins that are not from pump.fun, coins that had migrated before the bot bought them, and coins that crash while still on their curve are handled as before.
+The check uses `SOLANA_RPC_URL` from `.env` if you set it, otherwise Solana's free public RPC. It only recognises pump.fun migrations.
 
 ## Learning from rug pulls
 A few minutes after every losing trade the bot looks at the coin again. It counts as a rug when RugCheck marks it rugged, the pool lost 60% or more, the price fell 70% or more, or the trade itself lost at least 30% (or twice your stop loss, if that is more). It then records what happened, blocks the creator wallet, and makes **at most one** rule stricter: preferably one that would have refused that coin while refusing few earlier winners. A rule is never made stricter when the profit of the earlier winners it would have refused is more than the rug losses it would have stopped (this rug plus any earlier rugs it also catches), because on the trades so far it would have ended with less money. Sometimes there is no sensible change, and the lesson says so.
@@ -158,6 +160,21 @@ In real mode the web page is limited, see [REAL_TRADING.md](REAL_TRADING.md).
 ## Vercel
 A Vercel deployment (Framework Preset **Other**) only shows the dashboard and the view-only wallet button. It does not run a bot and cannot control your server. The functions in `api/` (Python, standard library only) serve its data; `feeds.js` mirrors them on your server. If you change one, change the other.
 
+## Rule changes: what changed and what it did
+Every time the rules a sandbox really uses change, the bot starts a new **version**: when you edit a rule, when learning tightens one, when you apply a rule set, when auto-pick switches, or when you undo a lesson. Each trade is counted in the version it was made under. Under **Lessons from rug pulls** the list **Rule changes and what they did** shows, per version, which rules changed (before to after), how many trades, the win rate and result since, and whether it is better or worse per trade than the version before (only once both have 5 trades or more). Each rule learning made stricter has an **Undo** button.
+Versions are kept in `trader-versions-<sandbox>.json`.
+
+## Rule sets and auto-pick
+Press **Rule sets** under **Lessons from rug pulls**. The bot replays every closed trade of all your sandboxes (`trader-data.json`, at most 3000, built from your existing trade history on the first start) under each set of rules: entry filters from the coin's data at the time, and take profit, stop loss, trailing stop and time limit from the saved price path (kept for new trades). It lists:
+- **Your rules now**, the ready-made **Careful**, **Default** and **Bold**, and your own saved sets
+- sets the bot found on your data: **Best on your trades**, **Steadiest**, **Most trades**, **Smallest change**
+
+Press **Use in this sandbox** to apply one. When adding a sandbox you can pick a rule set to start with. Position size, limits and learning stay each sandbox's own; applying a set clears learning's changes, so the rules in force are exactly the set (blocked creators stay).
+
+**Honest limits.** Only coins your bots really bought are in the data, so a replay can say "stricter would have been better", never "looser". Searching many rule combinations on past trades also finds luck, so the suggestions are checked three times on newer trades they were not fitted on. If they do not clearly win each time, the dialog says "Suggestions did not pass the test" and auto-pick will not switch. A synthetic test of 60 runs of pure noise fooled it once; a real signal was found about half the time. It is cautious on purpose.
+
+**Auto-pick** (on by default in practice sandboxes, off for real money; the checkbox is in the dialog) looks every 5 minutes. It needs at least 60 trades, a passed test, at least 25 new trades since its last check, and a clear gain, and switches at most once per 24 hours. Every switch shows under **Rule changes**, and you can undo it by applying another set.
+
 ## Files
 | File | What it does |
 |---|---|
@@ -170,8 +187,11 @@ A Vercel deployment (Framework Preset **Other**) only shows the dashboard and th
 | `journal.js` | Day totals for the Journal tab |
 | `store.js` | Optional: saves trades in Supabase |
 | `tunnel.js` | Optional https address: a fixed one through ngrok, or Cloudflare's quick tunnel |
+| `rulesets.js` | Ranks rule sets on your past trades; auto-pick logic |
 | `push.js` | Phone notifications for buys and sells (Web Push) |
 | `public/sw.js` | Shows those notifications on your device |
 | `public/index.html` | The dashboard |
 
 The only place for the bot wallet's private key is `.env` on your server (see REAL_TRADING.md). Never put a wallet private key, an app secret or `.env` in this repo, in the page, or in public environment variables.
+
+These files appear on your server and should be kept when you update: `trader-data.json` (trades for rule sets), `trader-versions-*.json` (rule changes) and `trader-rulesets.json` (your saved sets).

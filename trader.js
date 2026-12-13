@@ -12,7 +12,7 @@
    While running: a file named STOP blocks new buys (open positions are still sold by the rules).
    A file named SELLALL sells everything and blocks new buys. */
 'use strict';
-const fs=require('fs'),path=require('path'),crypto=require('crypto'),strategy=require('./strategy.js'),learn=require('./learn.js'),wallet=require('./wallet.js'),journal=require('./journal.js');
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),rsl=require('./rulesets.js'),strategy=require('./strategy.js'),learn=require('./learn.js'),wallet=require('./wallet.js'),journal=require('./journal.js');
 const SOL='So11111111111111111111111111111111111111112',LAM=1e9,CAIP='solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
 const ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const sol=l=>(l/LAM).toFixed(5)+' SOL',sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -103,17 +103,33 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  try{if(fs.existsSync(LEARNED))LN={...LN,...JSON.parse(fs.readFileSync(LEARNED,'utf8'))}}catch(e){throw new Error(c.learnedFile+' is damaged. Repair it, or delete it to forget the lessons.')}
  /* rules: yours. cfg: what is enforced, which is yours made stricter by the lessons */
  let rules=readRules(dir,D,c.rulesFile),shown=JSON.stringify(rules),bad='';
- const enforce=()=>Object.assign(cfg,learn.effective(rules,LN));enforce();
+ let track=null;const enforce=(src,note)=>{Object.assign(cfg,learn.effective(rules,LN));if(track)track(src,note)};enforce();
+ const readSrc=()=>{try{const j=JSON.parse(fs.readFileSync(path.join(dir,c.rulesFile),'utf8'));return typeof j._src==='string'?j._src.slice(0,120):'you'}catch(e){return'you'}};
  /* re-read while running; a broken file keeps the last good rules */
- function reload(){try{const r=readRules(dir,D,c.rulesFile),j=JSON.stringify(r);bad='';if(j!==shown){rules=r;shown=j;enforce();log('new rules: '+describe(r))}}catch(e){if(e.message!==bad)log(e.message+' · keeping the previous rules');bad=e.message}}
+ function reload(src,force){try{const r=readRules(dir,D,c.rulesFile),j=JSON.stringify(r);bad='';if(j!==shown||force){rules=r;shown=j;enforce(src||readSrc());log('new rules: '+describe(r))}}catch(e){if(e.message!==bad)log(e.message+' · keeping the previous rules');bad=e.message}}
  if(fs.existsSync(FILE)){const old=JSON.parse(fs.readFileSync(FILE,'utf8'));S={...S,...old}; /* a damaged file throws: never start over it */
   if(old.trades===undefined){S.trades=S.closed.length;S.wins=S.closed.filter(x=>x.pnl>0).length;S.buys=S.trades+S.pos.length}
   /* the journal starts from the trades still in the file; a new time zone sorts them into days again */
   if(old.days===undefined||old.tz!==c.tz){S.days=journal.build(S.closed,dayOf);S.tz=c.tz}
   if(c.real&&S.wallet!==c.wallet&&(S.pos.length||S.pending))throw new Error('The saved positions belong to another wallet. Check WALLET_ADDRESS.');S.wallet=c.wallet}
+ for(const p of S.pos)if(p.mig){p.nop=p.mig;p.nopKind='migrating';delete p.mig;delete p.migOver;delete p.migTold;delete p.curveAt;delete p.curveLast} /* positions saved by the first migration fix */
  const write=(f,data)=>{fs.writeFileSync(f+'.tmp',data);fs.renameSync(f+'.tmp',f)};
  const save=()=>write(FILE,JSON.stringify(S,null,1));
  const saveLearned=()=>write(LEARNED,JSON.stringify(LN,null,1));
+ /* Versions: every change of the rules in force (yours, a rule set, auto-pick, learning) starts a new version. Each trade is counted
+    under the version it was bought with, so the dashboard can show what each change did to the results. */
+ const VERF=path.join(dir,`trader-versions-${c.slot}.json`),VK=Object.keys(RANGE).filter(k=>k!=='learn');
+ let VER={seq:0,h:'',cur:'',list:[]};try{if(fs.existsSync(VERF))VER={...VER,...JSON.parse(fs.readFileSync(VERF,'utf8'))}}catch(e){}
+ const saveVer=()=>{try{write(VERF,JSON.stringify(VER))}catch(e){log('could not save rule versions: '+e.message)}};
+ track=(src,note)=>{const r=Object.fromEntries(VK.map(k=>[k,cfg[k]]));r.off=(rules.off||[]).slice().sort();
+  const h=crypto.createHash('sha1').update(JSON.stringify(VK.map(k=>r[k]))+r.off.join()).digest('hex').slice(0,8);if(h===VER.h)return;
+  const prev=VER.list[VER.list.length-1],changes=prev?VK.filter(k=>prev.rules[k]!==r[k]).map(k=>({k,from:prev.rules[k],to:r[k]})):[];
+  VER.h=h;VER.cur=String(++VER.seq);VER.list.push({v:VER.cur,at:now(),src:src||'start',note:note||'',changes,rules:r,n:0,w:0,pnl:0});if(VER.list.length>60)VER.list.shift();saveVer()};
+ track('start');
+ /* a thin copy of a position's price path for the rule sets: [seconds after the buy, price / buy price] */
+ const thin=p=>{const h=p.hist||[],t=p.hs||[];if(h.length<3||t.length!==h.length)return null;const n=h.length,keep=new Set([0,n-1]);let hi=0,lo=0;
+  for(let i=0;i<n;i++){if(h[i]>h[hi])hi=i;if(h[i]<h[lo])lo=i}keep.add(hi);keep.add(lo);const st=Math.max(1,Math.ceil(n/50));for(let i=0;i<n;i+=st)keep.add(i);
+  return[...keep].sort((a,b)=>a-b).map(i=>[t[i],h[i]])};
  /* what only the dashboard needs: agent scores, decisions, coin details and the balance line. Losing it loses no money data. */
  const VIEW=path.join(dir,`trader-view-${c.slot}.json`);
  const blank=()=>({st:AGENTS.map(()=>({p:0,f:0,s:'idle',n:'waiting',h:[]})),chips:[],tok:{},hist:[],recent:[],pk:0,dd:0,cash:0,n:0,filt:0,chip:'READY',vd:'waiting for the first coin…',lastOk:0});
@@ -124,8 +140,9 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  function saveView(force){if(!force&&now()-savedView<10000)return;savedView=now();try{trim();write(VIEW,JSON.stringify(V))}catch(e){log('could not save dashboard history: '+e.message)}}
  const roll=()=>{const d=new Date(now()).toISOString().slice(0,10);if(S.day!==d){S.day=d;S.dayEq=0;S.dayPnl=0;S.dayBuys=0;save()}};
  /* open positions count at what they would sell for now; one that cannot be quoted counts as worth nothing */
- const openPnl=()=>S.pos.reduce((a,p)=>a+((now()-p.quotedAt<120000?p.value:0)-p.cost),0);
- const worth=()=>S.pos.reduce((a,p)=>a+p.value,0);
+ const kept=p=>p.nop&&p.nopKind==='migrating'; /* a migrating coin keeps its last real price in the totals, one with no price for another reason counts as worth nothing */
+ const openPnl=()=>S.pos.reduce((a,p)=>a+((now()-p.quotedAt<120000||kept(p)?p.value:0)-p.cost),0);
+ const worth=()=>S.pos.reduce((a,p)=>a+(p.nop&&!kept(p)?0:p.value),0);
  const equity=async()=>c.real?(await api.balance())+worth():S.start+S.total+openPnl();
  const invested=()=>S.pos.reduce((a,p)=>a+p.cost,0);
  /* one point of the balance line; skipped while a transaction or a price is unknown, so the line never shows a false drop */
@@ -145,13 +162,14 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
   if(rules.maxBuys>0&&S.dayBuys>=rules.maxBuys)return'daily buy limit reached';return''}
 
  function finish(p,got,why){const pnl=got-p.cost;roll();S.dayPnl+=pnl;S.total+=pnl;S.pos=S.pos.filter(x=>x.mint!==p.mint);S.pending=null;S.trades++;if(pnl>0)S.wins++;
-  const x={at:now(),sym:p.sym,mint:p.mint,cost:p.cost,got,pnl,why,dur:now()-p.t0,feat:p.feat,liq0:p.liq0,px0:p.px0};x.id=tradeId(x);
+  const x={at:now(),sym:p.sym,mint:p.mint,cost:p.cost,got,pnl,why,dur:now()-p.t0,feat:p.feat,liq0:p.liq0,px0:p.px0,rv:p.rv};x.id=tradeId(x);const path_=thin(p);
+  const ver=VER.list.find(v=>v.v===p.rv);if(ver){ver.n++;ver.pnl+=pnl;if(pnl>0)ver.w++;saveVer()}
   S.closed.unshift(x);journal.add(S.days,dayOf(x.at),x);trimClosed();save();synced=0;
   /* every losing trade gets a second look a few minutes later, when a rug has become visible */
   if(pnl<0&&!why.startsWith('no longer in wallet')){LN.queue.push({mint:p.mint,sym:p.sym,cost:p.cost,got,feat:p.feat,liq0:p.liq0,px0:p.px0,due:now()+(why==='liquidity drop'?Math.min(studyMs,60000):studyMs),tries:0,mode:c.mode});if(LN.queue.length>100)LN.queue.shift();saveLearned()}
   const t=V.tok[p.mint];if(t)t.hist=p.hist;V.cash+=got;marked=0;V.chip='TRADE CLOSED · '+p.sym;V.vd=`${p.sym} sold (${shownWhy(why)}) → ${pnl>=0?'+':''}${sol(pnl)}`;saveView(true);
   log(`SOLD ${p.sym} (${why}) · result ${sol(pnl)} · today ${sol(S.dayPnl)}`);
-  tell({type:'sell',sym:p.sym,mint:p.mint,cost:p.cost,got,pnl,why:shownWhy(why),dur:x.dur,day:S.dayPnl,real:c.real})}
+  tell({type:'sell',sym:p.sym,mint:p.mint,cost:p.cost,got,pnl,why:shownWhy(why),dur:x.dur,day:S.dayPnl,real:c.real,rec:{...x,path:path_}})}
  /* the file keeps the last 500 trades; with Supabase the last 200, plus any not saved there yet (at most 1000) */
  const tradeId=x=>`${c.slot}-${S.run}-${x.at.toString(36)}-${String(x.mint).slice(0,8)}`;
  function trimClosed(){const k=S.closed;if(!store){k.length=Math.min(k.length,500);return}
@@ -180,7 +198,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
     return{date,from:'supabase',trades:all,missing:Math.max(0,n-all.length)}}
    catch(e){return{date,from:'file',trades:local,missing:Math.max(0,n-local.length),note:e.message}}}
   return{date,from:'file',trades:local,missing:Math.max(0,n-local.length)}}
- function open(x,qty,cost){S.pos.push({sym:x.sym,mint:x.mint,qty:String(qty),spent:x.spent,cost,value:x.value,peak:x.value,t0:x.t0,quotedAt:now(),fails:0,hist:[1],feat:x.feat});S.pending=null;S.buys++;save();
+ function open(x,qty,cost){S.pos.push({sym:x.sym,mint:x.mint,qty:String(qty),spent:x.spent,cost,value:x.value,peak:x.value,t0:x.t0,quotedAt:now(),fails:0,hist:[1],hs:[0],feat:x.feat,rv:VER.cur});S.pending=null;S.buys++;save();
   V.cash-=cost;marked=0;V.chip='ENTERED · '+x.sym;V.vd=`${x.sym} bought for ${sol(cost)}`;V.chips.forEach(k=>{if(k.id===x.mint){k.ok=true;k.txt='entered'}});
   log(`BOUGHT ${x.sym} for ${sol(cost)} (fees included)`);
   tell({type:'buy',sym:x.sym,mint:x.mint,cost,real:c.real})}
@@ -250,7 +268,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
 
  function reason(p){const r=(p.value/p.spent-1)*100;
   if(flag('SELLALL'))return'SELLALL';
-  if(p.mig)return''; /* migrating: the price is not real, so no exits until it trades again */
+  if(p.nop)return''; /* no price right now: nothing to judge a stop loss or any other exit by */
   if(p.dropped)return'liquidity drop';
   if(r>=rules.tp)return'take profit';if(r<=-rules.sl)return'stop loss';
   if(p.peak>p.spent*1.1&&p.value<=p.peak*(1-rules.trail/100))return'trailing stop';
@@ -259,27 +277,22 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  /* get out as soon as the pool of a held coin shrinks: that is how many rug pulls start */
  async function watchPools(){if(!(cfg.liqDrop>0)||!S.pos.length)return;let t;
   const j=await Promise.race([get('/api/live?a='+S.pos.map(p=>p.mint).join(',')).catch(()=>null),new Promise(r=>{t=setTimeout(r,2500,null)})]);clearTimeout(t);
-  if(j)for(const p of S.pos){const x=j[p.mint];if(!x||x.liq==null||p.mig)continue;
+  if(j)for(const p of S.pos){const x=j[p.mint];if(!x||x.liq==null||p.nop)continue;
    if(!p.liq0){if(x.liq>0){p.liq0=x.liq;p.px0=x.px}continue}
-   const fell=(1-x.liq/p.liq0)*100;if(fell>=cfg.liqDrop&&!p.dropped){if(await migrating(p))continue;p.dropped=true;log(`WARNING: liquidity of ${p.sym} fell ${fell.toFixed(0)}%, selling`)}}}
- /* Migration: a pump.fun coin that sells out its bonding curve moves to its own pool. For a few minutes Jupiter has no price,
-    or a nonsense one, and the old pool empties: it looks like -100% or a rug pull. If the coin's bonding curve on the chain
-    says complete, the bot holds (no stop loss, trailing stop, liquidity or time exits) and keeps the last real price,
-    until the coin trades normally again or migrateMs has passed. */
- /* 'open' (still on its bonding curve), 'done' (sold out: migrating or migrated), 'none' (not a pump.fun coin), or null if the chain could not be asked */
- async function curveNow(p){try{const r=await api.curve(p.mint);delete p.curveErr;return r?(r.complete?'done':'open'):'none'}
-  catch(e){if(!p.curveErr)log(`could not check the bonding curve of ${p.sym}: ${e.message}`);p.curveErr=1;return null}}
- /* only a coin that was still on its curve after the bot bought it can be migrating; one that had moved before is judged normally */
- async function migrating(p){if(p.mig)return now()-p.mig<migrateMs||(migEnd(p,false),false);if(p.migOver||p.curve0!=='open')return false;
-  if(!(now()-(p.curveAt||0)<15000)){p.curveAt=now();p.curveLast=await curveNow(p)}if(p.curveLast!=='done')return false;
-  p.mig=now();save();V.chip='MIGRATING · '+p.sym;V.vd=`${p.sym} is moving to its own pool: price paused, holding`;
-  log(`MIGRATING ${p.sym}: it is moving to its own pool, so there is no real price for now · holding until it trades again (at most ${Math.round(migrateMs/60000)} minutes)`);
-  return true}
- /* the phone hears about it only once the price is really paused, not for a migration that is over at once */
- const paused=p=>{if(!p.migTold){p.migTold=1;tell({type:'migrate',sym:p.sym,mint:p.mint,real:c.real})}};
- function migEnd(p,ok){const m=Math.round((now()-p.mig)/60000);delete p.mig;p.migOver=true;p.liq0=0;delete p.dropped;delete p.noRoute;
-  if(ok)log(`${p.sym} finished migrating after ${m} min, trading on its new pool · normal rules again`);
-  else{log(`${p.sym}: still no real price ${m} min after its migration began · normal rules apply again`)}save()}
+   const fell=(1-x.liq/p.liq0)*100;if(fell>=cfg.liqDrop&&!p.dropped){if(p.curve0==='open'&&await curveState(p.mint)==='done'){await startNoPrice(p);continue} /* the old pool empties when a coin migrates */
+    p.dropped=true;log(`WARNING: liquidity of ${p.sym} fell ${fell.toFixed(0)}%, selling`)}}}
+ /* No price: Jupiter has no route for a held coin. That is not the same as worth nothing, and not a stop loss. It happens for a few
+    minutes when a pump.fun coin migrates (sells out its bonding curve and moves to its own pool), and when a coin is rugged.
+    Either way nothing can be sold at a price the bot does not have, so it keeps the last real price on screen, makes no exit decision
+    from the missing one, and carries on when a price is back. The chain only tells which of the two it is, for the label. */
+ async function curveState(mint){try{const r=await Promise.race([api.curve(mint),new Promise((_,no)=>setTimeout(no,4000,new Error('timeout')))]);return r?(r.complete?'done':'open'):'none'}catch(e){return null}}
+ async function startNoPrice(p){const mig=p.curve0==='open'&&await curveState(p.mint)==='done';
+  p.nop=now();p.nopKind=mig?'migrating':'';delete p.dropped;delete p.low;save();
+  if(mig){V.chip='MIGRATING · '+p.sym;V.vd=`${p.sym} is moving to its own pool: no price for now, holding`;
+   log(`MIGRATING ${p.sym}: it is moving to its own pool, so there is no price for a few minutes · holding, a missing price is not a stop loss`);tell({type:'migrate',sym:p.sym,mint:p.mint,real:c.real})}
+  else{V.chip='NO PRICE · '+p.sym;V.vd=`${p.sym} has no price right now, its last price is kept`}}
+ function priceBack(p){const m=((now()-p.nop)/60000).toFixed(1);log(`${p.sym} has a price again after ${m} min${p.nopKind==='migrating'?' (migration done)':''} · normal rules again`);
+  delete p.nop;delete p.nopKind;p.liq0=0;delete p.dropped}
  /* look back at one losing trade that is due; runs beside the trading loop so it never delays a sale */
  let studying=false,retired=false;
  async function study(){if(studying||retired)return;const job=LN.queue.find(x=>now()>=x.due);if(!job)return;studying=true;try{
@@ -290,29 +303,32 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
    if(!live&&!report&&++job.tries<3){job.due=now()+60000;saveLearned();return}
    LN.queue.splice(LN.queue.indexOf(job),1);
    const x=learn.study({L:LN,rules,trade:job,live,report,closed:S.closed,now:now()});
-   if(x){enforce();log(`LESSON from ${x.sym}: ${x.cause} · ${x.changes.join(' · ')}`)}
+   if(x){enforce('learning',`${x.sym}: ${x.cause}`);log(`LESSON from ${x.sym}: ${x.cause} · ${x.changes.join(' · ')}`)}
    saveLearned()}finally{studying=false}}
- function forget(){LN=learn.fresh();enforce();saveLearned();log('lessons forgotten, your own rules apply again')}
+ function forget(){LN=learn.fresh();enforce('lessons forgotten');saveLearned();log('lessons forgotten, your own rules apply again')}
+ /* undo what learning changed in one rule */
+ function unlearn(k){if(!learn.TUNE[k]||LN.rules[k]===undefined)throw new Error('Learning has not changed that rule.');delete LN.rules[k];enforce('you undid a lesson',learn.TUNE[k].label);saveLearned();log(`lesson undone: ${learn.TUNE[k].label} is back to ${rules[k]}`)}
+ /* a rule set was applied: read the rules file now, and drop what learning had tightened, so the rules in force are the set */
+ function applyNow(src,clear){if(clear&&Object.keys(LN.rules).length){LN.rules={};saveLearned()}reload(src,true)}
  let busy=false;
  async function manage(){if(busy)return;busy=true;try{reload();roll();
    if(S.pending){await settle(null);return}
-   for(const p of S.pos)if(!p.curve0&&!(p.curveErr&&now()-p.curveTry<60000)){p.curveTry=now();const r=await curveNow(p);if(r)p.curve0=r} /* once per coin, soon after buying */
+   for(const p of S.pos)if(!p.curve0&&!(now()-(p.curveTry||0)<60000)){p.curveTry=now();const r=await curveState(p.mint);if(r)p.curve0=r} /* once per coin, soon after buying: only to tell a migration from other missing prices */
    await watchPools();
    const fresh=new Set();
    /* a coin Jupiter cannot quote is asked about less often, and reported only now and then */
    const waiting=p=>p.retryAt>now()&&!flag('SELLALL');
    for(const p of[...S.pos]){if(waiting(p))continue;
     try{const q=quoteFor(p.mint,SOL,p.qty,c.slip),o=await api.order(q);checkOrder(o,q);const v=Number(o.outAmount);
-     /* more than 80% gone in one look: a nonsense price while migrating, or a real crash */
-     if(v<p.value*0.2&&await migrating(p)){p.quotedAt=now();paused(p);continue}
-     if(p.mig)migEnd(p,true);
-     p.value=v;p.peak=Math.max(p.peak,p.value);p.quotedAt=now();delete p.noRoute;delete p.retryAt;delete p.told;fresh.add(p.mint);(p.hist=p.hist||[1]).push(+(p.value/p.spent).toFixed(5));if(p.hist.length>240)p.hist.shift()}
+     /* a price more than 80% below the last one is asked for twice, a few seconds apart, before it counts: one odd quote must not sell a coin */
+     if(p.value>0&&v<p.value*0.2&&!(p.low&&now()-p.low>=2500)){p.low=p.low||now();p.retryAt=now()+3000;continue}
+     delete p.low;if(p.nop)priceBack(p);
+     p.value=v;p.peak=Math.max(p.peak,p.value);p.quotedAt=now();delete p.retryAt;delete p.told;fresh.add(p.mint);(p.hist=p.hist||[1]).push(+(p.value/p.spent).toFixed(5));(p.hs=p.hs||[0]).push(Math.round((now()-p.t0)/1000));if(p.hist.length>240){p.hist.shift();p.hs.shift()}}
     catch(e){const none=/answered 400\b.*failed to get quotes/i.test(e.message);
-     if(none&&await migrating(p)){p.retryAt=now()+10000;p.quotedAt=now();paused(p);continue} /* keeps the last real price */
-     if(!none)delete p.noRoute;else{p.noRoute=p.noRoute||now();p.retryAt=now()+15000;p.value=0}
+     if(none){if(!p.nop)await startNoPrice(p);p.retryAt=now()+15000}
      /* practice only: nobody will buy it any more, so count it as lost. Real coins are never given up. */
-     if(none&&!c.real&&now()-p.noRoute>=noRouteMs){finish(p,0,'could not be sold');continue}
-     if(!(now()-p.told<300000)){p.told=now();log(`no price for ${p.sym}: ${e.message}`+(none?(c.real?' · it may be unsellable, still trying (shown at most every 5 minutes)':` · if this lasts ${Math.round(noRouteMs/60000)} minutes it is counted as a total loss`):''))}}}
+     if(none&&!c.real&&now()-p.nop>=(p.nopKind==='migrating'?migrateMs:noRouteMs)){finish(p,0,'could not be sold');continue}
+     if(!(now()-p.told<300000)){p.told=now();log(`no price for ${p.sym}: ${e.message}`+(none?(c.real?' · its last price is kept and nothing is sold on a missing price, still trying (shown at most every 5 minutes)':` · its last price is kept; if this lasts ${Math.round((p.nopKind==='migrating'?migrateMs:noRouteMs)/60000)} minutes it is counted as a total loss`):''))}}}
    for(const p of[...S.pos]){if(waiting(p))continue;try{
      const quoted=fresh.has(p.mint),why=reason(p);if(why&&(quoted||why==='SELLALL'||why==='liquidity drop'||now()-p.t0>=rules.hold*60000))await sell(p,why);
      if(S.pending)break}catch(e){log(`problem with ${p.sym}: ${e.message}`)}}
@@ -380,14 +396,15 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  function dashboard(){const L=v=>v/LAM,tok={},add=id=>{if(V.tok[id])tok[id]=V.tok[id]};
   V.chips.forEach(x=>add(x.id));V.st.forEach(x=>x.h.forEach(h=>add(h.id)));S.closed.slice(0,200).forEach(x=>add(x.mint));
   const pos=S.pos.map(p=>{const price=p.value/p.spent;tok[p.mint]={...V.tok[p.mint],id:p.mint,addr:p.mint,sym:p.sym,price,hist:p.hist};
-   return{t:{id:p.mint,sym:p.sym,price},t0:p.t0,entry:1,sh:L(p.spent),cost:L(p.cost),mig:p.mig||0}});
+   return{t:{id:p.mint,sym:p.sym,price},t0:p.t0,entry:1,sh:L(p.spent),cost:L(p.cost),nop:p.nop||0,nk:p.nopKind||''}});
   const closed=S.closed.slice(0,200).map(x=>({at:x.at,id:x.mint,sym:x.sym,pnl:L(x.pnl),pct:x.cost?(x.got/x.cost-1)*100:0,why:shownWhy(x.why),dur:x.dur||0}));
   const today=S.day===new Date(now()).toISOString().slice(0,10)?S.dayPnl:0;
   return{tok,s:{start:L(S.start),cash:L(c.real?V.cash:S.start+S.total-invested()),real:L(S.total),today:L(today),pos,closed,hist:V.hist.map(([x,e])=>[x,L(e)]),pk:L(V.pk),dd:V.dd,st:V.st,chips:V.chips,chip:V.chip,vd:V.vd,
    learned:{lessons:LN.lessons.slice(0,15),creators:LN.creators.length,waiting:LN.queue.length,
     active:rules.learn?Object.keys(LN.rules).filter(k=>learn.TUNE[k]&&cfg[k]!==rules[k]).map(k=>({k,name:learn.TUNE[k].label,unit:learn.TUNE[k].unit,yours:rules[k],now:cfg[k]})):[]},
+   rules:{cur:VER.cur,versions:VER.list.slice(-25).reverse().map(v=>({v:v.v,at:v.at,src:v.src,note:v.note,n:v.n,w:v.w,pnl:L(v.pnl),changes:v.changes.map(ch=>({k:ch.k,name:rsl.LABEL[ch.k]||ch.k,unit:rsl.UNIT[ch.k]||'',from:ch.from,to:ch.to}))}))},
    n:V.n,recent:V.recent,filt:V.filt,ent:S.buys,exits:S.trades,wins:S.wins,px:S.pos.length?Math.min(...S.pos.map(p=>p.quotedAt)):0,queued:queue.length,lastOk:V.lastOk}}}
- return{retire:()=>{retired=true},scan,manage,mark,study,sync,journal:journalView,dayTrades,forget,buy,sell,reset,dashboard,blocked,saveView,state:()=>S,save,rules:()=>rules}}
+ return{effective:()=>({...cfg}),unlearn,applyNow,retire:()=>{retired=true},scan,manage,mark,study,sync,journal:journalView,dayTrades,forget,buy,sell,reset,dashboard,blocked,saveView,state:()=>S,save,rules:()=>rules}}
 
 const shownWhy=w=>w==='SELLALL'?'sold with Stop':w;
 /* the two transactions built here (unsigned): close an empty token account, and a plain SOL transfer */

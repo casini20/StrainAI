@@ -14,9 +14,10 @@
 'use strict';
 const http=require('http'),fs=require('fs'),crypto=require('crypto'),path_=require('path'),zlib=require('zlib');
 const here=f=>path_.join(__dirname,f);
-const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js');
+const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js'),RS=require('./rulesets.js');
 T.loadEnv(__dirname);
 const push=require('./push.js').create(__dirname);
+const data=RS.store(__dirname); /* every closed trade with the details of its coin: what the rule sets are judged on */
 const KEY=process.env.RUNNER_KEY||'',PORT=+(process.env.SERVER_PORT||process.env.PORT)||8787,FILE=process.env.STATE_FILE||here('runner-state.json'),PAGE=here('public/index.html');
 if(KEY.length<16){console.error('Set RUNNER_KEY to a secret of at least 16 characters.');process.exit(1)}
 
@@ -29,7 +30,7 @@ const switchable=k=>k!=='K'&&AGENTS.some(a=>a.k===k);
 const cleanName=x=>String(x==null?'':x).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
 const propStart=()=>{const v=Number(process.env.PRACTICE_SOL);return v>=0.01&&v<=1000?v:1};
 const MODES=['running','paused','stopped'];
-let sbs=[{id:'practice',name:'Sandbox 1',real:process.env.TRADER_MODE==='real',start:propStart(),cfg:{...D},off:[],mode:'running'}];
+let sbs=[{id:'practice',name:'Sandbox 1',real:process.env.TRADER_MODE==='real',start:propStart(),cfg:{...D},off:[],mode:'running',auto:process.env.TRADER_MODE!=='real',autoAt:0,autoN:0,set:''}];
 const rt=new Map(); /* running parts of each sandbox: trader, error, retry, starting, switching, log */
 const R=id=>{let r=rt.get(id);if(!r){r={trader:null,error:'',retry:null,starting:null,switching:false,log:[]};rt.set(id,r)}return r};
 const sbOf=id=>sbs.find(x=>x.id===id);
@@ -41,7 +42,7 @@ function persist(){try{fs.writeFileSync(FILE+'.tmp',JSON.stringify({v:4,sandboxe
 function restore(){if(!fs.existsSync(FILE))return;
  try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));
   if(Array.isArray(d.sandboxes)){
-   const ok=d.sandboxes.filter(x=>x&&SID.test(x.id)&&cleanName(x.name)).slice(0,MAXS).map(x=>({id:x.id,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running'}));
+   const ok=d.sandboxes.filter(x=>x&&SID.test(x.id)&&cleanName(x.name)).slice(0,MAXS).map(x=>({id:x.id,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set)}));
    if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){let seen=false;for(const x of ok){if(x.real&&seen)x.real=false;if(x.real)seen=true}sbs=ok}}
   else{ /* settings from before there were several sandboxes: the old wallets become sandboxes, only the one that was in use keeps running */
    let cfg={...D};for(const k in T.RANGE){const v=(d.cfg||{})[k];if(num(v)&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])cfg[k]=v}
@@ -51,26 +52,26 @@ function restore(){if(!fs.existsSync(FILE))return;
    const ws=Array.isArray(d.wallets)?d.wallets.filter(w=>w&&SID.test(w.id)&&num(w.start)&&w.start>=0.01&&w.start<=1000&&cleanName(w.name)).slice(0,MAXS):[];
    if(!ws.length)ws.push({id:'practice',name:'Sandbox 1',start:propStart()});
    const act=d.active==='real'?'real':ws.some(w=>w.id===d.active)?d.active:(ws[0].id);
-   sbs=ws.map((w,i)=>({id:w.id,name:ws.length===1?'Sandbox 1':cleanName(w.name),real:act==='real'&&i===0,start:w.start,cfg:{...cfg},off:[...off],mode:act==='real'||w.id===act?mode:'paused'}));}
+   sbs=ws.map((w,i)=>({id:w.id,name:ws.length===1?'Sandbox 1':cleanName(w.name),real:act==='real'&&i===0,start:w.start,cfg:{...cfg},off:[...off],mode:act==='real'||w.id===act?mode:'paused',auto:!(act==='real'&&i===0),autoAt:0,autoN:0,set:''}));}
   console.log('restored',sbs.length,'sandbox'+(sbs.length>1?'es':''))}
  catch(e){console.error('State file is damaged, not starting over it:',e.message);process.exit(1)}}
 /* the trading rules go to each bot automatically */
-function shareRules(x){const out={...Object.fromEntries(Object.keys(T.RANGE).map(k=>[k,x.cfg[k]])),off:x.off},f=here(rulesName(x.id));
+function shareRules(x,src){const out={...Object.fromEntries(Object.keys(T.RANGE).map(k=>[k,x.cfg[k]])),off:x.off,_src:src||'you'},f=here(rulesName(x.id));
  try{fs.writeFileSync(f+'.tmp',JSON.stringify(out,null,2));fs.renameSync(f+'.tmp',f)}catch(e){console.error('could not save trading rules:',e.message)}}
 const stateOf=x=>{const t=R(x.id).trader;return t?t.state():null};
 const propFile=(id,kind)=>here(`trader-${kind}-${id}.json`);
 function bal(x){try{const t=R(x.id).trader,s=!x.real&&t?t.state():JSON.parse(fs.readFileSync(propFile(x.id,'state'),'utf8'));return Math.round((s.start+s.total)/1e5)/1e4}catch(e){return x.start}}
 function tabs(){return sbs.map(x=>({id:x.id,name:x.name,real:x.real,mode:x.mode,bal:x.real?null:bal(x),err:!!R(x.id).error}))}
 function snapshot(x){const r=R(x.id),t=r.trader,d=t&&t.dashboard(),st=t&&t.state();
- return{mode:x.mode,now:Date.now(),cfg:x.cfg,off:x.real?[]:x.off,sb:{id:x.id,name:x.name,real:x.real,start:x.start},sbs:tabs(),max:MAXS,
+ return{mode:x.mode,now:Date.now(),cfg:x.cfg,auto:x.auto,set:x.set,off:x.real?[]:x.off,sb:{id:x.id,name:x.name,real:x.real,start:x.start},sbs:tabs(),max:MAXS,
   wal:{type:x.real?'real':'prop',name:x.real?'Real money':'Prop money'},
   bot:{mode:x.real?'real':'practice',error:r.error,wallet:x.real&&st?st.wallet:'',log:r.log.slice(-12),waiting:t?t.blocked():'',pending:st&&st.pending?st.pending.type+' '+st.pending.sym:''},
   s:d?d.s:null,tok:d?d.tok:{}}}
 function setRules(x,b){if(!b.cfg||typeof b.cfg!=='object')throw{code:400,msg:'No settings received.'};
  const next={...x.cfg};
  for(const[k,[min,max]]of Object.entries(T.RANGE)){const v=b.cfg[k];if(v===undefined)continue;if(!num(v)||v<min||v>max)throw{code:400,msg:`${k} must be from ${min} to ${max}.`};next[k]=v}
- x.cfg=next;if(Array.isArray(b.off))x.off=b.off.filter(switchable);
- shareRules(x);persist()}
+ x.cfg=next;if(Array.isArray(b.off))x.off=b.off.filter(switchable);x.set='';
+ shareRules(x,'you');persist()}
 function setMode(x,m){if(!MODES.includes(m))throw{code:400,msg:'Unknown mode.'};x.mode=m;persist();console.log(x.name,'is now',m)}
 async function resetBot(x,start){const r=R(x.id);if(x.real)throw{code:403,msg:'Real trading cannot be reset.'};
  if(!num(start)||start<0.01||start>1000)throw{code:400,msg:'Enter a starting balance from 0.01 to 1000 SOL.'};
@@ -105,15 +106,16 @@ async function sandboxAction(b){
   if(sbs.length>=MAXS)throw{code:400,msg:`You can have up to ${MAXS} sandboxes. Remove one first.`};
   let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
   const from=b.copy?sbOf(String(b.copy)):null;
-  const x={id,name,real:false,start:Math.round(start*1e4)/1e4,cfg:from?{...from.cfg}:{...D},off:from?[...from.off]:[],mode:'running'};
-  sbs.push(x);shareRules(x);persist();console.log('sandbox added:',name,start,'SOL');startTrader(x);return{ok:true,id}}
+  const x={id,name,real:false,start:Math.round(start*1e4)/1e4,cfg:from?{...from.cfg}:{...D},off:from?[...from.off]:[],mode:'running',auto:true,autoAt:0,autoN:0,set:from?from.set:''};
+  let src='you';if(b.set){const ref=(b.ref&&sbOf(String(b.ref)))||from||sbs[0],set=rankFor(ref).sets.find(s=>s.id===String(b.set));if(!set)throw{code:404,msg:'That rule set is not there any more.'};applyKeys(x,set);x.set=set.name;src='rule set: '+set.name}
+  sbs.push(x);shareRules(x,src);persist();console.log('sandbox added:',name,start,'SOL');startTrader(x);return{ok:true,id}}
  const x=getSb(b.sb);
  if(b.action==='rename'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the sandbox a name.'};x.name=name;persist();return{ok:true}}
  if(b.action==='remove'){if(sbs.length<2)throw{code:409,msg:'Keep at least one sandbox.'};if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};
   const r=R(x.id);if(r.switching)throw{code:409,msg:'Busy, try again in a moment.'};
   clearTimeout(r.retry);if(r.starting)await r.starting;clearTimeout(r.retry);if(r.trader){await r.trader.close();r.trader=null}
   sbs=sbs.filter(y=>y!==x);rt.delete(x.id);persist();
-  for(const f of[propFile(x.id,'state'),propFile(x.id,'view'),here(`trader-${x.id}.lock`),here(rulesName(x.id)),here(learnedName(x.id))])for(const g of[f,f+'.tmp'])try{fs.unlinkSync(g)}catch(e){}
+  for(const f of[propFile(x.id,'state'),propFile(x.id,'view'),here(`trader-${x.id}.lock`),here(rulesName(x.id)),here(learnedName(x.id)),propFile(x.id,'versions')])for(const g of[f,f+'.tmp'])try{fs.unlinkSync(g)}catch(e){}
   console.log('sandbox removed:',x.name);return{ok:true}}
  throw{code:400,msg:'Unknown action.'}}
 let startGap=Promise.resolve();
@@ -123,13 +125,49 @@ async function launchTrader(x){const r=R(x.id);
  const turn=startGap;startGap=turn.then(()=>new Promise(ok=>setTimeout(ok,2500)));await turn;if(!sbOf(x.id))return;
  const log=m=>{const line=new Date().toISOString().slice(11,19)+' '+m;r.log.push(line);if(r.log.length>40)r.log.shift();console.log(x.name+':',m)};
  try{const c=T.settings({...process.env,TRADER_MODE:x.real?'real':'practice',TRADER_SLOT:slotOf(x),PRACTICE_SOL:String(x.start),TRADER_RULES:rulesName(x.id),TRADER_LEARNED:learnedName(x.id)});
-  r.trader=await T.launch(c,T.services(c,fetch),{log,control:n=>n==='STOP'?x.mode!=='running':n==='SELLALL'&&x.mode==='stopped',onTrade:e=>push.notify(tradeMsg(x,e))});r.error=''}
+  r.trader=await T.launch(c,T.services(c,fetch),{log,control:n=>n==='STOP'?x.mode!=='running':n==='SELLALL'&&x.mode==='stopped',onTrade:e=>{push.notify(tradeMsg(x,e));if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
  catch(e){r.error=e.message;console.error(x.name+' did not start:',e.message);r.retry=setTimeout(()=>{if(sbOf(x.id))startTrader(x)},60000)}}
+/* ---- rule sets: judged by replaying the collected trades (rulesets.js), picked by hand or automatically ---- */
+const SAVED=here('trader-rulesets.json');
+const savedSets=()=>{try{const j=JSON.parse(fs.readFileSync(SAVED,'utf8'));return(Array.isArray(j.sets)?j.sets:[]).filter(s=>s&&typeof s.id==='string'&&cleanName(s.name)&&s.rules&&typeof s.rules==='object').slice(0,20)}catch(e){return[]}};
+const writeSaved=sets=>{try{fs.writeFileSync(SAVED+'.tmp',JSON.stringify({sets}));fs.renameSync(SAVED+'.tmp',SAVED)}catch(e){throw{code:500,msg:'Could not save: '+e.message}}};
+/* the rules a sandbox really enforces now: its own, made stricter by what learning changed */
+function baseOf(x){const t=R(x.id).trader,eff=t?t.effective():x.cfg,b={...x.cfg};for(const k of RS.KEYS)if(num(eff[k]))b[k]=eff[k];return b}
+const rankCache=new Map();
+function rankFor(x){const base=baseOf(x),saved=savedSets(),key=x.id+'|'+data.count()+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(key);
+ if(c&&Date.now()-c.at<60000)return c.r;
+ const r=RS.rank({data:data.all(),base,D,RANGE:T.RANGE,saved});rankCache.clear();rankCache.set(key,{at:Date.now(),r});return r}
+function applyKeys(x,set){for(const k of RS.KEYS){const v=set.rules[k];if(num(v)&&T.RANGE[k]&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])x.cfg[k]=v}}
+/* put a set into a sandbox. Position size, limits and learning stay as they are; what learning had tightened is dropped. */
+function applySet(x,set,src){applyKeys(x,set);x.set=set.name;shareRules(x,src);const t=R(x.id).trader;if(t)t.applyNow(src,true);persist();rankCache.clear();console.log(x.name,'now uses the rule set',set.name,'·',src)}
+const sol4=l=>Math.round(l/1e5)/1e4;
+function setsView(x){const r=rankFor(x),pick=RS.autoPick(r);
+ return{trades:r.trades,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
+  auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},set:x.set,
+  sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
+   changes:s.changes.map(c=>({k:c.k,name:c.name,unit:c.unit,from:c.from,to:c.to}))}))}}
+async function setsAction(b){const x=getSb(b.sb);
+ if(b.action==='apply'){const set=rankFor(x).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};
+  if(set.isNow)throw{code:409,msg:'This sandbox already uses these rules.'};applySet(x,set,'rule set: '+set.name);return{ok:true}}
+ if(b.action==='save'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the rule set a name.'};const all=savedSets();if(all.length>=20)throw{code:400,msg:'You can save up to 20 rule sets. Delete one first.'};
+  all.push({id:'s'+crypto.randomBytes(3).toString('hex'),name,rules:RS.pick(baseOf(x))});writeSaved(all);rankCache.clear();return{ok:true}}
+ if(b.action==='delete'){const all=savedSets();if(!all.some(s=>s.id===String(b.id)))throw{code:404,msg:'Not found.'};writeSaved(all.filter(s=>s.id!==String(b.id)));rankCache.clear();return{ok:true}}
+ if(b.action==='auto'){x.auto=b.on===true;persist();return{ok:true,auto:x.auto}}
+ throw{code:400,msg:'Unknown action.'}}
+/* every few minutes: a sandbox with auto-pick on moves to the best set, when the method is validated and the gain is clear.
+   At most once a day per sandbox, and only after at least 25 more trades since the last look. */
+function autoPickAll(){for(const x of sbs){try{if(!x.auto||!R(x.id).trader||R(x.id).switching)continue;const n=data.count();
+  if(n-x.autoN<25&&x.autoN)continue;x.autoN=n;persist();if(Date.now()-x.autoAt<864e5)continue;
+  const r=rankFor(x),best=RS.autoPick(r);if(!best)continue;
+  const src=`auto-pick: ${best.name} · replay of ${r.trades} trades: ${best.gain>=0?'+':''}${sol4(best.gain)} SOL vs your rules`;
+  applySet(x,best,src);x.autoAt=Date.now();persist();
+  push.notify({title:`${x.name}: rules changed`,body:`Auto-pick switched to "${best.name}": ${best.changes.slice(0,3).map(c=>`${c.name} ${c.from}→${c.to}${c.unit}`).join(', ')}`,tag:'autopick-'+x.id,real:x.real})}
+ catch(e){console.error('auto-pick:',e.message||e)}}}
 /* the phone notification for one buy, sell or migration */
 const fmt=(l,sign)=>{const v=l/1e9;return(sign&&v>=0?'+':'')+v.toFixed(Math.abs(v)<0.01?5:4)+' SOL'};
 function tradeMsg(x,e){const who=x.name+(e.real?' · REAL':' · practice'),tag=x.id+'-'+e.mint+'-'+e.type;
  if(e.type==='buy')return{title:`Bought ${e.sym}`,body:`${fmt(e.cost)} · ${who}`,tag,real:e.real};
- if(e.type==='migrate')return{title:`${e.sym} is migrating`,body:`Moving to its own pool, so the price is paused. Holding until it trades again · ${who}`,tag,real:e.real};
+ if(e.type==='migrate')return{title:`${e.sym} is migrating`,body:`Moving to its own pool, so the price is paused. Holding, no sell until it has a price again · ${who}`,tag,real:e.real};
  const pct=e.cost?(e.got/e.cost-1)*100:0;
  return{title:`Sold ${e.sym}  ${pct>=0?'+':''}${pct.toFixed(1)}%`,body:`${fmt(e.pnl,true)} (${e.why}) · today ${fmt(e.day,true)} · ${who}`,tag,real:e.real}}
 /* the files that make the dashboard an installable app with notifications; public, like the page */
@@ -164,7 +202,10 @@ const server=http.createServer(async(req,res)=>{try{
  if(path.startsWith('/journal')&&req.method==='GET'){const t=R(getSb(q.get('sb')).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};
   if(path==='/journal')return send(res,200,t.journal(),req);
   if(path==='/journal/day'){try{return send(res,200,await t.dayTrades(q.get('date')),req)}catch(e){throw{code:400,msg:e.message}}}}
+ if(path==='/rulesets'&&req.method==='GET')return send(res,200,setsView(getSb(q.get('sb'))),req);
  if(req.method==='POST'){const b=await body(req);
+  if(path==='/rulesets'){return send(res,200,await setsAction(b))}
+  if(path==='/unlearn'){const t=R(getSb(b.sb).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
   if(path==='/settings'){setRules(getSb(b.sb),b);return send(res,200,{ok:true})}
   if(path==='/mode'){const x=getSb(b.sb);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
   if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb),b.to,b.check===true)})}
@@ -179,6 +220,8 @@ restore();
 if(fs.existsSync(here(rulesName('practice')))&&!fs.existsSync(FILE)){try{const{off:o,...rules}=T.readRules(__dirname,D);Object.assign(sbs[0].cfg,rules);sbs[0].off=o}catch(e){console.error(e.message)}}
 for(const x of sbs)shareRules(x);
 persist();
+{const n=data.backfill();if(n)console.log('rule sets: collected',n,'earlier trades from the state files, now',data.count(),'in trader-data.json')}
+setInterval(autoPickAll,300000).unref();setTimeout(autoPickAll,120000).unref();
 for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader)r.trader.saveView(true);process.exit(0)});
 server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);for(const x of sbs)startTrader(x);
  const tunnel=(process.env.TUNNEL||'').trim().toLowerCase();

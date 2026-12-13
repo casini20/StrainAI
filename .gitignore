@@ -21,3 +21,10 @@ push-keys.json
 push-keys.json.tmp
 push-subs.json
 push-subs.json.tmp
+
+trader-data.json
+trader-data.json.tmp
+trader-versions-*.json
+trader-versions-*.json.tmp
+trader-rulesets.json
+trader-rulesets.json.tmp
