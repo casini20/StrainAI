@@ -244,6 +244,11 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .lsn h4{margin:18px 0 4px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu);letter-spacing:.08em}
 .ls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln);font-size:13px}
 .le{padding:10px 0;border-top:1px solid var(--ln);font-size:13px;cursor:pointer;overflow-wrap:anywhere}.le small{margin-left:8px;font-size:11px}.le p{margin:4px 0 0}.lsn>p{font-size:13px}
+.rs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}.rs .mu{font-size:12px}
+.rv{padding:10px 0 10px 10px;border-top:1px solid var(--ln);font-size:13px;border-left:2px solid transparent}.rv.cur{border-left-color:var(--up)}.rv .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rv .rh small{font-size:11px}
+.rv .ch{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.rv .ch span{border:1px solid var(--ln2);padding:2px 7px;font:11px "IBM Plex Mono",monospace}.rv .rr{font-size:12px;overflow-wrap:anywhere}
+.sc{border:1px solid var(--ln2);border-radius:12px;padding:12px 14px;margin:10px 0}.sc.now{border-color:var(--up)}.sc .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.sc .ch{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.sc .ch span{border:1px solid var(--ln2);padding:2px 7px;font:11px "IBM Plex Mono",monospace}.sc p{margin:4px 0;font-size:12.5px}.sc .dact{margin-top:10px}
+.auto{display:flex;gap:8px;align-items:center;margin:10px 0 2px;font-size:13px}.auto input{width:auto}
 .trader h2{margin:0 0 6px;font-size:15px;font-weight:600}.trader p{margin:4px 0}.trader pre{margin:12px 0 0;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11.5px "IBM Plex Mono",monospace;color:var(--mu)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
 .trader{display:flex;flex-direction:column}.trader pre span{display:block;padding:5px 0 5px 9ch;text-indent:-9ch;border-top:1px solid var(--ln)}
@@ -398,10 +403,10 @@ function render(){
  g('chips').innerHTML=S.chips.map((c,i)=>`<div class="cp${c.ok?' ok':''}${i?'':' nw'}" data-id="${esc(c.id)}"><i></i><b>${esc(c.sym)}</b><small>${esc(c.txt)}</small></div>`).join('')||'<div class="cp"><i></i><small>Waiting for the first coin…</small></div>';
  g('vd').textContent=S.vd;
  g('po').textContent=S.pos.length+'/'+cfg.maxPos+(S.px&&S.pos.length?' · prices '+Math.max(0,Math.round((Date.now()-S.px)/1000))+'s ago':'');
- const box=g('pos'),key=S.pos.map(p=>p.t.id+(p.mig?'*':'')).join('|');
- if(box.dataset.k!==key||!S.pos.length){box.dataset.k=key;box.innerHTML=S.pos.length?S.pos.map(p=>`<div class="row pr" data-id="${esc(p.t.id)}"><b>${esc(p.t.sym)}</b>${p.mig?'<span class="pill mig" title="Moving to its own pool. The price is paused and the bot holds until it trades again.">MIGRATING</span>':'<span class="pill out">LONG</span>'}<small class="ps"></small><b class="pp"></b></div>`).join(''):'<div class="empty">No open positions. A coin that passes every agent shows up here.</div>'}
+ const box=g('pos'),key=S.pos.map(p=>p.t.id+(p.nop?'*'+p.nk:'')).join('|');
+ if(box.dataset.k!==key||!S.pos.length){box.dataset.k=key;box.innerHTML=S.pos.length?S.pos.map(p=>`<div class="row pr" data-id="${esc(p.t.id)}"><b>${esc(p.t.sym)}</b>${p.nop?`<span class="pill mig" title="${p.nk==='migrating'?'Moving to its own pool. There is no price for a few minutes, so the last price is kept and nothing is sold.':'Jupiter has no price for this coin right now. The last price is kept and nothing is sold on a missing price.'}">${p.nk==='migrating'?'MIGRATING':'NO PRICE'}</span>`:'<span class="pill out">LONG</span>'}<small class="ps"></small><b class="pp"></b></div>`).join(''):'<div class="empty">No open positions. A coin that passes every agent shows up here.</div>'}
  S.pos.forEach(p=>{const row=[...box.children].find(x=>x.dataset.id===p.t.id);if(!row)return;const r=(p.t.price/p.entry-1)*100,pp=row.querySelector('.pp'),txt=(r>=0?'+':'')+r.toFixed(2)+'%';
-  row.querySelector('.ps').textContent=$(p.cost)+' · '+sg(p.sh*p.t.price-p.cost)+(p.mig?' · price paused '+Math.max(1,Math.round((Date.now()-p.mig)/60000))+'m':'');
+  row.querySelector('.ps').textContent=$(p.cost)+' · '+sg(p.sh*p.t.price-p.cost)+(p.nop?' · last price, none for '+Math.max(1,Math.round((Date.now()-p.nop)/60000))+'m':'');
   if(pp.textContent!==txt){pp.textContent=txt;pp.className='pp '+(r>=0?'up':'dn')}});
  PERF.draw();
  const inv=S.pos.reduce((a,p)=>a+p.cost,0),unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0),tot=S.real+unr;
@@ -623,13 +628,13 @@ function watched(t){for(const id of born.keys())if(!S.pos.some(p=>p.t.id===id))b
  const spots=arc(n,rx,ry);
  S.pos.forEach((p,i)=>{const still=RM,fx=still?0:Math.sin(t/900+i*1.9)*3,fy=still?0:Math.cos(t/760+i*2.6)*3;
   if(!born.has(p.t.id))born.set(p.t.id,t);const own=(spotsMoved[key()]||{})[p.t.id],at=own?[own[0]*W,own[1]*H]:spots[i],k=ease(clamp((t-born.get(p.t.id))/800,0,1)),tx=clamp(w.x+at[0]+(own?0:fx),cr+4,W-cr-4),ty=clamp(w.y+at[1]+(own?0:fy),cr+4,H-cr-4),c=by.core,x=c.x+(tx-c.x)*k,y=c.y+(ty-c.y)*k;
-  const r=(p.t.price/p.entry-1)*100,up=r>=0,col=p.mig?C.am:up?C.up:C.dn;
+  const r=(p.t.price/p.entry-1)*100,up=r>=0,col=p.nop?C.am:up?C.up:C.dn;
   cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(w.x,w.y);cx.lineTo(x,y);cx.strokeStyle=hexa(col,.45);cx.lineWidth=1;cx.stroke();cx.setLineDash([]);
   if(!still){const u=(t/1100+i*.37)%1;cx.beginPath();cx.arc(w.x+(x-w.x)*u,w.y+(y-w.y)*u,2.2,0,6.283);cx.fillStyle=EXTRA.watch;cx.fill()}
   const gl=cx.createRadialGradient(x,y,cr*.7,x,y,cr*1.7);gl.addColorStop(0,hexa(col,.3));gl.addColorStop(1,hexa(col,0));cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,cr*1.7,0,6.283);cx.fill();
   cx.beginPath();cx.arc(x,y,cr,0,6.283);cx.fillStyle=C.body;cx.fill();cx.fillStyle=hexa(col,.14);cx.fill();cx.strokeStyle=col;cx.lineWidth=2;cx.stroke();
   cx.textAlign='center';cx.fillStyle=C.fg;cx.font=font(600,cr*.36,true);cx.fillText(String(p.t.sym).replace('$','').slice(0,6),x,y-cr*.1);
-  const pc=p.mig?'MIGR':(up?'+':'')+r.toFixed(Math.abs(r)>=100?0:1)+'%';cx.fillStyle=col;cx.font=font(600,cr*(p.mig?.34:.43),true);cx.fillText(pc,x,y+cr*.45);
+  const pc=p.nop?(p.nk==='migrating'?'MIGR':'NO $'):(up?'+':'')+r.toFixed(Math.abs(r)>=100?0:1)+'%';cx.fillStyle=col;cx.font=font(600,cr*(p.nop?.34:.43),true);cx.fillText(pc,x,y+cr*.45);
   p._x=x;p._y=y;HIT.unshift({x,y,r:cr+3,t:'pos',p})})}
 function history(){if(!V.history)return;const h=by.vault,list=S.closed.slice(0,24),per=8,gp=13,left=clamp(h.x-per*gp/2,4,W-per*gp-4),below=h.y+R0+56,top=below+3*gp<H?below:h.y-R0-18-3*gp;
  list.forEach((c,i)=>{const x=left+(i%per)*gp+2,y=top+Math.floor(i/per)*gp;cx.fillStyle=c.pnl>0?C.up:C.dn;cx.fillRect(x,y,8,8);HIT.push({x:x+4,y:y+4,r:7,t:'note',c})})}
@@ -639,7 +644,7 @@ function fxs(dt){RP.forEach(r=>{r.r+=(r.max-r.r)*.07*dt/16;r.l-=dt/700;cx.stroke
 function frame(t){requestAnimationFrame(frame);if(document.hidden||!W||!S)return;const dt=Math.min(50,T?t-T:16);T=t;cx.clearRect(0,0,W,H);HIT.length=0;
  N.forEach(n=>n.fl=Math.max(0,n.fl-dt/500));edges(t,dt);fxs(dt);nodes(t);history();watched(t);flights(t);bubble(t)}
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}},hitAt=p=>HIT.find(h=>Math.hypot(h.x-p.x,h.y-p.y)<h.r)||null;
-function tipHtml(h){if(h.t==='pos'){const p=h.p,r=(p.t.price/p.entry-1)*100;return`<b>${esc(p.t.sym)}</b> ${p.mig?'migrating · price paused, holding · last '+(r>=0?'+':'')+r.toFixed(2)+'%':'open · '+(r>=0?'+':'')+r.toFixed(2)+'%'}<br><span class="mu">click for details · drag to move</span>`}
+function tipHtml(h){if(h.t==='pos'){const p=h.p,r=(p.t.price/p.entry-1)*100;return`<b>${esc(p.t.sym)}</b> ${p.nop?(p.nk==='migrating'?'migrating':'no price')+' · last price kept · last '+(r>=0?'+':'')+r.toFixed(2)+'%':'open · '+(r>=0?'+':'')+r.toFixed(2)+'%'}<br><span class="mu">click for details · drag to move</span>`}
  if(h.t==='note')return`<b>${esc(h.c.sym)}</b> ${sg(h.c.pnl)}<br><span class="mu">${esc(h.c.why)} · click for details</span>`;
  return`<b>${esc(nodeName(h.n).toUpperCase())}</b><br><span class="mu">click for info · drag to move</span>`}
 function apply(){theme();document.documentElement.dataset.theme=V.theme;const w=g('nvw');w.style.setProperty('--sbh',(W&&cv.getBoundingClientRect().width<640?Math.max(720,V.height):V.height)+'px');w.classList.toggle('grid',V.grid);if(!V.fx){RP.length=0;TX.length=0}if(!V.bubbles)say=null;size()}
@@ -789,8 +794,8 @@ function renderDr(){if(!DR||DR.cfg)return;if(DR.node)return renderNode(DR.node);
  const unr=p?p.sh*t.price-p.cost:0,r=p?(t.price-1)*100:cl?cl.pct:null,h=t.hist&&t.hist.length>1?t.hist:null;let sp='';
  if(h){const a=Math.min(...h),b=Math.max(...h),q=(b-a)||1;sp=`<svg viewBox="0 0 400 70" preserveAspectRatio="none"><polyline points="${h.map((x,i)=>(i/(h.length-1)*400).toFixed(1)+','+(64-(x-a)/q*58).toFixed(1)).join(' ')}" fill="none" stroke="${h[h.length-1]>=h[0]?'var(--up)':'var(--dn)'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
  el.innerHTML=`<div class="dh"><div><h3>${esc(t.sym)}</h3><small class="mu">${esc(t.addr||t.id)}</small></div><button id="dx" aria-label="Close">✕</button></div>
-<div class="dst">${p?(p.mig?'<span class="pill mig">MIGRATING · holding</span>':'<span class="pill out">OPEN · watching</span>'):cl?'<span class="pill ls">CLOSED · '+esc(cl.why)+'</span>':'<span class="pill in">NOT TRADED</span>'}${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">DexScreener ↗</a>`:''}</div>
-${r!=null?`<div class="dp"><b class="${r>=0?'up':'dn'}">${r>=0?'+':''}${r.toFixed(2)}%</b><span class="mu">${p?'unrealised '+sg(unr):'result '+sg(cl.pnl)}</span></div>`:''}${p&&p.mig?'<p class="mu">This coin is moving from its pump.fun bonding curve to its own pool. Until it trades there, there is no real price, so the last one is shown and the bot holds: no stop loss or other exits for now (at most 15 minutes).</p>':''}${sp}
+<div class="dst">${p?(p.nop?'<span class="pill mig">'+(p.nk==='migrating'?'MIGRATING':'NO PRICE')+' · holding</span>':'<span class="pill out">OPEN · watching</span>'):cl?'<span class="pill ls">CLOSED · '+esc(cl.why)+'</span>':'<span class="pill in">NOT TRADED</span>'}${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">DexScreener ↗</a>`:''}</div>
+${r!=null?`<div class="dp"><b class="${r>=0?'up':'dn'}">${r>=0?'+':''}${r.toFixed(2)}%</b><span class="mu">${p?'unrealised '+sg(unr):'result '+sg(cl.pnl)}</span></div>`:''}${p&&p.nop?'<p class="mu">'+(p.nk==='migrating'?'This coin is moving from its pump.fun bonding curve to its own pool. ':'')+'Jupiter has no price for it right now, so the last price is shown and nothing is sold on a missing price. Normal rules apply again as soon as it has a price.</p>':''}${sp}
 <div class="dg">${st('Market cap',usd(m.mc))}${st('FDV',usd(m.fdv))}${st('Liquidity',usd(m.liq!=null?m.liq:t.liq))}${st('Price',m.px?pr4(m.px):'–')}${st('Volume 5m',usd(v.m5))}${st('Volume 1h',usd(v.h1))}${st('Volume 24h',usd(v.h24))}${st('Change 5m / 1h',cg('m5')+' / '+cg('h1'))}${st('Buys / sells 5m',bs('m5'))}${st('Buys / sells 1h',bs('h1'))}${st('Pair age',m.created?dur(Date.now()-m.created):t.age!=null?t.age+'m':'–')}${st('Top-10 holders',t.top10!=null?t.top10.toFixed(0)+'%':'–')}${st('Dev holds',t.devPct!=null?t.devPct.toFixed(1)+'%':'–')}${st('Mint / freeze',t.mint==null?'–':t.mint?'renounced':'active')}${st('LP locked / burned',t.lp!=null?t.lp.toFixed(0)+'%':'–')}${st('Insider-held supply',t.insPct!=null?t.insPct.toFixed(0)+'%':'–')}${st('Dev wallet age',t.devAge!=null&&t.devAge<99?t.devAge+'d':'unknown')}${st('Volume spike',t.vol!=null?'x'+(+t.vol).toFixed(1):'–')}${st('Analyst score',t.score!=null?t.score:'–')}</div>
 <h4>AGENT VERDICTS</h4>${(t.chk||[]).map(c=>`<div class="ck"><span class="${c[1]?'up':'dn'}">${c[1]?'✓':'✕'}</span><b>${esc(c[0])}</b><small class="mu">${esc(c[2])}</small></div>`).join('')}
 ${t.risks&&t.risks.length?'<h4>RUGCHECK RISKS</h4>'+t.risks.map(x=>`<div class="ck"><span class="dn">!</span><b>${esc(x.n)}</b><small class="mu">${esc(x.l)}</small></div>`).join(''):''}`;
@@ -960,15 +965,27 @@ function card(b){const el=g('trader');el.hidden=false;const old=el.querySelector
  el.innerHTML=`<h2>Bot · ${b.mode==='real'?'<span class="dn">REAL MONEY</span>':'practice, no money'}</h2>`+(b.error?`<p class="dn">Not running: ${esc(b.error)}</p>`:`<p class="mu">${b.pending?'Confirming '+esc(b.pending):b.waiting?'Not buying: '+esc(b.waiting):'Looking for coins'}</p>`)+(b.wallet?'<p class="mu" style="overflow-wrap:anywhere">Bot wallet: '+esc(b.wallet)+'</p>':'')+(b.log.length?`<pre>${b.log.slice().reverse().map(l=>'<span>'+esc(l)+'</span>').join('')}</pre>`:'');
  const now=el.querySelector('pre');if(now)now.scrollTop=top}
 /* what the bot learned from rug pulls */
-function lessons(l){const el=g('lsn');el.hidden=!l;if(!l)return;
+const srcLabel=v=>{const x=v.src||'';return x==='start'?'Rules at the start':x==='you'?'You changed the rules':x==='learning'?'Learning'+(v.note?': '+v.note:''):x.startsWith('rule set: ')?'Rule set "'+x.slice(10)+'"':x.startsWith('auto-pick: ')?'Auto-pick '+x.slice(11).replace(/^([^·]*)·/,'→ $1 ·'):x==='you undid a lesson'?'You undid a lesson'+(v.note?': '+v.note:''):x};
+const unitv=(c,v)=>c.unit==='$'?'$'+Math.round(v).toLocaleString('en-US'):v+c.unit;
+function rulesBlock(rv,j){if(!rv||!j)return'';const vs=rv.versions||[];
+ const top=`<div class="rs"><button class="ib" id="rsb">Rule sets</button><span class="mu">Using: <b>${esc(j.set||'your own rules')}</b> · auto-pick ${j.auto?'<b class="up">on</b>':'off'}</span></div>`;
+ const rows=vs.map((v,i)=>{const p=vs[i+1],avg=v.n?v.pnl/v.n:0,pa=p&&p.n?p.pnl/p.n:0;
+  const res=v.n?`${v.n} trade${v.n>1?'s':''} · ${Math.round(v.w/v.n*100)}% won · result <b class="${v.pnl>=0?'up':'dn'}">${sg(v.pnl)}</b> · ${sg(avg)} per trade`:'no trades yet';
+  const cmp=v.n>=5&&p&&p.n>=5?` · <b class="${avg>=pa?'up':'dn'}">${avg>=pa?'better':'worse'} than the version before</b> (${sg(pa)} per trade)`:v.n&&v.n<5?' · too early to tell':'';
+  return`<div class="rv${v.v===rv.cur?' cur':''}"><div class="rh"><b>${esc(srcLabel(v))}</b><small class="mu">${esc(new Date(v.at).toLocaleString())}${v.v===rv.cur?' · in use now':''}</small></div>${v.changes.length?`<div class="ch">${v.changes.map(c=>`<span>${esc(c.name)}: ${esc(unitv(c,c.from))} → <b>${esc(unitv(c,c.to))}</b></span>`).join('')}</div>`:''}<div class="rr mu">${res}${cmp}</div></div>`}).join('');
+ return top+(vs.length>1?'<h4>RULE CHANGES AND WHAT THEY DID</h4>'+rows:'')}
+function lessons(l,rv,jj){const el=g('lsn');if(!l&&rv)l={lessons:[],active:[],creators:0,waiting:0};el.hidden=!l;if(!l)return;
  const val=(a,v)=>a.unit==='$'?'$'+Math.round(v).toLocaleString('en-US'):v+a.unit,on=!!cfg.learn;
  const html=`<p class="ey"><span>Lessons from rug pulls</span><span>${l.lessons.length?l.lessons.length+' shown':''}${l.waiting?' · '+l.waiting+' loss'+(l.waiting>1?'es':'')+' waiting for a second look':''}</span></p>
  <div class="tgs"><button class="tg${on?' on':''}" id="lon" aria-pressed="${on}">Learning ${on?'on':'off'}</button>${l.lessons.length||l.creators?'<button class="ib" id="lfg">Forget lessons</button>':''}</div>
- ${l.active.length?'<h4>STRICTER THAN YOUR SETTINGS</h4>'+l.active.map(a=>`<div class="ls"><b>${esc(a.name)}</b><span>${esc(val(a,a.now))} <small class="mu">yours: ${esc(val(a,a.yours))}</small></span></div>`).join(''):''}
+ ${rulesBlock(rv,jj)}
+ ${l.active.length?'<h4>STRICTER THAN YOUR SETTINGS (BY LEARNING)</h4>'+l.active.map(a=>`<div class="ls"><b>${esc(a.name)}</b><span>${esc(val(a,a.now))} <small class="mu">yours: ${esc(val(a,a.yours))}</small> <button class="ib" data-undo="${esc(a.k)}" data-n="${esc(a.name)}">Undo</button></span></div>`).join(''):''}
  ${l.creators?`<p class="mu">${l.creators} creator wallet${l.creators>1?'s':''} blocked${on?'':' (not while learning is off)'}</p>`:''}
  ${l.lessons.length?'<h4>WHAT HAPPENED</h4>'+l.lessons.map(x=>`<div class="le" data-id="${esc(x.mint)}"><b>${esc(x.sym)} <span class="dn">${esc(x.cause)}</span></b><small class="mu">${esc(new Date(x.at).toLocaleString())}</small><p>${x.facts.map(esc).join(' · ')}</p><p class="mu">${x.changes.map(esc).join(' · ')}</p></div>`).join(''):'<p class="mu">No rug pulls studied yet. After a losing trade the bot looks at the coin again a few minutes later.</p>'}`;
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}
 g('lsn').addEventListener('click',e=>{if(e.target.closest('#lon')){cfg.learn=cfg.learn?0:1;rules();return}
+ if(e.target.closest('#rsb'))return openSets();
+ {const u=e.target.closest('[data-undo]');if(u)return dlg('Undo this lesson?',`<p class="mu">${esc(u.dataset.n)} goes back to your own setting. Learning may tighten it again after the next rug pull.</p>`,'Undo',async()=>{if(await post('/unlearn',{k:u.dataset.undo}))load()})}
  if(e.target.closest('#lfg'))dlg('Forget all lessons?','<p class="mu">Learned limits and blocked creator wallets of this sandbox are erased. Your own trading rules stay.</p>','Forget',async()=>{if(await post('/forget',{}))load()})});
 /* coins arrive in groups: show them one at a time, faster when more are waiting */
 (function drip(){const c=document.hidden?(LINE.length=0,null):LINE.shift();if(c)NV.fire(c);setTimeout(drip,c?Math.max(300,Math.min(1500,6000/(LINE.length+1))):200)})();
@@ -987,7 +1004,7 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  const quiet=j.s&&j.s.lastOk&&j.now-j.s.lastOk>60000;
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
- if(first)shown=equity();card(b);lessons(j.s&&j.s.learned);render();if(DR)renderDr()}
+ if(first)shown=equity();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
 async function load(){if(loading||!on)return;if(!key){status('enter your key');if(!asked&&!g('dlg').open)ask();return}loading=true;const at=ver;
  try{const j=await call('/state');if(at===ver)apply(j)}
  catch(e){if(e.status===401){key='';status('wrong key');ask()}else if(e.status===404&&SBID){pick('')}else status('server not reachable')}finally{loading=false}}
@@ -1002,9 +1019,39 @@ function tabsPaint(){const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.i
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
 g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='sba')return addSb();if(b.dataset.sb){const first=SB.list[0]&&SB.list[0].id,id=b.dataset.sb===first?'':b.dataset.sb;if(id!==SBID)pick(id)}});
+/* ---- rule sets: the sets, judged on the trades collected so far ---- */
+let RSV=null,rserr='';
+g('dlg').addEventListener('close',()=>{g('dlg').style.width=''});
+async function openSets(){if(!key)return ask();RSV=null;rserr='';g('dlg').style.width='min(680px,94vw)';showDlg();spaint();try{RSV=await call('/rulesets')}catch(e){rserr=e.message}spaint()}
+function spaint(){const el=g('dlgb'),r=RSV;let h='<h3>Rule sets</h3>';
+ if(rserr)h+=`<p class="dn">${esc(rserr)}</p>`;
+ else if(!r)h+='<p class="mu">Loading…</p>';
+ else{
+  h+=`<p class="mu">Every set is replayed over the ${r.trades} trades your bots have made. A trade a set would have refused does not count; the others count with the result they had${r.exitsReplayed?'; exits (take profit, stop loss, trailing stop) are replayed from saved price paths':''}. It can only judge coins the bots really bought: it can say "stricter would have been better", never "looser".</p>`;
+  h+=!r.enough?`<p class="mu"><b>No suggestions yet</b>: ${r.trades} of ${r.need} trades collected. The ready-made sets below are still measured.</p>`
+   :r.validated&&r.validated.ok?`<p class="mu"><b class="up">Suggestions passed a test</b>: fitted on older trades, the method beat your rules on all 3 newer stretches it had not seen.</p>`
+   :`<p class="mu"><b class="dn">Suggestions did not pass the test</b>: fitted on older trades, the method did not clearly beat your rules on newer ones. Treat them as ideas. Auto-pick will not switch.</p>`;
+  h+=`<label class="auto"><input id="aut" type="checkbox"${r.auto.on?' checked':''}> Auto-pick the best rule set for this sandbox</label><p class="mu" style="font-size:12px;margin:2px 0 8px">Looks every few minutes after 25 new trades. Switches at most once a day, only when the test passed and the gain is clear. Every switch shows under "Rule changes".${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}${r.auto.on&&r.auto.next?' Next switch would be: <b>'+esc(r.auto.next)+'</b>.':''}</p>`;
+  h+=r.sets.map(s=>`<div class="sc${s.now?' now':''}"><div class="rh"><b>${esc(s.now?'Your rules now'+(s.alias?' ('+s.alias+')':''):s.name)}</b><small class="mu">${s.now?'in use':s.kind==='found'?'suggested':s.kind==='saved'?'saved by you':'ready-made'}</small></div>
+   ${s.note&&!s.now?`<p class="mu">${esc(s.note)}</p>`:''}
+   ${!s.now&&s.changes.length?`<div class="ch">${s.changes.map(c=>`<span>${esc(c.name)}: ${esc(unitv(c,c.from))} → <b>${esc(unitv(c,c.to))}</b></span>`).join('')}</div>`:''}
+   <p>On past trades: would have taken <b>${s.kept} of ${s.n}</b> · ${Math.round(s.win*100)}% won · result <b class="${s.pnl>=0?'up':'dn'}">${sg(s.pnl)}</b>${s.now?'':` · <b class="${s.gain>=0?'up':'dn'}">${sg(s.gain)}</b> vs your rules now`}</p>
+   ${s.unmeasured.length?`<p class="mu">Not measurable: looser than any past trade (${esc(s.unmeasured.join(', '))}). The number above ignores that.</p>`:''}
+   ${s.kept<Math.max(8,s.n*0.2)&&!s.now?'<p class="mu">Very few trades would pass, so the result says little.</p>':''}
+   ${s.now&&!s.aliasId?'':`<div class="dact">${s.kind==='saved'||s.aliasId?`<button data-del="${esc(s.aliasId||s.id)}">Delete</button>`:''}${s.now?'':`<button class="p" data-use="${esc(s.id)}" data-n="${esc(s.name)}">Use in this sandbox</button>`}</div>`}</div>`).join('');
+ }
+ h+='<div class="dact"><button id="rssv">Save my rules as a set</button><button id="rsx" class="p">Close</button></div>';
+ el.innerHTML=h}
+g('dlgb').addEventListener('click',async e=>{if(!RSV&&!rserr)return;const b=e.target.closest('button');
+ if(b&&b.id==='rsx')return closeDlg();
+ if(b&&b.id==='rssv'){const n=prompt('Name for this set of rules','My rules');if(n&&await post('/rulesets',{action:'save',name:n}))openSets();return}
+ if(b&&b.dataset.del){if(await post('/rulesets',{action:'delete',id:b.dataset.del}))openSets();return}
+ if(b&&b.dataset.use){if(SB.cur&&SB.cur.real&&!confirm('This sandbox trades REAL money. Switch its rules to "'+b.dataset.n+'"?'))return;
+  if(await post('/rulesets',{action:'apply',id:b.dataset.use})){tell('Rules changed','This sandbox now uses "'+b.dataset.n+'". It shows under Rule changes.');load();openSets()}return}
+ if(e.target.id==='aut'){const on=e.target.checked;if(await post('/rulesets',{action:'auto',on}))openSets()}});
 function addSb(){if(!key)return ask();const n=SB.list.length+1;
- dlg('Add a sandbox',`<p class="mu">A new sandbox is its own bot with its own wallet, results, lessons, trading rules, robot looks and layout. It trades at the same time as the others.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><label style="display:flex;gap:8px;align-items:center"><input id="scp" type="checkbox" checked style="width:auto"> Start with the trading rules of "${esc(SB.cur?SB.cur.name:'this sandbox')}"</label><p class="mu">You can switch it to real money later in its wallet menu. Only one sandbox can use real money.</p>`,'Add',async()=>{
-  try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,start:+g('sbb').value,copy:g('scp').checked&&SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50)}
+ dlg('Add a sandbox',`<p class="mu">A new sandbox is its own bot with its own wallet, results, lessons, trading rules, robot looks and layout. It trades at the same time as the others.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><label style="display:flex;gap:8px;align-items:center"><input id="scp" type="checkbox" checked style="width:auto"> Start with the trading rules of "${esc(SB.cur?SB.cur.name:'this sandbox')}"</label><label>Rule set<select id="sset"><option value="">Not chosen (rules as above)</option></select></label><p class="mu">You can switch it to real money later in its wallet menu. Only one sandbox can use real money. New sandboxes start with auto-pick on.</p>`,'Add',async()=>{
+  try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,start:+g('sbb').value,copy:g('scp').checked&&SB.cur?SB.cur.id:'',set:g('sset').value,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50);call('/rulesets').then(r=>{const sel=g('sset');if(!sel)return;for(const x of r.sets)if(!x.now){const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.kind==='found'?' (suggested)':'')+' · past result '+sg(x.pnl);sel.appendChild(o)}}).catch(()=>{})}
 let WL=null,werr='';
 const solf=n=>n==null?'unknown':(+n).toLocaleString('en-US',{maximumFractionDigits:4})+' SOL',shortA=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
 const showDlg=()=>{const d=g('dlg');if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')},closeDlg=()=>{const d=g('dlg');d.close?d.close():d.removeAttribute('open')};

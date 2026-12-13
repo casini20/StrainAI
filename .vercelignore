@@ -6,3 +6,4 @@ package.json
 journal.js
 store.js
 push.js
+rulesets.js
