@@ -107,7 +107,8 @@ async function sandboxAction(b){
   let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
   const from=b.copy?sbOf(String(b.copy)):null;
   const x={id,name,real:false,start:Math.round(start*1e4)/1e4,cfg:from?{...from.cfg}:{...D},off:from?[...from.off]:[],mode:'running',auto:true,autoAt:0,autoN:0,set:from?from.set:''};
-  let src='you';if(b.set){const ref=(b.ref&&sbOf(String(b.ref)))||from||sbs[0],set=rankFor(ref).sets.find(s=>s.id===String(b.set));if(!set)throw{code:404,msg:'That rule set is not there any more.'};applyKeys(x,set);x.set=set.name;src='rule set: '+set.name}
+  let src='you';if(b.set){const ref=(b.ref&&sbOf(String(b.ref)))||from||sbs[0],set=(await rankFor(ref)).sets.find(s=>s.id===String(b.set));if(!set)throw{code:404,msg:'That rule set is not there any more.'};applyKeys(x,set);x.set=set.name;src='rule set: '+set.name}
+  if(sbs.length>=MAXS)throw{code:400,msg:`You can have up to ${MAXS} sandboxes. Remove one first.`};
   sbs.push(x);shareRules(x,src);persist();console.log('sandbox added:',name,start,'SOL');startTrader(x);return{ok:true,id}}
  const x=getSb(b.sb);
  if(b.action==='rename'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the sandbox a name.'};x.name=name;persist();return{ok:true}}
@@ -133,21 +134,23 @@ const savedSets=()=>{try{const j=JSON.parse(fs.readFileSync(SAVED,'utf8'));retur
 const writeSaved=sets=>{try{fs.writeFileSync(SAVED+'.tmp',JSON.stringify({sets}));fs.renameSync(SAVED+'.tmp',SAVED)}catch(e){throw{code:500,msg:'Could not save: '+e.message}}};
 /* the rules a sandbox really enforces now: its own, made stricter by what learning changed */
 function baseOf(x){const t=R(x.id).trader,eff=t?t.effective():x.cfg,b={...x.cfg};for(const k of RS.KEYS)if(num(eff[k]))b[k]=eff[k];return b}
-const rankCache=new Map();
-function rankFor(x){const base=baseOf(x),saved=savedSets(),key=x.id+'|'+data.count()+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(key);
- if(c&&Date.now()-c.at<60000)return c.r;
- const r=RS.rank({data:data.all(),base,D,RANGE:T.RANGE,saved});rankCache.clear();rankCache.set(key,{at:Date.now(),r});return r}
+const rankCache=new Map();let rankLine=Promise.resolve();
+/* one ranking at a time, kept for a minute per sandbox */
+function rankFor(x){const run=rankLine.then(()=>rankNow(x));rankLine=run.catch(()=>{});return run}
+async function rankNow(x){const base=baseOf(x),saved=savedSets(),key=x.id+'|'+data.count()+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(x.id);
+ if(c&&c.key===key&&Date.now()-c.at<60000)return c.r;
+ const r=await RS.rankAsync({data:data.all(),base,D,RANGE:T.RANGE,saved});rankCache.set(x.id,{key,at:Date.now(),r});return r}
 function applyKeys(x,set){for(const k of RS.KEYS){const v=set.rules[k];if(num(v)&&T.RANGE[k]&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])x.cfg[k]=v}}
 /* put a set into a sandbox. Position size, limits and learning stay as they are; what learning had tightened is dropped. */
 function applySet(x,set,src){applyKeys(x,set);x.set=set.name;shareRules(x,src);const t=R(x.id).trader;if(t)t.applyNow(src,true);persist();rankCache.clear();console.log(x.name,'now uses the rule set',set.name,'·',src)}
 const sol4=l=>Math.round(l/1e5)/1e4;
-function setsView(x){const r=rankFor(x),pick=RS.autoPick(r);
+async function setsView(x){const r=await rankFor(x),pick=RS.autoPick(r);
  return{trades:r.trades,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
   auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},set:x.set,
   sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,trust:s.trust,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
    changes:s.changes.map(c=>({k:c.k,name:c.name,unit:c.unit,from:c.from,to:c.to}))}))}}
 async function setsAction(b){const x=getSb(b.sb);
- if(b.action==='apply'){const set=rankFor(x).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};
+ if(b.action==='apply'){const set=(await rankFor(x)).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};
   if(set.isNow)throw{code:409,msg:'This sandbox already uses these rules.'};applySet(x,set,'rule set: '+set.name);return{ok:true}}
  if(b.action==='save'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the rule set a name.'};const all=savedSets();if(all.length>=20)throw{code:400,msg:'You can save up to 20 rule sets. Delete one first.'};
   all.push({id:'s'+crypto.randomBytes(3).toString('hex'),name,rules:RS.pick(baseOf(x))});writeSaved(all);rankCache.clear();return{ok:true}}
@@ -156,13 +159,15 @@ async function setsAction(b){const x=getSb(b.sb);
  throw{code:400,msg:'Unknown action.'}}
 /* every few minutes: a sandbox with auto-pick on moves to the best set, when the method is validated and the gain is clear.
    At most once a day per sandbox, and only after at least 25 more trades since the last look. */
-function autoPickAll(){for(const x of sbs){try{if(!x.auto||!R(x.id).trader||R(x.id).switching)continue;const n=data.count();
+let picking=false;
+async function autoPickAll(){if(picking)return;picking=true;try{for(const x of[...sbs]){try{if(!x.auto||!R(x.id).trader||R(x.id).switching)continue;const n=data.count();
   if(n-x.autoN<25&&x.autoN)continue;x.autoN=n;persist();if(Date.now()-x.autoAt<864e5)continue;
-  const r=rankFor(x),best=RS.autoPick(r);if(!best)continue;
+  const before=JSON.stringify(x.cfg),r=await rankFor(x),best=RS.autoPick(r);
+  if(!best||!x.auto||!sbs.includes(x)||JSON.stringify(x.cfg)!==before)continue; /* changed while we were ranking */
   const src=`auto-pick: ${best.name} · replay of ${r.trades} trades: ${best.gain>=0?'+':''}${sol4(best.gain)} SOL vs your rules`;
   applySet(x,best,src);x.autoAt=Date.now();persist();
   push.notify({title:`${x.name}: rules changed`,body:`Auto-pick switched to "${best.name}": ${best.changes.slice(0,3).map(c=>`${c.name} ${c.from}→${c.to}${c.unit}`).join(', ')}`,tag:'autopick-'+x.id,real:x.real})}
- catch(e){console.error('auto-pick:',e.message||e)}}}
+ catch(e){console.error('auto-pick:',e.message||e)}}}finally{picking=false}}
 /* the phone notification for one buy, sell or migration */
 const fmt=(l,sign)=>{const v=l/1e9;return(sign&&v>=0?'+':'')+v.toFixed(Math.abs(v)<0.01?5:4)+' SOL'};
 function tradeMsg(x,e){const who=x.name+(e.real?' · REAL':' · practice'),tag=x.id+'-'+e.mint+'-'+e.type;
@@ -182,7 +187,7 @@ async function pushAction(b){const sub=b.sub&&typeof b.sub==='object'?b.sub:null
  throw{code:400,msg:'Unknown action.'}}
 const same=(a,b)=>{const h=x=>crypto.createHash('sha256').update(x).digest();return crypto.timingSafeEqual(h(a),h(b))};
 const send=(res,code,obj,req)=>{let b=obj?JSON.stringify(obj):'';const head={'Content-Type':'application/json','Cache-Control':'no-store'};
- if(req&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){b=zlib.gzipSync(b);head['Content-Encoding']='gzip'}res.writeHead(code,head);res.end(b)};
+ if(req&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){b=zlib.gzipSync(b,{level:1});head['Content-Encoding']='gzip'}res.writeHead(code,head);res.end(b)};
 const body=req=>new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>1e5){no({code:413,msg:'Too much data.'});req.destroy()}else s+=c});req.on('end',()=>{try{ok(JSON.parse(s||'{}'))}catch(e){no({code:400,msg:'Invalid request.'})}});req.on('error',no)});
 let page=null;
 const server=http.createServer(async(req,res)=>{try{
@@ -202,7 +207,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(path.startsWith('/journal')&&req.method==='GET'){const t=R(getSb(q.get('sb')).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};
   if(path==='/journal')return send(res,200,t.journal(),req);
   if(path==='/journal/day'){try{return send(res,200,await t.dayTrades(q.get('date')),req)}catch(e){throw{code:400,msg:e.message}}}}
- if(path==='/rulesets'&&req.method==='GET')return send(res,200,setsView(getSb(q.get('sb'))),req);
+ if(path==='/rulesets'&&req.method==='GET')return send(res,200,await setsView(getSb(q.get('sb'))),req);
  if(req.method==='POST'){const b=await body(req);
   if(path==='/rulesets'){return send(res,200,await setsAction(b))}
   if(path==='/unlearn'){const t=R(getSb(b.sb).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
@@ -222,7 +227,7 @@ for(const x of sbs)shareRules(x);
 persist();
 {const n=data.backfill();if(n)console.log('rule sets: collected',n,'earlier trades from the state files, now',data.count(),'in trader-data.json')}
 setInterval(autoPickAll,300000).unref();setTimeout(autoPickAll,120000).unref();
-for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader)r.trader.saveView(true);process.exit(0)});
+for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader){r.trader.save();r.trader.saveView(true)}data.save();process.exit(0)});
 server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);for(const x of sbs)startTrader(x);
  const tunnel=(process.env.TUNNEL||'').trim().toLowerCase();
  if(tunnel==='cloudflare')require('./tunnel.js').start(PORT);else if(tunnel==='ngrok')require('./tunnel.js').startNgrok(PORT)});

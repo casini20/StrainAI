@@ -114,7 +114,11 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
   if(c.real&&S.wallet!==c.wallet&&(S.pos.length||S.pending))throw new Error('The saved positions belong to another wallet. Check WALLET_ADDRESS.');S.wallet=c.wallet}
  for(const p of S.pos)if(p.mig){p.nop=p.mig;p.nopKind='migrating';delete p.mig;delete p.migOver;delete p.migTold;delete p.curveAt;delete p.curveLast} /* positions saved by the first migration fix */
  const write=(f,data)=>{fs.writeFileSync(f+'.tmp',data);fs.renameSync(f+'.tmp',f)};
- const save=()=>write(FILE,JSON.stringify(S,null,1));
+ let savedAt=0;
+ const save=()=>{savedAt=now();write(FILE,JSON.stringify(S))};
+ /* The loop runs twice a second. Trades, buys and sells save at once; what only moves with the price (the last quote, the
+    price path) is written every few seconds, so the whole file is not rewritten all the time. */
+ const saveSoon=()=>{if(now()-savedAt>=5000)save()};
  const saveLearned=()=>write(LEARNED,JSON.stringify(LN,null,1));
  /* Versions: every change of the rules in force (yours, a rule set, auto-pick, learning) starts a new version. Each trade is counted
     under the version it was bought with, so the dashboard can show what each change did to the results. */
@@ -280,7 +284,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
   if(j)for(const p of S.pos){const x=j[p.mint];if(!x||x.liq==null||p.nop)continue;
    if(!p.liq0){if(x.liq>0){p.liq0=x.liq;p.px0=x.px}continue}
    const fell=(1-x.liq/p.liq0)*100;if(fell>=cfg.liqDrop&&!p.dropped){if(p.curve0==='open'&&await curveState(p.mint)==='done'){await startNoPrice(p);continue} /* the old pool empties when a coin migrates */
-    p.dropped=true;log(`WARNING: liquidity of ${p.sym} fell ${fell.toFixed(0)}%, selling`)}}}
+    p.dropped=true;save();log(`WARNING: liquidity of ${p.sym} fell ${fell.toFixed(0)}%, selling`)}}}
  /* No price: Jupiter has no route for a held coin. That is not the same as worth nothing, and not a stop loss. It happens for a few
     minutes when a pump.fun coin migrates (sells out its bonding curve and moves to its own pool), and when a coin is rugged.
     Either way nothing can be sold at a price the bot does not have, so it keeps the last real price on screen, makes no exit decision
@@ -313,7 +317,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  let busy=false;
  async function manage(){if(busy)return;busy=true;try{reload();roll();
    if(S.pending){await settle(null);return}
-   for(const p of S.pos)if(!p.curve0&&!(now()-(p.curveTry||0)<60000)){p.curveTry=now();const r=await curveState(p.mint);if(r)p.curve0=r} /* once per coin, soon after buying: only to tell a migration from other missing prices */
+   for(const p of S.pos)if(!p.curve0&&!(now()-(p.curveTry||0)<60000)){p.curveTry=now();const r=await curveState(p.mint);if(r){p.curve0=r;save()}} /* once per coin, soon after buying: only to tell a migration from other missing prices */
    await watchPools();
    const fresh=new Set();
    /* a coin Jupiter cannot quote is asked about less often, and reported only now and then */
@@ -332,7 +336,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
    for(const p of[...S.pos]){if(waiting(p))continue;try{
      const quoted=fresh.has(p.mint),why=reason(p);if(why&&(quoted||why==='SELLALL'||why==='liquidity drop'||now()-p.t0>=rules.hold*60000))await sell(p,why);
      if(S.pending)break}catch(e){log(`problem with ${p.sym}: ${e.message}`)}}
-   save()}finally{busy=false}}
+   saveSoon()}finally{busy=false}}
 
  const queue=[],BATCH=5;let lastFresh=0,lastPools=0,slowUntil=0;
  /* GeckoTerminal allows only a few calls a minute, DexScreener many more */

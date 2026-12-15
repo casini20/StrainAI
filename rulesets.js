@@ -26,25 +26,39 @@ function exitAt(p,r){let peak=1;for(const[sec,x]of p){if(x>peak)peak=x;const pct
  if(pct>=r.tp||pct<=-r.sl||(peak>1.1&&x<=peak*(1-r.trail/100))||sec>=r.hold*60)return x}return null}
 const hasPath=t=>Array.isArray(t.path)&&t.path.length>=3;
 
+/* A search asks for the same sums thousands of times, so what does not change is worked out once per list of trades:
+   the coin details as plain number columns (NaN, a detail that was not saved, never refuses), and for every combination of
+   exit rules the result of each trade. This is what keeps the ranking light enough for a small server. */
+const CHECKS=Object.entries(TUNE),prepared=new WeakMap();
+function prepare(recs){let c=prepared.get(recs);if(c&&c.n===recs.length)return c;const n=recs.length;
+ c={n,cols:CHECKS.map(([,t])=>Float64Array.from(recs,r=>{const v=r.feat&&r.feat[t.f];return has(v)?v:NaN})),exits:new Map(),grids:new Map()};prepared.set(recs,c);return c}
+/* each trade's result under these exit rules, and whether its price path decided it */
+function results(c,recs,r){const key=r.tp+' '+r.sl+' '+r.trail+' '+r.hold;let e=c.exits.get(key);if(e)return e;
+ const P=new Float64Array(c.n),H=new Uint8Array(c.n);
+ for(let i=0;i<c.n;i++){const t=recs[i];let p=t.pnl;if(hasPath(t)){const last=t.path[t.path.length-1][1],x=exitAt(t.path,r);if(x!=null){p=t.pnl+t.cost*(x-last);H[i]=1}}P[i]=p}
+ if(c.exits.size>=300)c.exits.clear();c.exits.set(key,e={P,H});return e}
+
 /* the result of a set on trades sorted oldest first */
-function evaluate(recs,rules,cut=0){let n=0,kept=0,pnl=0,wins=0,paths=0;const half=[0,0];
- for(let i=0;i<recs.length;i++){const t=recs[i];n++;if(!passes(t.feat,rules))continue;kept++;
-  let p=t.pnl;if(hasPath(t)){const last=t.path[t.path.length-1][1],x=exitAt(t.path,rules);if(x!=null){p=t.pnl+t.cost*(x-last);paths++}}
-  pnl+=p;if(p>0)wins++;half[i<(cut||recs.length/2)?0:1]+=p}
+function evaluate(recs,rules,cut=0){const c=prepare(recs),n=c.n,{P,H}=results(c,recs,rules),ok=new Uint8Array(n).fill(1);
+ for(let j=0;j<CHECKS.length;j++){const[k,t]=CHECKS[j],limit=rules[k];if(!has(limit))continue;const v=c.cols[j];
+  if(t.min){for(let i=0;i<n;i++)if(v[i]<limit)ok[i]=0}else for(let i=0;i<n;i++)if(v[i]>limit)ok[i]=0}
+ let kept=0,pnl=0,wins=0,paths=0;const half=[0,0],mid=cut||n/2;
+ for(let i=0;i<n;i++){if(!ok[i])continue;kept++;const p=P[i];pnl+=p;if(p>0)wins++;paths+=H[i];half[i<mid?0:1]+=p}
  return{n,kept,pnl,wins,win:kept?wins/kept:0,avg:kept?pnl/kept:0,half,paths}}
 
 /* thresholds worth trying for one rule: the values the coins really had, rounded to the rule's step */
-function grid(k,recs,RANGE,now){const t=TUNE[k],vals=recs.map(r=>r.feat&&r.feat[t.f]).filter(has).sort((a,b)=>a-b);
+function grid(k,recs,RANGE,now){const t=TUNE[k],c=prepare(recs);let vals=c.grids.get(k);
+ if(!vals)c.grids.set(k,vals=recs.map(r=>r.feat&&r.feat[t.f]).filter(has).sort((a,b)=>a-b));
  const [lo,hi]=RANGE[k],out=new Set([now]);if(vals.length>=8){for(let q=0;q<=10;q++){let v=vals[Math.min(vals.length-1,Math.floor(q/10*(vals.length-1)))];
   v=Math.round(v/t.step)*t.step;if(v>=lo&&v<=hi)out.add(v)}}
  return[...out].sort((a,b)=>a-b)}
 
 /* coordinate search from the current rules: change one rule at a time to the value with the best result, a few rounds.
    A change must win by more than a small margin (eps), so a set does not chase noise. score(rules) → number or -Infinity. */
-function climb(recs,base,RANGE,score,eps,useExits){let cur={...base},cs=score(cur);
+function*climb(recs,base,RANGE,score,eps,useExits){let cur={...base},cs=score(cur);
  const keys=[...Object.keys(TUNE),...(useExits?['tp','sl','trail']:[])];
  for(let round=0;round<3;round++){let moved=false;
-  for(const k of keys){const cand=TUNE[k]?grid(k,recs,RANGE,cur[k]):EXITS[k].concat(cur[k]);
+  for(const k of keys){yield;const cand=TUNE[k]?grid(k,recs,RANGE,cur[k]):EXITS[k].concat(cur[k]);
    let bv=cur[k],bs=cs;for(const v of cand){if(v===cur[k])continue;const s=score({...cur,[k]:v});if(s>bs+(bv===cur[k]?eps:0)&&s>bs){bs=s;bv=v}}
    if(bv!==cur[k]){cur={...cur,[k]:bv};cs=bs;moved=true}}
   if(!moved)break}
@@ -59,27 +73,27 @@ function unmeasured(recs,rules,base){const out=[];for(const[k,t]of Object.entrie
  if(t.min?rules[k]<base[k]&&rules[k]<Math.min(...v)-t.step:rules[k]>base[k]&&rules[k]>Math.max(...v)+t.step)out.push(k)}return out}
 
 /* the sets to show for one sandbox, best first. base: its rules now. saved: sets the user saved. D: the default rules. */
-function rank({data,base,D,RANGE,saved=[]}){
+function*steps({data,base,D,RANGE,saved=[]}){
  const recs=data.filter(t=>t.feat&&has(t.pnl)&&has(t.cost)).sort((a,b)=>a.at-b.at),N=recs.length;
  const A=recs.reduce((s,t)=>s+Math.abs(t.pnl),0)||1,eps=A*0.015,cut=Math.floor(N*0.7);
  const cur=evaluate(recs,base),usePaths=recs.filter(hasPath).length>=15;
  const need=N>=60;
- const fit=(rs,keep,mode)=>{const minKeep=Math.max(8,Math.ceil(rs.length*keep));
+ const fit=function*(rs,keep,mode){const minKeep=Math.max(8,Math.ceil(rs.length*keep));
   const score=r=>{const e=evaluate(rs,r);return e.kept<minKeep?-Infinity:mode==='steady'?Math.min(e.half[0],e.half[1]):e.pnl};
   /* one greedy climb can get stuck, so also start from each of the best single changes and keep the best end point */
   const keys=[...Object.keys(TUNE),...(usePaths?['tp','sl','trail']:[])],first=[];
-  for(const k of keys)for(const v of(TUNE[k]?grid(k,rs,RANGE,base[k]):EXITS[k])){if(v===base[k])continue;const sc=score({...base,[k]:v});if(sc>-Infinity)first.push({k,v,sc})}
+  for(const k of keys){yield;for(const v of(TUNE[k]?grid(k,rs,RANGE,base[k]):EXITS[k])){if(v===base[k])continue;const sc=score({...base,[k]:v});if(sc>-Infinity)first.push({k,v,sc})}}
   first.sort((a,b)=>b.sc-a.sc);const starts=[base],used=new Set();for(const f of first){if(used.has(f.k))continue;used.add(f.k);starts.push({...base,[f.k]:f.v});if(starts.length>=5)break}
-  let best=null;for(const st of starts){const r=climb(rs,st,RANGE,score,eps,usePaths),sc=score(r);if(!best||sc>best.sc)best={r,sc}}
+  let best=null;for(const st of starts){const r=yield*climb(rs,st,RANGE,score,eps,usePaths),sc=score(r);if(!best||sc>best.sc)best={r,sc}}
   return best.r};
  const found=[];
  if(need){
-  found.push({name:'Best on your trades',note:'The rules with the best result on everything collected so far.',rules:fit(recs,0.4)});
-  found.push({name:'Steadiest',note:'Best result in the weaker half of the trades, so it does not rely on one lucky stretch.',rules:fit(recs,0.4,'steady')});
-  found.push({name:'Most trades',note:'Best result while still taking at least 70% of the trades.',rules:fit(recs,0.7)});
+  found.push({name:'Best on your trades',note:'The rules with the best result on everything collected so far.',rules:yield*fit(recs,0.4)});
+  found.push({name:'Steadiest',note:'Best result in the weaker half of the trades, so it does not rely on one lucky stretch.',rules:yield*fit(recs,0.4,'steady')});
+  found.push({name:'Most trades',note:'Best result while still taking at least 70% of the trades.',rules:yield*fit(recs,0.7)});
   /* the two single changes that helped most */
-  const singles=[];for(const k of[...Object.keys(TUNE),...(usePaths?['tp','sl','trail']:[])])for(const v of(TUNE[k]?grid(k,recs,RANGE,base[k]):EXITS[k])){if(v===base[k])continue;
-   const e=evaluate(recs,{...base,[k]:v});if(e.kept>=Math.max(8,Math.ceil(N*0.4)))singles.push({k,v,gain:e.pnl-cur.pnl})}
+  const singles=[];for(const k of[...Object.keys(TUNE),...(usePaths?['tp','sl','trail']:[])]){yield;for(const v of(TUNE[k]?grid(k,recs,RANGE,base[k]):EXITS[k])){if(v===base[k])continue;
+   const e=evaluate(recs,{...base,[k]:v});if(e.kept>=Math.max(8,Math.ceil(N*0.4)))singles.push({k,v,gain:e.pnl-cur.pnl})}}
   singles.sort((a,b)=>b.gain-a.gain);const two=[];for(const s of singles){if(s.gain<=eps)break;if(!two.some(x=>x.k===s.k))two.push(s);if(two.length===2)break}
   if(two.length)found.push({name:'Smallest change',note:'Only the '+two.length+' rule change'+(two.length>1?'s':'')+' that helped most.',rules:{...base,...Object.fromEntries(two.map(s=>[s.k,s.v]))}})
   /* "Best on your trades" must never be beaten by another suggestion that is allowed to take as few trades */
@@ -87,7 +101,7 @@ function rank({data,base,D,RANGE,saved=[]}){
   for(const f of found){if(f===b0||f.name==='Steadiest')continue;const e=evaluate(recs,f.rules);if(e.kept>=mk&&e.pnl>bp){bp=e.pnl;b0.rules=f.rules}}}
  /* does the method work? Three times: fit on the older trades, then look at the next stretch the fit never saw. All three must win. */
  let valid=null;
- if(N>=60){const folds=[];for(const f of[0.55,0.7,0.85]){const c=Math.floor(N*f),e=Math.min(N,c+Math.ceil(N*0.15)),tr=recs.slice(0,c),te=recs.slice(c,e),bt=fit(tr,0.4),a=evaluate(te,bt),b=evaluate(te,base);
+ if(N>=60){const folds=[];for(const f of[0.55,0.7,0.85]){const c=Math.floor(N*f),e=Math.min(N,c+Math.ceil(N*0.15)),tr=recs.slice(0,c),te=recs.slice(c,e),bt=yield*fit(tr,0.4),a=evaluate(te,bt),b=evaluate(te,base);
    folds.push({test:te.length,gain:a.pnl-b.pnl,kept:a.kept})}
   const total=folds.reduce((x,f)=>x+f.gain,0);
   valid={folds,gain:total,test:folds.reduce((x,f)=>x+f.test,0),ok:folds.every(f=>f.gain>A*0.01&&f.kept>=Math.max(4,f.test*0.3))&&total>A*0.07}}
@@ -107,6 +121,13 @@ function rank({data,base,D,RANGE,saved=[]}){
  const tr=x=>x.trust==='ok'?0:1;list.sort((a,b)=>(a.kind==='now'?-1:0)-(b.kind==='now'?-1:0)||tr(a)-tr(b)||b.pnl-a.pnl);
  return{sets:list,trades:N,enough:need,validated:valid,exitsReplayed:usePaths,spread:A,now:cur}}
 
+/* all at once (tests, scripts) */
+function rank(a){const g=steps(a);for(;;){const x=g.next();if(x.done)return x.value}}
+/* for the running server: about `work` ms of searching, then `rest` ms for the bot, so prices and stop losses are still
+   checked meanwhile and the CPU is not taken in one long burst */
+async function rankAsync(a,work=15,rest=30){const g=steps(a);let from=Date.now();
+ for(;;){const x=g.next();if(x.done)return x.value;if(Date.now()-from>=work){await new Promise(ok=>setTimeout(ok,rest));from=Date.now()}}}
+
 /* the one set that auto-pick would switch to, or null: validated method, measurable, and a clear gain over the current rules */
 function autoPick(r){if(!r.enough||!r.validated||!r.validated.ok)return null;
  const margin=Math.max(r.spread*0.02,Math.abs(r.now.pnl)*0.1);
@@ -114,7 +135,7 @@ function autoPick(r){if(!r.enough||!r.validated||!r.validated.ok)return null;
  return best||null}
 
 /* the collected trades: kept in one file, added to as trades close, filled from the state files the first time */
-function store(dir){const file=path.join(dir,'trader-data.json');let recs=[],ids=new Set(),dirty=false;
+function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json');let recs=[],ids=new Set(),dirty=false,timer=null;
  const add=t=>{if(!t||!t.id||ids.has(t.id)||!has(t.pnl)||!has(t.cost))return false;ids.add(t.id);recs.push(t);dirty=true;return true};
  try{const j=JSON.parse(fs.readFileSync(file,'utf8'));for(const t of j.trades||[]){ids.add(t.id);recs.push(t)}}catch(e){if(e.code!=='ENOENT')console.error('trader-data.json is damaged, starting it again from the state files')}
  const compact=(slot,real,x)=>({id:x.id||`${slot}-${x.at}-${String(x.mint).slice(0,8)}`,slot,real:!!real,at:x.at,sym:x.sym,cost:x.cost,pnl:x.pnl,dur:x.dur||0,why:x.why,
@@ -122,9 +143,10 @@ function store(dir){const file=path.join(dir,'trader-data.json');let recs=[],ids
  function backfill(){let n=0;try{for(const f of fs.readdirSync(dir)){const m=/^trader-state-(.+)\.json$/.exec(f);if(!m)continue;
    try{const s=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));for(const x of s.closed||[])if(x.feat&&add(compact(m[1],m[1]==='real',x)))n++}catch(e){}}}catch(e){}
   recs.sort((a,b)=>a.at-b.at);save();return n}
- function save(){if(!dirty)return;if(recs.length>3000){recs.sort((a,b)=>a.at-b.at);recs=recs.slice(-3000);ids=new Set(recs.map(t=>t.id))}
+ function save(){clearTimeout(timer);timer=null;if(!dirty)return;if(recs.length>3000){recs.sort((a,b)=>a.at-b.at);recs=recs.slice(-3000);ids=new Set(recs.map(t=>t.id))}
   try{fs.writeFileSync(file+'.tmp',JSON.stringify({v:1,trades:recs}));fs.renameSync(file+'.tmp',file);dirty=false}catch(e){console.error('could not save trader-data.json:',e.message)}}
+ const later=()=>{if(!timer){timer=setTimeout(save,waitMs);timer.unref()}};
  return{backfill,save,all:()=>recs,count:()=>recs.length,
-  addTrade(slot,real,x){if(add(compact(slot,real,x)))save()}}}
+  addTrade(slot,real,x){if(add(compact(slot,real,x)))later()}}}
 
-module.exports={KEYS,LABEL,UNIT,PRESETS,passes,evaluate,exitAt,rank,autoPick,diff,hash,store,pick,same};
+module.exports={KEYS,LABEL,UNIT,PRESETS,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};
