@@ -185,6 +185,22 @@ async function pushAction(b){const sub=b.sub&&typeof b.sub==='object'?b.sub:null
  if(b.action==='test'){if(!push.has(ep))throw{code:409,msg:'Notifications are not on for this device.'};const r=await push.send({title:'Test from Agent Sandbox',body:'Notifications work on this device.',tag:'test'},ep);
   if(!r.sent)throw{code:502,msg:'The test message did not arrive: '+(r.error||'unknown problem')};return{ok:true}}
  throw{code:400,msg:'Unknown action.'}}
+/* what the dashboard asks for every second: built at most once a second per sandbox however many tabs are open, and when it
+   has not changed since the page's last copy (its ETag) the answer is a few bytes. Only what the page really shows counts:
+   the clock is left out, and the last-data time is reduced to "market data quiet for a minute or more". */
+const stateCache=new Map();
+function stateFor(x){const c=stateCache.get(x.id);if(c&&Date.now()-c.at<1000)return c;
+ const o=snapshot(x),now=o.now;delete o.now;if(o.s){o.q=!!(o.s.lastOk&&now-o.s.lastOk>60000);o.s.lastOk=0}
+ /* the balance line gets a new point every few seconds even when nothing moves, and the page draws its end from its own clock,
+    so the line itself does not count as a change (a real move of the balance changes positions or results too) */
+ const line=o.s&&o.s.hist;if(line)o.s.hist=0;const seen=JSON.stringify(o);if(line)o.s.hist=line;
+ const body=line?JSON.stringify(o):seen,n={at:Date.now(),etag:'"'+crypto.createHash('sha1').update(seen).digest('base64url').slice(0,16)+'"',raw:Buffer.from('{"now":'+now+','+body.slice(1)),gz:null};
+ stateCache.set(x.id,n);return n}
+function sendState(req,res,x){const c=stateFor(x),head={'Cache-Control':'no-store',ETag:c.etag};
+ if(req.headers['if-none-match']===c.etag){res.writeHead(304,head);return res.end()}
+ head['Content-Type']='application/json';let out=c.raw;
+ if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=c.gz=c.gz||zlib.gzipSync(c.raw,{level:1});head['Content-Encoding']='gzip'}
+ res.writeHead(200,head);res.end(out)}
 const same=(a,b)=>{const h=x=>crypto.createHash('sha256').update(x).digest();return crypto.timingSafeEqual(h(a),h(b))};
 const send=(res,code,obj,req)=>{let b=obj?JSON.stringify(obj):'';const head={'Content-Type':'application/json','Cache-Control':'no-store'};
  if(req&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){b=zlib.gzipSync(b,{level:1});head['Content-Encoding']='gzip'}res.writeHead(code,head);res.end(b)};
@@ -201,7 +217,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(path.startsWith('/api/')&&req.method==='GET'){const r=await feeds(req.url);return send(res,r.status,r.body)}
  if(!same(req.headers.authorization||'','Bearer '+KEY))return send(res,401,{error:'Wrong key.'});
  const q=new URLSearchParams(req.url.split('?')[1]||'');
- if(path==='/state'&&req.method==='GET')return send(res,200,snapshot(getSb(q.get('sb'))),req);
+ if(path==='/state'&&req.method==='GET')return sendState(req,res,getSb(q.get('sb')));
  if(path==='/wallets'&&req.method==='GET')return send(res,200,await walletInfo(getSb(q.get('sb'))));
  /* the journal of one sandbox: day totals, and the trades of one day */
  if(path.startsWith('/journal')&&req.method==='GET'){const t=R(getSb(q.get('sb')).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};

@@ -34,7 +34,7 @@ function settings(env){
   reserve:Math.round(num('RESERVE_SOL',0.02,0.005,10)*LAM),
   slip:num('SLIPPAGE_BPS',500,10,3000),sellSlipMax:num('SELL_MAX_SLIPPAGE_BPS',2500,100,5000),impact:num('MAX_PRICE_IMPACT_PCT',5,0.1,25),
   prio:num('MAX_PRIORITY_FEE_LAMPORTS',1000000,0,10000000),practiceFee:num('PRACTICE_FEE_LAMPORTS',500000,0,10000000),
-  jupKey:env.JUPITER_API_KEY||'',jupGap:num('JUPITER_MIN_MS',1100,0,60000),rpc:env.SOLANA_RPC_URL||'https://api.mainnet-beta.solana.com',
+  jupKey:env.JUPITER_API_KEY||'',quoteEvery:num('QUOTE_EVERY_MS',8000,0,60000),jupGap:num('JUPITER_MIN_MS',1100,0,60000),rpc:env.SOLANA_RPC_URL||'https://api.mainnet-beta.solana.com',
   tz:(env.JOURNAL_TZ||'UTC').trim(),appId:env.PRIVY_APP_ID||'',secret:env.PRIVY_APP_SECRET||'',walletId:env.PRIVY_WALLET_ID||'',wallet:env.WALLET_ADDRESS||'',
   signer:null};
  /* a key of its own wallet takes the place of Privy. Kept out of sight, so printing the settings cannot show it. */
@@ -279,8 +279,9 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
   if(now()-p.t0>=rules.hold*60000)return'time limit';return''}
  const get=async p=>{const r=await feeds(p);if(r.status>=400)return null;if(!r.body.error)V.lastOk=now();return r.body};
  /* get out as soon as the pool of a held coin shrinks: that is how many rug pulls start */
- async function watchPools(){if(!(cfg.liqDrop>0)||!S.pos.length)return;let t;
-  const j=await Promise.race([get('/api/live?a='+S.pos.map(p=>p.mint).join(',')).catch(()=>null),new Promise(r=>{t=setTimeout(r,2500,null)})]);clearTimeout(t);
+ async function liveOf(){if(!S.pos.length||!(cfg.liqDrop>0||c.quoteEvery>0))return null;let t;
+  const j=await Promise.race([get('/api/live?a='+S.pos.map(p=>p.mint).join(',')).catch(()=>null),new Promise(r=>{t=setTimeout(r,2500,null)})]);clearTimeout(t);return j}
+ async function watchPools(j){if(!(cfg.liqDrop>0)||!S.pos.length)return;
   if(j)for(const p of S.pos){const x=j[p.mint];if(!x||x.liq==null||p.nop)continue;
    if(!p.liq0){if(x.liq>0){p.liq0=x.liq;p.px0=x.px}continue}
    const fell=(1-x.liq/p.liq0)*100;if(fell>=cfg.liqDrop&&!p.dropped){if(p.curve0==='open'&&await curveState(p.mint)==='done'){await startNoPrice(p);continue} /* the old pool empties when a coin migrates */
@@ -318,16 +319,27 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  async function manage(){if(busy)return;busy=true;try{reload();roll();
    if(S.pending){await settle(null);return}
    for(const p of S.pos)if(!p.curve0&&!(now()-(p.curveTry||0)<60000)){p.curveTry=now();const r=await curveState(p.mint);if(r){p.curve0=r;save()}} /* once per coin, soon after buying: only to tell a migration from other missing prices */
-   await watchPools();
+   const live=await liveOf();await watchPools(live);
    const fresh=new Set();
    /* a coin Jupiter cannot quote is asked about less often, and reported only now and then */
    const waiting=p=>p.retryAt>now()&&!flag('SELLALL');
+   /* Jupiter allows about one request a second, so a real quote for every position every round is slow and heavy.
+      Between real quotes (at most QUOTE_EVERY_MS apart) a position is valued from the market price the bot already
+      fetches for all positions in one call, scaled from its last real quote. A real quote is asked straight away
+      when the estimate comes near an exit, jumps, or is missing. QUOTE_EVERY_MS=0 quotes every round, as before. */
+   const near=(p,est)=>{const r=(est/p.spent-1)*100;return r>=rules.tp*0.6||r<=-rules.sl*0.5||(p.peak>p.spent*1.05&&est<=p.peak*(1-rules.trail*0.5/100))||now()-p.t0>=rules.hold*60000-20000||!!p.dropped};
    for(const p of[...S.pos]){if(waiting(p))continue;
+    const lx=live&&live[p.mint],px=lx&&lx.px>0?lx.px:0;
+    if(c.quoteEvery>0&&px&&p.refPx&&p.refVal>0&&!p.nop&&!p.low&&!flag('SELLALL')&&now()-p.quotedAt<c.quoteEvery){
+     const est=Math.round(p.refVal*px/p.refPx);
+     if(est>0&&Math.abs(est/p.value-1)<0.15&&!near(p,est)){p.value=est;p.estAt=now();
+      const sec=Math.round((now()-p.t0)/1000),hs=p.hs||[0];if(sec-hs[hs.length-1]>=2){(p.hist=p.hist||[1]).push(+(est/p.spent).toFixed(5));(p.hs=hs).push(sec);if(p.hist.length>240){p.hist.shift();p.hs.shift()}}
+      continue}}
     try{const q=quoteFor(p.mint,SOL,p.qty,c.slip),o=await api.order(q);checkOrder(o,q);const v=Number(o.outAmount);
      /* a price more than 80% below the last one is asked for twice, a few seconds apart, before it counts: one odd quote must not sell a coin */
      if(p.value>0&&v<p.value*0.2&&!(p.low&&now()-p.low>=2500)){p.low=p.low||now();p.retryAt=now()+3000;continue}
      delete p.low;if(p.nop)priceBack(p);
-     p.value=v;p.peak=Math.max(p.peak,p.value);p.quotedAt=now();delete p.retryAt;delete p.told;fresh.add(p.mint);(p.hist=p.hist||[1]).push(+(p.value/p.spent).toFixed(5));(p.hs=p.hs||[0]).push(Math.round((now()-p.t0)/1000));if(p.hist.length>240){p.hist.shift();p.hs.shift()}}
+     p.value=v;p.peak=Math.max(p.peak,p.value);p.quotedAt=now();if(px){p.refPx=px;p.refVal=v}else{delete p.refPx;delete p.refVal}delete p.retryAt;delete p.told;fresh.add(p.mint);(p.hist=p.hist||[1]).push(+(p.value/p.spent).toFixed(5));(p.hs=p.hs||[0]).push(Math.round((now()-p.t0)/1000));if(p.hist.length>240){p.hist.shift();p.hs.shift()}}
     catch(e){const none=/answered 400\b.*failed to get quotes/i.test(e.message);
      if(none){if(!p.nop)await startNoPrice(p);p.retryAt=now()+15000}
      /* practice only: nobody will buy it any more, so count it as lost. Real coins are never given up. */
@@ -343,8 +355,9 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
  async function refill(){
   const add=j=>((j&&j.pools)||[]).slice().sort((a,b)=>a.created-b.created).forEach(p=>{if(!S.seen.includes(p.addr)&&now()/1000-p.created<1800&&!queue.some(x=>x.addr===p.addr))queue.push(p)});
   const jobs=[];
-  if(now()-lastFresh>=3000){lastFresh=now();jobs.push(get('/api/fresh').then(add).catch(()=>{}))}
-  if(now()-lastPools>=15000){lastPools=now();jobs.push(get('/api/pools').then(add).catch(()=>{}))}
+  const slow=queue.length>=10?4:1; /* plenty waiting: look for more less often */
+  if(now()-lastFresh>=3000*slow){lastFresh=now();jobs.push(get('/api/fresh').then(add).catch(()=>{}))}
+  if(now()-lastPools>=15000*slow){lastPools=now();jobs.push(get('/api/pools').then(add).catch(()=>{}))}
   await Promise.all(jobs);
   if(queue.length>40)queue.splice(0,queue.length-40)}
  /* the newest few coins, their safety reports fetched side by side */
@@ -407,7 +420,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
    learned:{lessons:LN.lessons.slice(0,15),creators:LN.creators.length,waiting:LN.queue.length,
     active:rules.learn?Object.keys(LN.rules).filter(k=>learn.TUNE[k]&&cfg[k]!==rules[k]).map(k=>({k,name:learn.TUNE[k].label,unit:learn.TUNE[k].unit,yours:rules[k],now:cfg[k]})):[]},
    rules:{cur:VER.cur,versions:VER.list.slice(-25).reverse().map(v=>({v:v.v,at:v.at,src:v.src,note:v.note,n:v.n,w:v.w,pnl:L(v.pnl),changes:v.changes.map(ch=>({k:ch.k,name:rsl.LABEL[ch.k]||ch.k,unit:rsl.UNIT[ch.k]||'',from:ch.from,to:ch.to}))}))},
-   n:V.n,recent:V.recent,filt:V.filt,ent:S.buys,exits:S.trades,wins:S.wins,px:S.pos.length?Math.min(...S.pos.map(p=>p.quotedAt)):0,queued:queue.length,lastOk:V.lastOk}}}
+   n:V.n,recent:V.recent,filt:V.filt,ent:S.buys,exits:S.trades,wins:S.wins,px:S.pos.length?Math.min(...S.pos.map(p=>Math.max(p.quotedAt,p.estAt||0))):0,queued:queue.length,lastOk:V.lastOk}}}
  return{effective:()=>({...cfg}),unlearn,applyNow,retire:()=>{retired=true},scan,manage,mark,study,sync,journal:journalView,dayTrades,forget,buy,sell,reset,dashboard,blocked,saveView,state:()=>S,save,rules:()=>rules}}
 
 const shownWhy=w=>w==='SELLALL'?'sold with Stop':w;

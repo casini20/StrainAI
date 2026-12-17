@@ -132,6 +132,9 @@ A few minutes after every losing trade the bot looks at the coin again. It count
 - They are kept in `trader-learned.json`, shared by practice and real mode, and survive **Reset**.
 - A handful of trades is little evidence. A lesson can be wrong.
 
+## Dashboard traffic
+The page asks the server for its state every second, but only while the tab is visible, and the server answers `304` (a few bytes) when nothing has changed since the page's last copy. After a few unchanged answers the page asks less often. The server builds the answer at most once a second however many tabs or devices are open.
+
 ## Controls
 - The bot runs whether or not the page is open.
 - **Pause:** no new buys. Open positions still follow the exit rules.
@@ -149,7 +152,8 @@ In real mode the web page is limited, see [REAL_TRADING.md](REAL_TRADING.md).
 - Dollar results from the earlier paper bot are not carried over. Your pause/stop setting and trading rules are.
 - While the server, Jupiter or a data service is down, prices are not checked and stop losses do not work.
 - Speed is limited by the free services. The bot looks for new coins every 3 seconds (DexScreener) and 20 seconds (GeckoTerminal) and checks up to 5 at a time. If RugCheck says it is asked too often, the bot waits 30 seconds.
-- Jupiter's free plan allows 1 request per second, shared by price checks and buys, so more open positions mean slower rounds. With a [paid plan](https://developers.jup.ag/docs/portal/rate-limits) that allows 10 per second, add `JUPITER_MIN_MS=110` to `.env`.
+- Jupiter's free plan allows 1 request per second, shared by price checks and buys. To save those requests, an open position gets a real quote at most every 8 seconds (`QUOTE_EVERY_MS` in `.env`); in between it is valued from the market price, which the bot already fetches for all positions in one call, and a real quote is taken at once when that price nears take profit, stop loss, the trailing stop or the time limit. Every sale still uses a real quote. Set `QUOTE_EVERY_MS=0` to quote every position every round.
+- All sandboxes share one set of market-data answers (new coins, RugCheck reports), so more sandboxes do not mean more requests to those services. While many new coins are already waiting, the bot looks for more less often. With a [paid plan](https://developers.jup.ag/docs/portal/rate-limits) that allows 10 per second, add `JUPITER_MIN_MS=110` to `.env`.
 - A coin with incomplete RugCheck data is refused.
 - Smart money and sentiment are proxies (unique buyers and buy ratio).
 - Optional: add `SOLANA_RPC_URL=...` to `.env`.

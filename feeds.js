@@ -9,6 +9,12 @@ function get(url,ttl){const hit=cache.get(url);if(hit&&Date.now()<hit.until)retu
   if(!r.ok){if(r.status===429)e.until=Date.now()+30000;throw new Error(new URL(url).host+' answered '+r.status)}return r.json()})();
  e.p.catch(()=>{e.until=Math.max(e.until,Date.now()+3000)});cache.set(url,e);
  if(cache.size>500)for(const[k,v]of cache)if(Date.now()>v.until)cache.delete(k);return e.p}
+/* The processed answers are shared too: every sandbox asks the same questions, so the work is done once per interval
+   (and a question being answered right now is not started again). A failure is held for 3 seconds. */
+const memos=new Map();
+function memo(key,ttl,fn,renew){const hit=memos.get(key);if(!renew&&hit&&Date.now()<hit.until)return hit.p;
+ const e={until:Date.now()+ttl,p:Promise.resolve().then(fn)};e.p.catch(()=>{e.until=Math.min(e.until,Date.now()+3000)});memos.set(key,e);
+ if(memos.size>800){let n=0;for(const k of memos.keys()){memos.delete(k);if(++n>=200)break}}return e.p}
 const f=(x,d=0)=>{const v=Number(x);return x===null||x===undefined||x===''||!isFinite(v)?d:v};
 const round=(x,d)=>Math.round(x*10**d)/10**d;
 const symbol=s=>'$'+(String(s||'').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,10).toUpperCase()||'COIN');
@@ -108,11 +114,11 @@ async function rate(){const r=((await get('https://api.coinbase.com/v2/exchange-
 module.exports=async function feeds(url){const u=new URL(url,'http://x'),q=u.searchParams,mint=q.get('mint')||'',list=String(q.get('a')||'').split(',').filter(a=>MINT.test(a)).slice(0,30);
  const ok=body=>({status:200,body}),bad=(status,error)=>({status,body:{error}});
  try{
-  if(u.pathname==='/api/fresh'||u.pathname==='/api/pools'){try{return ok({pools:await(u.pathname==='/api/pools'?pools():fresh())})}catch(e){return ok({pools:[],error:e.message})}}
+  if(u.pathname==='/api/fresh'||u.pathname==='/api/pools'){try{const pl=u.pathname==='/api/pools';return ok({pools:await memo(pl?'pools':'fresh',pl?14000:3000,pl?pools:fresh)})}catch(e){return ok({pools:[],error:e.message})}}
   if(u.pathname==='/api/rate')return ok(await rate());
   if(u.pathname==='/api/prices')return ok(await prices(list));
   if(u.pathname==='/api/live')return ok(await live(list));
   if(u.pathname==='/api/balance'){const a=q.get('a')||'';if(!MINT.test(a))return bad(400,'bad address');try{return ok(await balance(a))}catch(e){return bad(502,'balance unavailable')}}
-  if(u.pathname==='/api/safety'||u.pathname==='/api/coin'){if(!MINT.test(mint))return bad(400,'bad mint');return ok(await(u.pathname==='/api/coin'?coin(mint):safety(mint,q.get('again')==='1')))}
+  if(u.pathname==='/api/safety'||u.pathname==='/api/coin'){if(!MINT.test(mint))return bad(400,'bad mint');if(u.pathname==='/api/coin')return ok(await coin(mint));const again=q.get('again')==='1';return ok(await memo('safety:'+mint,300000,()=>safety(mint,again),again))}
   return bad(404,'Not found')}
  catch(e){return bad(502,e.message)}};

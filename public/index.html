@@ -958,8 +958,10 @@ load();setInterval(()=>{if(!(NGROK&&document.hidden))load()},NGROK?300000:60000)
 const SERVER=(()=>{
 const SK='agentdesk:runner';let SB={list:[],max:6},key='',loading=false,dirty=0,sendT=0,lastCoin=null,lastTrade=null,mode='',asked=false,ver=0,on=false;
 try{key=(JSON.parse(localStorage.getItem(SK))||{}).key||''}catch(e){}
-async function call(path,body){if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+key,...NGH,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
- const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Server error '+r.status);e.status=r.status;throw e}return j}
+let ET={},calm=0; /* ETag of the last state shown, per sandbox: the server answers 304 (a few bytes) when nothing changed */
+async function call(path,body){if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+key,...NGH,...(!body&&path.startsWith('/state?')&&ET[SBID]?{'If-None-Match':ET[SBID]}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===304)return{same:true};const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Server error '+r.status);e.status=r.status;throw e}
+ if(!body&&path.startsWith('/state?')){const t=r.headers.get('etag');if(t)Object.defineProperty(j,'_et',{value:t})}return j}
 const status=(t,live)=>{g('st').textContent=t;g('lv').style.animationPlayState=live?'running':'paused'};
 const tell=(title,text)=>dlg(title,'<p class="mu">'+esc(text)+'</p>','OK',()=>{});
 const enable=v=>['run','stp','rst','cust'].forEach(i=>g(i).disabled=!v);
@@ -1005,17 +1007,17 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  cfg.start=S.start;if(redraw){drawStudio();NV.apply()}
  mode=j.mode;running=mode==='running';setRun();enable(true);g('rst').hidden=real;const wl=j.wal||{type:real?'real':'prop',name:real?'Real money':'Prop wallet'},wb=g('wlt');wb.classList.toggle('real',real);wb.classList.toggle('on',false);wb.title='Wallet: '+wl.name+' (click to change)';wb.setAttribute('aria-label',wb.title);wb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14h.01"/></svg><span>'+esc(wl.name)+' ▾</span>';
  const bd=document.querySelector('.bd');bd.textContent=real?'REAL MONEY':'prop · no money';bd.classList.toggle('real',real);
- const quiet=j.s&&j.s.lastOk&&j.now-j.s.lastOk>60000;
+ const quiet=!!j.q;
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
  if(first)shown=equity();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
 async function load(){if(loading||!on)return;if(!key){status('enter your key');if(!asked&&!g('dlg').open)ask();return}loading=true;const at=ver;
- try{const j=await call('/state');if(at===ver)apply(j)}
+ try{const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
  catch(e){if(e.status===401){key='';status('wrong key');ask()}else if(e.status===404&&SBID){pick('')}else status('server not reachable')}finally{loading=false}}
 async function post(path,body){if(!on)return false;ver++;try{await call(path,body);return true}catch(e){tell('Not done',e.message);return false}finally{ver++}}
 function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{const mine=dirty;const ok=await post('/settings',{cfg,off:V.off});if(mine===dirty||!ok){dirty=0;load()}},400)}
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */
-function pick(id){swapSb(id);closeCoin();LINE.length=0;lastCoin=lastTrade=null;SB.cur=null;dirty=0;ver++;
+function pick(id){swapSb(id);ET={};calm=0;closeCoin();LINE.length=0;lastCoin=lastTrade=null;SB.cur=null;dirty=0;ver++;
  RAW=fresh();S=veil();status('loading…');drawStudio();NV.apply();render();load()}
 function tabsPaint(){const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.id:'',first=SB.list[0]&&SB.list[0].id;
  const html=SB.list.map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}</button>`).join('')+(SB.list.length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'');
@@ -1096,8 +1098,9 @@ return{rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'
  reset:()=>dlg('Reset this prop account?','<p class="mu">All practice trades, open positions and results on the server will be erased.</p><label>Starting balance (SOL)<input id="rb" type="number" min="0.01" max="1000" step="0.1" value="'+(cfg.start||1)+'"></label>','Reset',async()=>{if(await post('/reset',{start:+g('rb').value||cfg.start||1})){lastCoin=lastTrade=null;load()}}),
  call:(p,b)=>call(p,b),online:()=>on,
  start(){on=true;document.querySelector('.note').textContent='The bot runs on your server and keeps going while this page is closed, until you pause or stop it. Pause means no new buys; open positions still follow the exit rules. Balances are in SOL, based on Jupiter quotes. In real money mode, SOL you add to or take out of the bot wallet also moves the balance line. A connected wallet is view only.';
-  load();setInterval(()=>{if(!(NGROK&&document.hidden))load()},NGROK?15000:1000);
-  if(NGROK)document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})},
+  /* no refreshing while the tab is hidden, and slower once nothing has changed for a while */
+  let tick=0;load();setInterval(()=>{if(document.hidden)return;if(!NGROK&&calm>=5&&++tick%3)return;load()},NGROK?15000:1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){calm=0;load()}})},
  /* opened somewhere without your server, for example the Vercel link or the file itself */
  away(){g('wlt').onclick=WALLET.open;delete g('wlt').dataset.srv;status('not connected');const el=g('trader');el.hidden=false;el.innerHTML='<h2>No bot on this address</h2><p class="mu">The bot runs on your own server. Open the dashboard from your server address (http://IP:PORT) to see and control it. Setup is in README.md.</p>';S.vd='open this dashboard from your server address';render();
   document.querySelector('.note').textContent='This address only shows the dashboard. A connected wallet is view only.'}}})();
