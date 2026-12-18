@@ -2,8 +2,10 @@
    Every closed trade is kept in trader-data.json with the details of the coin at the buy (and, for new trades, its price path).
    A rule set is "replayed" over those trades: a trade the set would have refused does not count, the others count with the result
    they had, and when the price path was saved, the exits (take profit, stop loss, trailing stop, time limit) are replayed too.
-   Honest limits: only coins the bots really bought are in the data, so this can say "stricter would have been better", never
-   "looser would have been better"; sets looser than any past trade are marked as not measurable. It is a replay of the past, not a
+   Coins a bot skipped only because of a rule number are followed by shadow.js and kept as trades that were not made (shadow: true):
+   they count at half weight, so looser rules can be measured too. Sandboxes with real money use real trades only.
+   Honest limits: without those, only bought coins are in the data and this can only say "stricter would have been better"; sets
+   looser than any trade or followed coin are marked as not measurable. It is a replay of the past, not a
    promise: the method is only called validated when, fitted on older trades, it beat the current rules on each of three newer stretches it had not seen (needs 60+ trades). */
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),learn=require('./learn.js');
@@ -29,13 +31,13 @@ const hasPath=t=>Array.isArray(t.path)&&t.path.length>=3;
 /* A search asks for the same sums thousands of times, so what does not change is worked out once per list of trades:
    the coin details as plain number columns (NaN, a detail that was not saved, never refuses), and for every combination of
    exit rules the result of each trade. This is what keeps the ranking light enough for a small server. */
-const CHECKS=Object.entries(TUNE),prepared=new WeakMap();
+const CHECKS=Object.entries(TUNE),prepared=new WeakMap(),SHADOW_WEIGHT=0.5; /* a followed coin counts half: its result is a guess from prices, not a trade */
 function prepare(recs){let c=prepared.get(recs);if(c&&c.n===recs.length)return c;const n=recs.length;
  c={n,cols:CHECKS.map(([,t])=>Float64Array.from(recs,r=>{const v=r.feat&&r.feat[t.f];return has(v)?v:NaN})),exits:new Map(),grids:new Map()};prepared.set(recs,c);return c}
 /* each trade's result under these exit rules, and whether its price path decided it */
 function results(c,recs,r){const key=r.tp+' '+r.sl+' '+r.trail+' '+r.hold;let e=c.exits.get(key);if(e)return e;
  const P=new Float64Array(c.n),H=new Uint8Array(c.n);
- for(let i=0;i<c.n;i++){const t=recs[i];let p=t.pnl;if(hasPath(t)){const last=t.path[t.path.length-1][1],x=exitAt(t.path,r);if(x!=null){p=t.pnl+t.cost*(x-last);H[i]=1}}P[i]=p}
+ for(let i=0;i<c.n;i++){const t=recs[i];let p=t.pnl;if(hasPath(t)){const last=t.path[t.path.length-1][1],x=exitAt(t.path,r);if(x!=null){p=t.pnl+t.cost*(x-last);H[i]=1}}P[i]=t.shadow?p*SHADOW_WEIGHT:p}
  if(c.exits.size>=300)c.exits.clear();c.exits.set(key,e={P,H});return e}
 
 /* the result of a set on trades sorted oldest first */
@@ -77,7 +79,7 @@ function*steps({data,base,D,RANGE,saved=[]}){
  const recs=data.filter(t=>t.feat&&has(t.pnl)&&has(t.cost)).sort((a,b)=>a.at-b.at),N=recs.length;
  const A=recs.reduce((s,t)=>s+Math.abs(t.pnl),0)||1,eps=A*0.015,cut=Math.floor(N*0.7);
  const cur=evaluate(recs,base),usePaths=recs.filter(hasPath).length>=15;
- const need=N>=60;
+ const real=recs.filter(t=>!t.shadow).length,need=N>=60&&real>=20; /* followed coins alone never make suggestions */
  const fit=function*(rs,keep,mode){const minKeep=Math.max(8,Math.ceil(rs.length*keep));
   const score=r=>{const e=evaluate(rs,r);return e.kept<minKeep?-Infinity:mode==='steady'?Math.min(e.half[0],e.half[1]):e.pnl};
   /* one greedy climb can get stuck, so also start from each of the best single changes and keep the best end point */
@@ -119,7 +121,7 @@ function*steps({data,base,D,RANGE,saved=[]}){
  const mk2=Math.max(8,Math.ceil(N*0.4));for(const x of list)x.trust=x.unmeasured.length?'unmeasured':x.kept<mk2?'few':'ok';
  const nowIdx=list.findIndex(s=>s.isNow);if(nowIdx>=0){list[nowIdx].kind='now';list[nowIdx].name='Your rules now'}
  const tr=x=>x.trust==='ok'?0:1;list.sort((a,b)=>(a.kind==='now'?-1:0)-(b.kind==='now'?-1:0)||tr(a)-tr(b)||b.pnl-a.pnl);
- return{sets:list,trades:N,enough:need,validated:valid,exitsReplayed:usePaths,spread:A,now:cur}}
+ return{sets:list,trades:N,real,followed:N-real,enough:need,validated:valid,exitsReplayed:usePaths,spread:A,now:cur}}
 
 /* all at once (tests, scripts) */
 function rank(a){const g=steps(a);for(;;){const x=g.next();if(x.done)return x.value}}
@@ -134,19 +136,28 @@ function autoPick(r){if(!r.enough||!r.validated||!r.validated.ok)return null;
  const best=r.sets.filter(s=>s.kind==='found'&&!s.isNow&&!s.unmeasured.length&&s.kept>=Math.max(8,Math.ceil(r.trades*0.4))&&s.gain>margin).sort((a,b)=>b.gain-a.gain)[0];
  return best||null}
 
-/* the collected trades: kept in one file, added to as trades close, filled from the state files the first time */
-function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json');let recs=[],ids=new Set(),dirty=false,timer=null;
+/* the collected trades: kept in one file, added to as trades close, filled from the state files the first time.
+   Followed coins (shadow.js) are kept apart in trader-skipped.json, the newest 1500, so they can never push real trades out. */
+function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json'),sfile=path.join(dir,'trader-skipped.json');let recs=[],ids=new Set(),dirty=false,timer=null,skipped=[],sids=new Set(),sdirty=false;
  const add=t=>{if(!t||!t.id||ids.has(t.id)||!has(t.pnl)||!has(t.cost))return false;ids.add(t.id);recs.push(t);dirty=true;return true};
  try{const j=JSON.parse(fs.readFileSync(file,'utf8'));for(const t of j.trades||[]){ids.add(t.id);recs.push(t)}}catch(e){if(e.code!=='ENOENT')console.error('trader-data.json is damaged, starting it again from the state files')}
+ try{const j=JSON.parse(fs.readFileSync(sfile,'utf8'));for(const t of j.trades||[])if(t&&t.id&&!sids.has(t.id)){sids.add(t.id);skipped.push(t)}}catch(e){if(e.code!=='ENOENT')console.error('trader-skipped.json is damaged, starting it again')}
+ const feat=f=>f?Object.fromEntries(Object.entries(f).filter(([k,v])=>has(v))):null;
  const compact=(slot,real,x)=>({id:x.id||`${slot}-${x.at}-${String(x.mint).slice(0,8)}`,slot,real:!!real,at:x.at,sym:x.sym,cost:x.cost,pnl:x.pnl,dur:x.dur||0,why:x.why,
-  feat:x.feat?Object.fromEntries(Object.entries(x.feat).filter(([k,v])=>has(v))):null,path:x.path||null,rv:x.rv||null});
+  feat:feat(x.feat),path:x.path||null,rv:x.rv||null});
  function backfill(){let n=0;try{for(const f of fs.readdirSync(dir)){const m=/^trader-state-(.+)\.json$/.exec(f);if(!m)continue;
    try{const s=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));for(const x of s.closed||[])if(x.feat&&add(compact(m[1],m[1]==='real',x)))n++}catch(e){}}}catch(e){}
   recs.sort((a,b)=>a.at-b.at);save();return n}
- function save(){clearTimeout(timer);timer=null;if(!dirty)return;if(recs.length>3000){recs.sort((a,b)=>a.at-b.at);recs=recs.slice(-3000);ids=new Set(recs.map(t=>t.id))}
-  try{fs.writeFileSync(file+'.tmp',JSON.stringify({v:1,trades:recs}));fs.renameSync(file+'.tmp',file);dirty=false}catch(e){console.error('could not save trader-data.json:',e.message)}}
+ function save(){clearTimeout(timer);timer=null;
+  if(dirty){if(recs.length>3000){recs.sort((a,b)=>a.at-b.at);recs=recs.slice(-3000);ids=new Set(recs.map(t=>t.id))}
+   try{fs.writeFileSync(file+'.tmp',JSON.stringify({v:1,trades:recs}));fs.renameSync(file+'.tmp',file);dirty=false}catch(e){console.error('could not save trader-data.json:',e.message)}}
+  if(sdirty){if(skipped.length>1500){skipped.sort((a,b)=>a.at-b.at);skipped=skipped.slice(-1500);sids=new Set(skipped.map(t=>t.id))}
+   try{fs.writeFileSync(sfile+'.tmp',JSON.stringify({v:1,trades:skipped}));fs.renameSync(sfile+'.tmp',sfile);sdirty=false}catch(e){console.error('could not save trader-skipped.json:',e.message)}}}
  const later=()=>{if(!timer){timer=setTimeout(save,waitMs);timer.unref()}};
- return{backfill,save,all:()=>recs,count:()=>recs.length,
-  addTrade(slot,real,x){if(add(compact(slot,real,x)))later()}}}
+ return{backfill,save,all:()=>recs,count:()=>recs.length,skipped:()=>skipped,skippedCount:()=>skipped.length,
+  /* the trades a sandbox's rule sets are judged on: with real money only real trades, otherwise followed coins too */
+  forRank:real=>real||!skipped.length?recs:recs.concat(skipped),
+  addTrade(slot,real,x){if(add(compact(slot,real,x)))later()},
+  addSkipped(x){if(!x||!x.id||sids.has(x.id)||!has(x.pnl)||!has(x.cost)||!x.feat)return false;sids.add(x.id);skipped.push({...x,shadow:true,feat:feat(x.feat)});sdirty=true;later();return true}}}
 
 module.exports={KEYS,LABEL,UNIT,PRESETS,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};

@@ -1,7 +1,14 @@
 /* Which coins the bot may buy: the default rules and the screening agents. Used by trader.js.
    Each agent's run(token) returns {ok, note}. The dashboard lists the same names in public/index.html. */
 'use strict';
+const learn=require('./learn.js'),has=v=>typeof v==='number'&&isFinite(v);
 const fm=n=>n>=1000?(n/1000).toFixed(n>=1e4?0:1)+'K':Math.round(n);
+/* the analyst's score for a coin, 0 to 100 */
+const scoreOf=t=>Math.min(100,Math.round(Math.min(t.smart,4)*10+Math.min(t.vol,6)*6+t.sent*20+(t.liq>30000?10:0)));
+/* the coin details a trade is judged on later (rule sets, learning) */
+const featOf=t=>({liq:t.liq,lp:t.lp,top10:t.top10,top1:t.top1,devPct:t.devPct,insPct:t.insPct,ins:t.ins,holders:t.holders,warns:t.warns,devAge:t.devAge>=99?null:t.devAge,age:t.age,score:t.score!==undefined?t.score:scoreOf(t),creator:t.creator});
+/* which agent checks each rule that can be tuned (learn.js TUNE) */
+const OWNER={minLp:'R',maxWarns:'R',maxDev:'D',maxInsPct:'D',maxInsiders:'D',minDevAge:'D',minLiq:'L',maxTop10:'H',maxTop1:'H',minHolders:'H',minScore:'A'};
 module.exports=function strategy(){
 const D={minLiq:20000,maxTop10:30,minVol:2,minScore:55,tp:40,sl:15,trail:10,maxPos:4,sizePct:5,hold:30,maxDev:5,minLp:90,maxInsPct:10,minDevAge:3,maxBuys:0,dayLoss:0,
  maxTop1:10,minHolders:100,maxWarns:2,maxInsiders:20,liqDrop:30,learn:1};
@@ -13,7 +20,15 @@ const AGENTS=[
  {k:'L',name:'LIQ HUNTER',desc:'enough liquidity to exit',run:t=>({ok:t.liq>=cfg.minLiq,note:`$${fm(t.liq)} liquidity`})},
  {k:'H',name:'HOLDERS',desc:'top-10 not too heavy',run:t=>{const bad=t.top10>cfg.maxTop10?`top 10 hold ${t.top10.toFixed(0)}%`:t.top1>cfg.maxTop1?`one wallet holds ${t.top1.toFixed(1)}% (max ${cfg.maxTop1}%)`:t.holders!=null&&t.holders<cfg.minHolders?`only ${t.holders} holders (min ${cfg.minHolders})`:null;return{ok:!bad,note:bad||`top 10 hold ${t.top10.toFixed(0)}%`+(t.holders!=null?`, ${t.holders} holders`:'')}}},
  {k:'V',name:'VOLUME FLOW',desc:'5m vs 1h average',run:t=>({ok:t.vol>=cfg.minVol,note:`5m volume x${t.vol.toFixed(1)}`})},
- {k:'A',name:'ANALYST',desc:'smart money + sentiment',run:t=>{const s=Math.min(100,Math.round(Math.min(t.smart,4)*10+Math.min(t.vol,6)*6+t.sent*20+(t.liq>30000?10:0)));t.score=s;return{ok:s>=cfg.minScore,note:`score ${s}, ${t.smart} smart wallets`}}},
+ {k:'A',name:'ANALYST',desc:'smart money + sentiment',run:t=>{const s=scoreOf(t);t.score=s;return{ok:s>=cfg.minScore,note:`score ${s}, ${t.smart} smart wallets`}}},
  {k:'K',name:'RISK GATE',desc:'limits, cash and quote check'},
 ];
-return{D,AGENTS,cfg}};
+/* A coin the agents stopped: was it only stopped by rules that can be tuned (a number the rule sets can change)? Then this returns
+   which ones and the coin's details. A coin that fails anything else (authorities, honeypot, danger flags, a known bad creator,
+   age, volume flow) returns null: no looser number would have made it a buy. Agents switched off (off) check nothing. */
+function misses(t,off=[]){const on=k=>!off.includes(k);
+ if((on('S')&&!(t.age<=30))||(on('R')&&(!t.mint||t.honey||(t.buys>15&&t.sells===0)||(t.dng&&t.dng.length)))||(on('D')&&t.badDev)||(on('V')&&!(t.vol>=cfg.minVol)))return null;
+ const feat=featOf(t),fails=[];
+ for(const[k,r]of Object.entries(learn.TUNE)){if(!on(OWNER[k]))continue;const v=feat[r.f];if(has(v)&&has(cfg[k])&&(r.min?v<cfg[k]:v>cfg[k]))fails.push(k)}
+ return fails.length?{fails,feat}:null}
+return{D,AGENTS,cfg,misses,featOf}};

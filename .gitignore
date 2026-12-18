@@ -28,3 +28,7 @@ trader-versions-*.json
 trader-versions-*.json.tmp
 trader-rulesets.json
 trader-rulesets.json.tmp
+trader-skipped.json
+trader-skipped.json.tmp
+trader-shadow.json
+trader-shadow.json.tmp

@@ -90,10 +90,10 @@ function services(c,fetchFn){
    if(!r||!r.value||r.value.owner!==PUMP)return null;const d=Buffer.from(r.value.data[0],'base64');return d.length>48?{complete:d[48]===1}:null}}}
 
 /* ---------- trader ---------- */
-function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,pendingMs=150000,retryMs=1500,studyMs=180000,noRouteMs=300000,control=()=>false,onTrade=()=>{},migrateMs=900000}){
+function createTrader({c,api,feeds,dir,store=null,shadow=null,now=Date.now,log=console.log,pendingMs=150000,retryMs=1500,studyMs=180000,noRouteMs=300000,control=()=>false,onTrade=()=>{},migrateMs=900000}){
  /* onTrade: told about every buy and sell (runner.js turns them into phone notifications). Never stops the bot. */
  const tell=e=>{try{onTrade(e)}catch(x){}};
- const {D,AGENTS,cfg}=strategy(),FILE=path.join(dir,`trader-state-${c.slot}.json`),flag=n=>fs.existsSync(path.join(dir,n))||control(n);
+ const {D,AGENTS,cfg,misses,featOf}=strategy(),FILE=path.join(dir,`trader-state-${c.slot}.json`),flag=n=>fs.existsSync(path.join(dir,n))||control(n);
  /* run: changes at every reset, so saved trades of an earlier practice account stay apart. days: the journal totals */
  const empty=start=>({wallet:c.wallet,start,pos:[],pending:null,closed:[],seen:[],day:'',dayEq:0,dayPnl:0,dayBuys:0,total:0,trades:0,wins:0,buys:0,run:'r'+now().toString(36),days:{},tz:c.tz});
  const dayOf=journal.dayKey(c.tz);
@@ -202,7 +202,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
     return{date,from:'supabase',trades:all,missing:Math.max(0,n-all.length)}}
    catch(e){return{date,from:'file',trades:local,missing:Math.max(0,n-local.length),note:e.message}}}
   return{date,from:'file',trades:local,missing:Math.max(0,n-local.length)}}
- function open(x,qty,cost){S.pos.push({sym:x.sym,mint:x.mint,qty:String(qty),spent:x.spent,cost,value:x.value,peak:x.value,t0:x.t0,quotedAt:now(),fails:0,hist:[1],hs:[0],feat:x.feat,rv:VER.cur});S.pending=null;S.buys++;save();
+ function open(x,qty,cost){if(shadow)shadow.bought(x.mint);S.pos.push({sym:x.sym,mint:x.mint,qty:String(qty),spent:x.spent,cost,value:x.value,peak:x.value,t0:x.t0,quotedAt:now(),fails:0,hist:[1],hs:[0],feat:x.feat,rv:VER.cur});S.pending=null;S.buys++;save();
   V.cash-=cost;marked=0;V.chip='ENTERED · '+x.sym;V.vd=`${x.sym} bought for ${sol(cost)}`;V.chips.forEach(k=>{if(k.id===x.mint){k.ok=true;k.txt='entered'}});
   log(`BOUGHT ${x.sym} for ${sol(cost)} (fees included)`);
   tell({type:'buy',sym:x.sym,mint:x.mint,cost,real:c.real})}
@@ -255,8 +255,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
   const bq=quoteFor(t.addr,SOL,o.outAmount,c.slip),back=await api.order(bq);checkOrder(back,bq);
   const value=Number(back.outAmount),trip=(1-value/size)*100;
   if(trip>Math.min(rules.sl*.7,c.impact*2))return`buying and selling at once would lose ${trip.toFixed(1)}%`;
-  const x={type:'buy',sym:t.sym,mint:t.addr,spent:size,value,
-   feat:{liq:t.liq,lp:t.lp,top10:t.top10,top1:t.top1,devPct:t.devPct,insPct:t.insPct,ins:t.ins,holders:t.holders,warns:t.warns,devAge:t.devAge>=99?null:t.devAge,age:t.age,score:t.score,creator:t.creator}};
+  const x={type:'buy',sym:t.sym,mint:t.addr,spent:size,value,feat:featOf(t)};
   if(!c.real){const late=blocked();if(late)return late;S.dayBuys++;open({...x,t0:now()},o.outAmount,size+c.practiceFee);return''}
   const bal=await api.balance();if(bal<size+c.reserve)return`not enough SOL (${sol(bal)}, need ${sol(size+c.reserve)})`;
   if(await api.tokens(t.addr)>0n)return'wallet already holds this coin';
@@ -384,6 +383,11 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
   /* every coin, numbered, so the dashboard can animate each one */
   V.recent.push({n:V.n,id:t.addr,sym:t.sym,stop,why:ok?'':V.st[stop].n});if(V.recent.length>30)V.recent.shift();
   saveView()}
+ /* A coin stopped only by a rule number (see misses in strategy.js) is followed from now on without buying it, to see what a buy
+    would have made. The rule sets learn from that too, so they can find rules that are too strict, not only too loose. */
+ function follow(t){try{const m=misses(t,skipped());if(!m)return;
+  const cost=Math.floor((S.start+S.total)*rules.sizePct/100);if(!(cost>=1000000))return;
+  shadow.watch({mint:t.addr,sym:t.sym,feat:m.feat,fails:m.fails,cost,fee:c.practiceFee,liqDrop:cfg.liqDrop||0,hold:rules.hold})}catch(e){}}
  let said='',short=false,savedSeen=0;
  async function scan(){if(busy)return;busy=true;try{
    reload();await startDay();const why=blocked();if(why){if(why!==said)log('not buying: '+why);said=why;V.chip='NOT BUYING';V.vd='not buying: '+why;return}said='';
@@ -394,7 +398,7 @@ function createTrader({c,api,feeds,dir,store=null,now=Date.now,log=console.log,p
     const stop_=()=>list.slice(n+1).reverse().forEach(x=>queue.push(x.pool)); /* not looked at yet: back in line */
     if(blocked()){queue.push(pool);stop_();break}
     seen(t.addr);V.n++;V.tok[t.addr]={...t,id:t.addr,price:1};const stop=screen(t);Object.assign(V.tok[t.addr],{score:t.score,chk:t.chk});
-    if(stop>=0){decided(t,stop);continue}
+    if(stop>=0){if(shadow)follow(t);decided(t,stop);continue}
     /* one coin that passes ends the round, so open positions get their price check next */
     stop_();
     let no,failed;try{no=await buy(t)}catch(e){failed=e;no=e.message}
@@ -464,13 +468,13 @@ async function main(){
  const t=await launch(c,api,{log:m=>console.log(new Date().toISOString().slice(11,19),m)});await t.done}
 
 /* checks, one-copy lock, then the endless loop. Used by this file and by runner.js */
-async function launch(c,api,{log,control,onTrade}){
+async function launch(c,api,{log,control,onTrade,shadow}){
  need(c,['jupKey']);
  if(c.real)await checkAccess(c,api);
  const lock=path.join(__dirname,`trader-${c.slot}.lock`),pid=+(fs.existsSync(lock)&&fs.readFileSync(lock,'utf8'));
  if(pid&&pid!==process.pid){let alive=true;try{process.kill(pid,0)}catch(e){alive=e.code==='EPERM'}if(alive)throw new Error(`Another trader seems to be running (process ${pid}). If not, delete ${path.basename(lock)}.`)}
  fs.writeFileSync(lock,String(process.pid));process.on('exit',()=>{try{fs.unlinkSync(lock)}catch(e){}});if(!control)for(const s of['SIGINT','SIGTERM'])process.on(s,()=>process.exit(0));
- const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:require('./store.js').fromEnv(process.env),log,control,onTrade});
+ const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:require('./store.js').fromEnv(process.env),shadow,log,control,onTrade});
  log(c.real?'*** REAL TRADING: this spends real money ***':'PRACTICE: real market quotes, no money is spent');
  log(describe(trader.rules())+(c.real?'':` · practice account ${sol(trader.state().start+trader.state().total)}`));
  let quit=false;

@@ -17,7 +17,9 @@ const here=f=>path_.join(__dirname,f);
 const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js'),RS=require('./rulesets.js');
 T.loadEnv(__dirname);
 const push=require('./push.js').create(__dirname);
-const data=RS.store(__dirname); /* every closed trade with the details of its coin: what the rule sets are judged on */
+const data=RS.store(__dirname);
+/* skipped coins, followed to see what a buy would have made (shadow.js); SHADOW=0 turns it off */
+const shadow=process.env.SHADOW==='0'?null:require('./shadow.js')({feeds,store:data,dir:__dirname,max:Number(process.env.SHADOW_MAX)||25,costPct:process.env.SHADOW_COST_PCT!==undefined&&isFinite(Number(process.env.SHADOW_COST_PCT))?Math.min(20,Math.max(0,Number(process.env.SHADOW_COST_PCT))):3}); /* every closed trade with the details of its coin: what the rule sets are judged on */
 const KEY=process.env.RUNNER_KEY||'',PORT=+(process.env.SERVER_PORT||process.env.PORT)||8787,FILE=process.env.STATE_FILE||here('runner-state.json'),PAGE=here('public/index.html');
 if(KEY.length<16){console.error('Set RUNNER_KEY to a secret of at least 16 characters.');process.exit(1)}
 
@@ -126,7 +128,7 @@ async function launchTrader(x){const r=R(x.id);
  const turn=startGap;startGap=turn.then(()=>new Promise(ok=>setTimeout(ok,2500)));await turn;if(!sbOf(x.id))return;
  const log=m=>{const line=new Date().toISOString().slice(11,19)+' '+m;r.log.push(line);if(r.log.length>40)r.log.shift();console.log(x.name+':',m)};
  try{const c=T.settings({...process.env,TRADER_MODE:x.real?'real':'practice',TRADER_SLOT:slotOf(x),PRACTICE_SOL:String(x.start),TRADER_RULES:rulesName(x.id),TRADER_LEARNED:learnedName(x.id)});
-  r.trader=await T.launch(c,T.services(c,fetch),{log,control:n=>n==='STOP'?x.mode!=='running':n==='SELLALL'&&x.mode==='stopped',onTrade:e=>{push.notify(tradeMsg(x,e));if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
+  r.trader=await T.launch(c,T.services(c,fetch),{log,control:n=>n==='STOP'?x.mode!=='running':n==='SELLALL'&&x.mode==='stopped',shadow,onTrade:e=>{push.notify(tradeMsg(x,e));if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
  catch(e){r.error=e.message;console.error(x.name+' did not start:',e.message);r.retry=setTimeout(()=>{if(sbOf(x.id))startTrader(x)},60000)}}
 /* ---- rule sets: judged by replaying the collected trades (rulesets.js), picked by hand or automatically ---- */
 const SAVED=here('trader-rulesets.json');
@@ -137,15 +139,15 @@ function baseOf(x){const t=R(x.id).trader,eff=t?t.effective():x.cfg,b={...x.cfg}
 const rankCache=new Map();let rankLine=Promise.resolve();
 /* one ranking at a time, kept for a minute per sandbox */
 function rankFor(x){const run=rankLine.then(()=>rankNow(x));rankLine=run.catch(()=>{});return run}
-async function rankNow(x){const base=baseOf(x),saved=savedSets(),key=x.id+'|'+data.count()+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(x.id);
+async function rankNow(x){const base=baseOf(x),saved=savedSets(),key=x.id+'|'+data.count()+'|'+(x.real?0:data.skippedCount())+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(x.id);
  if(c&&c.key===key&&Date.now()-c.at<60000)return c.r;
- const r=await RS.rankAsync({data:data.all(),base,D,RANGE:T.RANGE,saved});rankCache.set(x.id,{key,at:Date.now(),r});return r}
+ const r=await RS.rankAsync({data:data.forRank(x.real),base,D,RANGE:T.RANGE,saved});rankCache.set(x.id,{key,at:Date.now(),r});return r}
 function applyKeys(x,set){for(const k of RS.KEYS){const v=set.rules[k];if(num(v)&&T.RANGE[k]&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])x.cfg[k]=v}}
 /* put a set into a sandbox. Position size, limits and learning stay as they are; what learning had tightened is dropped. */
 function applySet(x,set,src){applyKeys(x,set);x.set=set.name;shareRules(x,src);const t=R(x.id).trader;if(t)t.applyNow(src,true);persist();rankCache.clear();console.log(x.name,'now uses the rule set',set.name,'·',src)}
 const sol4=l=>Math.round(l/1e5)/1e4;
 async function setsView(x){const r=await rankFor(x),pick=RS.autoPick(r);
- return{trades:r.trades,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
+ return{trades:r.trades,bought:r.real,followed:r.followed,follow:shadow?{...shadow.stats(),used:!x.real}:null,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
   auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},set:x.set,
   sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,trust:s.trust,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
    changes:s.changes.map(c=>({k:c.k,name:c.name,unit:c.unit,from:c.from,to:c.to}))}))}}
@@ -160,7 +162,7 @@ async function setsAction(b){const x=getSb(b.sb);
 /* every few minutes: a sandbox with auto-pick on moves to the best set, when the method is validated and the gain is clear.
    At most once a day per sandbox, and only after at least 25 more trades since the last look. */
 let picking=false;
-async function autoPickAll(){if(picking)return;picking=true;try{for(const x of[...sbs]){try{if(!x.auto||!R(x.id).trader||R(x.id).switching)continue;const n=data.count();
+async function autoPickAll(){if(picking)return;picking=true;try{for(const x of[...sbs]){try{if(!x.auto||!R(x.id).trader||R(x.id).switching)continue;const n=data.count()+(x.real?0:data.skippedCount());
   if(n-x.autoN<25&&x.autoN)continue;x.autoN=n;persist();if(Date.now()-x.autoAt<864e5)continue;
   const before=JSON.stringify(x.cfg),r=await rankFor(x),best=RS.autoPick(r);
   if(!best||!x.auto||!sbs.includes(x)||JSON.stringify(x.cfg)!==before)continue; /* changed while we were ranking */
@@ -243,7 +245,7 @@ for(const x of sbs)shareRules(x);
 persist();
 {const n=data.backfill();if(n)console.log('rule sets: collected',n,'earlier trades from the state files, now',data.count(),'in trader-data.json')}
 setInterval(autoPickAll,300000).unref();setTimeout(autoPickAll,120000).unref();
-for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader){r.trader.save();r.trader.saveView(true)}data.save();process.exit(0)});
+for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader){r.trader.save();r.trader.saveView(true)}if(shadow)shadow.close();data.save();process.exit(0)});
 server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);for(const x of sbs)startTrader(x);
  const tunnel=(process.env.TUNNEL||'').trim().toLowerCase();
  if(tunnel==='cloudflare')require('./tunnel.js').start(PORT);else if(tunnel==='ngrok')require('./tunnel.js').startNgrok(PORT)});

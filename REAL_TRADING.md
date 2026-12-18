@@ -56,8 +56,10 @@ Learning from rug pulls is on by default and also applies with real money. It ca
 | `SELL_MAX_SLIPPAGE_BPS` | 2500 | Sells widen up to this after failed attempts |
 | `MAX_PRICE_IMPACT_PCT` | 5 | Skip a buy above this |
 | `MAX_PRIORITY_FEE_LAMPORTS` | 1000000 | Priority fee cap (0.001 SOL) |
+| `SHADOW` | on | `0` stops following skipped coins for the rule sets |
+| `SHADOW_MAX` | 25 | How many skipped coins are followed at once (up to 30) |
+| `SHADOW_COST_PCT` | 3 | Trading cost assumed for a followed coin, in percent of the trade |
 | `QUOTE_EVERY_MS` | 8000 | Longest time between real Jupiter quotes of an open position. In between, its value is estimated from the market price (one request for all positions), and a real quote is taken at once when the estimate nears an exit rule. `0` = quote every position every round, as before |
-| `QUOTE_EVERY_MS` | 8000 | Longest time between real Jupiter quotes of an open position. In between, its value is estimated from the market price, and a real quote is taken at once when the estimate nears an exit rule. `0` = quote every position every round |
 | `SOLANA_RPC_URL` | public server | Use your own (for example Helius); the public one may refuse requests |
 
 Each new coin needs a deposit of about 0.002 SOL. The bot tries to get it back after selling; for some coins that fails and it stays in the empty token account.

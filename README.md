@@ -175,9 +175,13 @@ Press **Rule sets** under **Lessons from rug pulls**. The bot replays every clos
 
 Press **Use in this sandbox** to apply one. When adding a sandbox you can pick a rule set to start with. Position size, limits and learning stay each sandbox's own; applying a set clears learning's changes, so the rules in force are exactly the set (blocked creators stay).
 
-**Honest limits.** Only coins your bots really bought are in the data, so a replay can say "stricter would have been better", never "looser". Searching many rule combinations on past trades also finds luck, so the suggestions are checked three times on newer trades they were not fitted on. If they do not clearly win each time, the dialog says "Suggestions did not pass the test" and auto-pick will not switch. A synthetic test of 60 runs of pure noise fooled it once; a real signal was found about half the time. It is cautious on purpose.
+**Skipped coins.** A coin that a bot refused only because of a number you can change (liquidity, LP lock, top-10 share, dev holding, holders, analyst score and so on) is followed for the length of your time limit, without buying it: its price is read every 10 seconds, all followed coins in one request. Its result is kept as a trade that was not made, in `trader-skipped.json` (newest 1500), and the rule sets replay it like a real trade, so a rule that is too strict now shows up. A coin that fails anything else (mint or freeze authority, honeypot, RugCheck danger flag, a known bad creator, age, volume flow) is never followed, because no looser number would have made it a buy. Each coin is followed once, never if any sandbox bought it.
 
-**Auto-pick** (on by default in practice sandboxes, off for real money; the checkbox is in the dialog) looks every 5 minutes. It needs at least 60 trades, a passed test, at least 25 new trades since its last check, and a clear gain, and switches at most once per 24 hours. Every switch shows under **Rule changes**, and you can undo it by applying another set.
+What a followed coin is worth is a guess: it uses the market price, not a quote, so a trading cost is subtracted (`SHADOW_COST_PCT`, default 3%, plus the practice fee); a pool that loses 30% of its liquidity ends the path, as the bot's own exit would; a coin whose price is gone for 3 minutes counts as a total loss; open-position limits are not modelled. So a followed coin counts **half** in the replay, followed coins alone never make suggestions (at least 20 bought trades are needed too), and **sandboxes with real money only use real trades**. Turn it off with `SHADOW=0`; `SHADOW_MAX` (default 25, at most 30) is how many coins are followed at once.
+
+**Honest limits.** Without followed coins, only coins your bots really bought are in the data, so a replay can say "stricter would have been better", never "looser". Searching many rule combinations on past trades also finds luck, so the suggestions are checked three times on newer trades they were not fitted on. If they do not clearly win each time, the dialog says "Suggestions did not pass the test" and auto-pick will not switch. A synthetic test of 60 runs of pure noise fooled it once; a real signal was found about half the time. It is cautious on purpose.
+
+**Auto-pick** (on by default in practice sandboxes, off for real money; the checkbox is in the dialog) looks every 5 minutes. It needs at least 60 trades (followed coins count, but at least 20 must be bought), a passed test, at least 25 new trades since its last check, and a clear gain, and switches at most once per 24 hours. Every switch shows under **Rule changes**, and you can undo it by applying another set.
 
 ## Files
 | File | What it does |
@@ -192,10 +196,11 @@ Press **Use in this sandbox** to apply one. When adding a sandbox you can pick a
 | `store.js` | Optional: saves trades in Supabase |
 | `tunnel.js` | Optional https address: a fixed one through ngrok, or Cloudflare's quick tunnel |
 | `rulesets.js` | Ranks rule sets on your past trades; auto-pick logic |
+| `shadow.js` | Follows coins the bots skipped, to see what a buy would have made |
 | `push.js` | Phone notifications for buys and sells (Web Push) |
 | `public/sw.js` | Shows those notifications on your device |
 | `public/index.html` | The dashboard |
 
 The only place for the bot wallet's private key is `.env` on your server (see REAL_TRADING.md). Never put a wallet private key, an app secret or `.env` in this repo, in the page, or in public environment variables.
 
-These files appear on your server and should be kept when you update: `trader-data.json` (trades for rule sets), `trader-versions-*.json` (rule changes) and `trader-rulesets.json` (your saved sets).
+These files appear on your server and should be kept when you update: `trader-data.json` (trades for rule sets), `trader-skipped.json` and `trader-shadow.json` (followed coins), `trader-versions-*.json` (rule changes) and `trader-rulesets.json` (your saved sets).
