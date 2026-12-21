@@ -174,7 +174,7 @@ aside{gap:10px}
   <div><h3>Your layout</h3><p>Move the robots around, expand the view or reset it.</p></div>
  </div>
  <div class="app"><div class="line top"><b>Sandbox <small class="in"><span id="tag"></span></small></b></div><div class="board"><div><canvas id="nv" aria-label="Demo of eight trading robots around a decision maker"></canvas><div id="chips"></div></div><aside><div class="bal"><span>Balance</span><b id="bal"></b><em id="pl"></em><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline id="spark"/></svg></div>
- <div class="kp"><div>Open trades<b id="op"></b></div><div>Wins / losses<b id="wl2"></b></div></div>
+ <div class="kp"><div>Open trades<b id="op"></b></div><div>Win rate<b id="wl2"></b></div></div>
  <b class="sh">Open positions</b><div id="pos"></div><b class="sh">Live feed</b><div id="feed"></div></aside></div></div>
  <small><b>This is a simulation.</b> Drag the robots to move them.</small>
  <h3 class="jh">Your personal journal</h3>
@@ -381,7 +381,7 @@ function sample(){results.length=0;real=wins=done=bought=0;pass.fill(0);fail.fil
  for(let i=0;i<30;i++){fill();fire(true);if(i%2)move()}
  for(let i=0;i<20&&open.length<3;i++){fill();fire(true)}}
 function stats(){$('pos').replaceChildren(...open.map(p=>{const r=p.now/p.in-1,d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');d.className='line';a.textContent=p.name;b.className=r<0?'dn':'up';b.textContent=(r*100).toFixed(1)+'%  '+sg(.05*r);d.append(a,b);return d}));if(!open.length)$('pos').textContent='No open positions yet';
-const u=open.reduce((a,p)=>a+.05*(p.now/p.in-1),0);$('bal').textContent=(1+real+u).toFixed(4)+' SOL';$('pl').textContent=sg(real+u);$('pl').className=real+u<0?'dn':'up';$('op').textContent=open.length;hist.push(1+real+u);if(hist.length>40)hist.shift();const lo=Math.min(...hist),span=Math.max(...hist)-lo||1;$('spark').setAttribute('points',hist.map((v,i)=>(i/Math.max(1,hist.length-1)*100).toFixed(1)+','+(28-(v-lo)/span*24).toFixed(1)).join(' '));$('wl2').textContent=wins+' / '+(done-wins)}
+const u=open.reduce((a,p)=>a+.05*(p.now/p.in-1),0);$('bal').textContent=(1+real+u).toFixed(4)+' SOL';$('pl').textContent=sg(real+u);$('pl').className=real+u<0?'dn':'up';$('op').textContent=open.length;hist.push(1+real+u);if(hist.length>40)hist.shift();const lo=Math.min(...hist),span=Math.max(...hist)-lo||1;$('spark').setAttribute('points',hist.map((v,i)=>(i/Math.max(1,hist.length-1)*100).toFixed(1)+','+(28-(v-lo)/span*24).toFixed(1)).join(' '));$('wl2').textContent=done?Math.round(wins/done*100)+'%':'–'}
 /* one coin goes in: it visits the robots in turn until one says no, or the decision maker buys it */
 function fire(now){if(!queue.length)return;const q=queue.shift(),name='$'+q.baseToken.symbol.slice(0,10),stop=(q.liquidity?.usd||0)<20000?3:-1,small=cv.clientWidth<640;
  const f={q,name,stop,k:0,P:[...(small?[]:[side[0]]),...N,core],t0:T,sd:RM?20:130,tr:[],over:false};
