@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Agent Sandbox server: runs the bot (trader.js) all the time, with or without a browser open, and serves the
+/* StrainAI server: runs the bot (trader.js) all the time, with or without a browser open, and serves the
    dashboard that shows and controls it: practice or real money, pause, stop, reset, trading rules. Needs Node 18+. No packages (TUNNEL=ngrok uses one, see package.json).
    Settings (environment variables, or a file named .env next to this file, one NAME=value per line):
      RUNNER_KEY       a long secret; the dashboard asks for it once
@@ -178,13 +178,13 @@ function tradeMsg(x,e){const who=x.name+(e.real?' · REAL':' · practice'),tag=x
  const pct=e.cost?(e.got/e.cost-1)*100:0;
  return{title:`Sold ${e.sym}  ${pct>=0?'+':''}${pct.toFixed(1)}%`,body:`${fmt(e.pnl,true)} (${e.why}) · today ${fmt(e.day,true)} · ${who}`,tag,real:e.real}}
 /* the files that make the dashboard an installable app with notifications; public, like the page */
-const FILES={'/sw.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png'};
+const FILES={'/sw.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png','/favicon.svg':'image/svg+xml','/logo.svg':'image/svg+xml'};
 async function pushAction(b){const sub=b.sub&&typeof b.sub==='object'?b.sub:null,ep=sub?String(sub.endpoint||''):'';
  if(b.action==='status')return{key:push.publicKey,on:!!ep&&push.has(ep),realOnly:push.realOnly(ep),devices:push.count()};
  if(b.action==='on'){push.add(sub,b.realOnly===true);const r=await push.send({title:'Notifications are on',body:'You will get a message when '+(b.realOnly===true?'the real-money bot':'a bot')+' buys or sells.',tag:'welcome'},ep);
   if(!r.sent)throw{code:502,msg:'Saved, but the test message did not arrive: '+(r.error||'unknown problem')};return{ok:true}}
  if(b.action==='off'){push.remove(ep);return{ok:true}}
- if(b.action==='test'){if(!push.has(ep))throw{code:409,msg:'Notifications are not on for this device.'};const r=await push.send({title:'Test from Agent Sandbox',body:'Notifications work on this device.',tag:'test'},ep);
+ if(b.action==='test'){if(!push.has(ep))throw{code:409,msg:'Notifications are not on for this device.'};const r=await push.send({title:'Test from StrainAI',body:'Notifications work on this device.',tag:'test'},ep);
   if(!r.sent)throw{code:502,msg:'The test message did not arrive: '+(r.error||'unknown problem')};return{ok:true}}
  throw{code:400,msg:'Unknown action.'}}
 /* what the dashboard asks for every second: built at most once a second per sandbox however many tabs are open, and when it

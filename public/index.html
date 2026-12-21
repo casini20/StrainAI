@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agent Sandbox</title>
+<title>StrainAI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agent Desk">
+<meta name="apple-mobile-web-app-title" content="StrainAI">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +32,8 @@ svg{width:100%;height:auto;display:block}
 .ey span:first-child{color:var(--tx)}
 /* top bar */
 .top{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
-h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.42em;text-transform:uppercase}
+h1{margin:0;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;letter-spacing:-.02em}
+h1 .lg{width:26px;height:26px;flex:none;fill:var(--tx)}h1 .lg .g{fill:var(--up)}
 .sub{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px}
 .lv{width:7px;height:7px;border-radius:50%;background:var(--tx);animation:pu 1.8s ease-in-out infinite}
 @keyframes pu{50%{opacity:.2}}
@@ -125,7 +127,7 @@ dialog{border:1px solid var(--tx);border-radius:0;background:var(--bg);color:var
 main{display:flex;flex-direction:column;gap:14px;padding:14px;width:100%}
 .sec{border:1px solid var(--ln);border-radius:16px;background:var(--sf);padding:20px clamp(16px,2vw,28px)}
 .top{border-width:0 0 1px;border-radius:0}
-h1{letter-spacing:.24em}
+h1{font-size:17px}
 .lv{background:var(--up)}.bd{color:var(--am);border-color:var(--am)}.bd,.chip{border-radius:99px}
 button,select,input{border-radius:10px}
 button.p,.ib.p{background:var(--ac);border-color:var(--ac);color:var(--bg)}.ib.p:hover{color:var(--ac)}
@@ -339,7 +341,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 </head>
 <body>
 <header class="sec top">
-  <h1>Agent Sandbox</h1>
+  <h1><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</h1>
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
   <div class="ct"><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="wlt" class="ib" title="Wallets"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
@@ -347,7 +349,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 <main>
 <div class="tabs"><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><div class="seg vw" id="vw" role="tablist" aria-label="View"><button data-v="dash" role="tab" class="on" aria-selected="true">Dashboard</button><button data-v="journal" role="tab" aria-selected="false">Journal</button></div></div>
 <div class="stage">
-<section class="sec sbx" id="sbx" aria-label="Agent sandbox">
+<section class="sec sbx" id="sbx" aria-label="Sandboxes">
   <div class="sbh">
     <p class="ey"><span>Sandbox</span><span id="ck"></span></p><span class="sp"></span>
     <div class="btns"><button id="stb" class="ib" aria-expanded="true" aria-controls="studio" title="Sandbox settings"></button><button id="cust" class="ib" title="Trading rules"></button><button id="shuf" class="ib" title="Put every agent back in place"></button><button id="max" class="ib" title="Expand sandbox"></button></div>
@@ -1269,12 +1271,12 @@ async function start(){b.hidden=false;paintBtn();if(!can())return;
  try{reg=await navigator.serviceWorker.register('/sw.js');await status()}catch(e){err='The notification helper did not start: '+e.message;paintBtn()}}
 function view(msg){const el=g('dlgb'),on=!!(st&&st.on),perm=can()?Notification.permission:'';let h='<h3>Phone notifications</h3>';
  if(!can()){
-  h+=ios&&!home()?'<p class="mu">On an iPhone or iPad, notifications only work in the app on your home screen.</p><ol class="mu" style="padding-left:18px;line-height:1.6"><li>In Safari, open this dashboard\'s https address.</li><li>Tap <b>Share</b> → <b>Add to Home Screen</b>. If an older Agent Sandbox icon is there, remove it first.</li><li>Open Agent Sandbox from the home screen and tap this bell again.</li></ol><p class="mu">Needs iOS 16.4 or newer.</p>'
+  h+=ios&&!home()?'<p class="mu">On an iPhone or iPad, notifications only work in the app on your home screen.</p><ol class="mu" style="padding-left:18px;line-height:1.6"><li>In Safari, open this dashboard\'s https address.</li><li>Tap <b>Share</b> → <b>Add to Home Screen</b>. If an older StrainAI icon is there, remove it first.</li><li>Open StrainAI from the home screen and tap this bell again.</li></ol><p class="mu">Needs iOS 16.4 or newer.</p>'
   :!isSecureContext?'<p class="mu">Notifications need the https address of your dashboard (for example your ngrok address), not http://IP:PORT.</p>'
   :'<p class="mu">This browser cannot receive notifications. On an iPhone, update to iOS 16.4 or newer and use the home screen app.</p>';
   el.innerHTML=h+'<div class="dact"><button id="nx" class="p">OK</button></div>';g('nx').onclick=hide;return show()}
  if(on){h+=`<p class="mu">On for this device. You get a message when ${st.realOnly?'the <b>real-money</b> bot':'any bot'} buys or sells, also when this app is closed.</p>`}
- else if(perm==='denied'){h+='<p class="mu">Notifications are blocked for this app. '+(ios?'Allow them in the iPhone <b>Settings → Notifications → Agent Sandbox</b>, then try again.':'Allow them in your browser\'s site settings, then try again.')+'</p>'}
+ else if(perm==='denied'){h+='<p class="mu">Notifications are blocked for this app. '+(ios?'Allow them in the iPhone <b>Settings → Notifications → StrainAI</b>, then try again.':'Allow them in your browser\'s site settings, then try again.')+'</p>'}
  else{h+='<p class="mu">Get a notification on this device when a bot buys or sells, like any other app. It also works when the app is closed: your server sends them.</p>'}
  if(perm!=='denied'||on)h+=`<label style="display:flex;gap:8px;align-items:center"><input id="nreal" type="checkbox" style="width:auto"${st&&st.realOnly?' checked':''}> Only trades with real money</label>`;
  if(msg)h+=`<p class="${msg[0]}">${esc(msg[1])}</p>`;else if(err)h+=`<p class="dn">${esc(err)}</p>`;

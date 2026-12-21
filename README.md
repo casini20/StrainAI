@@ -1,4 +1,6 @@
-# Agent Desk (meme coin bot, live Solana data)
+<p align="center"><img src="public/logo.svg" width="72" alt="StrainAI logo"></p>
+
+# StrainAI (meme coin bot, live Solana data)
 
 One bot (`trader.js`) screens new Solana coins and trades them through Jupiter. It starts in **practice mode**: real market quotes, no money. It can later trade your own wallet with real money, see [REAL_TRADING.md](REAL_TRADING.md).
 
@@ -43,7 +45,7 @@ The server can send a notification to your phone, like any other app, when a bot
 **iPhone / iPad** (iOS 16.4 or newer):
 1. In Safari, open your **https** address (the ngrok one). Notifications do not work on `http://IP:PORT`.
 2. If you added the dashboard to your home screen before this update, remove that icon first.
-3. Tap **Share → Add to Home Screen**, then open **Agent Desk** from the home screen.
+3. Tap **Share → Add to Home Screen**, then open **StrainAI** from the home screen.
 4. Tap the **bell** at the top, then **Turn on**, and allow notifications. A first message arrives straight away.
 
 **Android / computer:** open the https address in Chrome, Edge or Firefox, tap the bell, **Turn on**.
@@ -51,7 +53,7 @@ The server can send a notification to your phone, like any other app, when a bot
 - Turn it on once on every device you want messages on. **Only trades with real money** stops the practice sandboxes from messaging that device.
 - No account or extra service is needed. Your server sends the messages through Apple's or Google's push service. They are encrypted for your device, so those services cannot read them.
 - The server keeps its notification keys in `push-keys.json` and the devices in `push-subs.json`. Keep both when updating. If `push-keys.json` is lost, turn notifications on again on each device.
-- Nothing arrives? Check that the server is running, then use **Send a test** under the bell. On an iPhone also check **Settings → Notifications → Agent Desk**, and Focus modes.
+- Nothing arrives? Check that the server is running, then use **Send a test** under the bell. On an iPhone also check **Settings → Notifications → StrainAI**, and Focus modes.
 
 ## Journal
 The **Journal** tab (top right, next to Dashboard) shows a calendar with the result of every day: P&L, number of trades and win rate, with week totals. Click a day to see its trades. Below the calendar are this month's numbers and all-time stats: total result, win rate, profit factor, green days, day streak, drawdown by day, a running total and the result per weekday.

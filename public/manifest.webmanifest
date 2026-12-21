@@ -1,7 +1,7 @@
 {
-  "name": "Agent Sandbox",
-  "short_name": "Agent Desk",
-  "description": "Meme coin bot dashboard",
+  "name": "StrainAI",
+  "short_name": "StrainAI",
+  "description": "AI meme coin screener and trading bot",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
