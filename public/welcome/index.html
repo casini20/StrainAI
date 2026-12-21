@@ -11,187 +11,355 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-:root{--bg:#000;--sf:#070707;--sf2:#0e0e0e;--ln:#1b1b1b;--ln2:#2e2e2e;--tx:#f4f4f4;--mu:#8a8a8a;--up:#3ddc97;--dn:#ff6b81;--ac:#7dffc4;color-scheme:dark}
+:root{--bg:#000;--sf:#070707;--ln:#1b1b1b;--ln2:#2e2e2e;--tx:#f4f4f4;--mu:#9a9a9a;--up:#3ddc97;--dn:#ff6b81;--ac:#7dffc4;--ac2:#1fa97a;color-scheme:dark}
 html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-
-/* nav */
-nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px;position:relative}
+nav{position:absolute;inset:0 0 auto;z-index:2}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;font-size:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
 .brand img{width:26px;height:26px}
-.links{display:flex;align-items:center;gap:22px;font-size:14px;color:var(--mu)}
-.links a{text-decoration:none}.links a:hover{color:var(--tx)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;font:500 15px "Inter Tight",sans-serif;text-decoration:none;border:1px solid var(--ln2);color:var(--tx);background:transparent;transition:border-color .15s,background .15s}
-.btn:hover{border-color:var(--mu)}
-.btn.pri{background:var(--tx);color:#000;border-color:var(--tx)}
-.btn.pri:hover{background:#fff}
-.btn:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-nav .btn{padding:8px 16px;font-size:14px}
-
-/* hero */
-.hero{padding:96px 0 72px;text-align:center}
-.tag{display:inline-block;padding:5px 12px;border:1px solid var(--ln2);border-radius:999px;font-size:12.5px;color:var(--mu);margin-bottom:28px}
-.tag b{color:var(--up);font-weight:500}
-h1{font-size:clamp(38px,7vw,68px);line-height:1.04;font-weight:300;letter-spacing:-.03em;margin:0 auto 22px;max-width:820px}
-h1 em{font-style:normal;font-weight:600;background:linear-gradient(135deg,#7dffc4,#1fa97a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{max-width:600px;margin:0 auto 34px;color:var(--mu);font-size:18px}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-
-/* product preview */
-.prev{margin:64px auto 0;max-width:760px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:20px;text-align:left}
-.prev .bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mu);margin-bottom:14px}
-.pill{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--ln2);color:var(--mu)}
-.pill.g{color:var(--up);border-color:rgba(61,220,151,.4)}
-.row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--ln);font-size:14px;align-items:center}
-.row .mono{font-size:13px;text-align:right}
-.row span:first-child{font-weight:500}
+.links{display:flex;gap:28px}
+.btn{display:inline-block;padding:11px 24px;border-radius:8px;font-weight:600;font-size:14px;background:linear-gradient(100deg,var(--ac2),var(--ac));color:#000}
+.btn:hover{filter:brightness(1.12)}
+header{position:relative;min-height:640px;display:flex;align-items:center}
+#wave{position:absolute;inset:0;width:100%;height:100%}
+header::after{content:"";position:absolute;inset:auto 0 0;height:180px;background:linear-gradient(transparent,#000)}
+header .wrap{z-index:1;width:100%;text-shadow:0 0 18px #000}
+h1{font-size:clamp(36px,6vw,58px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;max-width:640px}
+header p{max-width:460px;margin:0 0 26px}
+header .btn{text-shadow:none}
+section{padding:80px 0;position:relative}
+h2{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 40px}
+h2 span{color:var(--ac)}
+h3{font-size:18px;margin:0 0 6px}
+p{color:#c9c9c9}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.num{font-size:46px;font-weight:700;line-height:1;margin-bottom:12px}
+.orb{position:absolute;right:-90px;top:20px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dffc4aa,#1fa97a44 35%,#000 70%);box-shadow:inset 0 0 40px #7dffc466,0 0 60px #1fa97a55}
+.waves{display:block;width:100%;height:240px;margin-bottom:-110px}
+.panel{background:#070707ee;border:1px solid var(--ln2);border-radius:6px;padding:22px;margin-top:32px}
+.row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--ln);font-size:14px}
+.row span+span{text-align:right}
 .up{color:var(--up)}.dn{color:var(--dn)}
-.note{margin:12px 0 0;font-size:12px;color:var(--mu)}
-
-/* sections */
-section{padding:84px 0;border-top:1px solid var(--ln)}
-.eyebrow{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:0 0 14px}
-h2{font-size:clamp(28px,4.5vw,40px);font-weight:300;letter-spacing:-.02em;line-height:1.15;margin:0 0 16px;max-width:640px}
-.sub{color:var(--mu);max-width:560px;margin:0 0 48px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
-.step,.feat{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:24px}
-.step::before{counter-increment:s;content:"0" counter(s);font:500 13px "IBM Plex Mono",monospace;color:var(--ac);display:block;margin-bottom:18px}
-h3{font-size:18px;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}
-.step p,.feat p{margin:0;color:var(--mu);font-size:15px}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.ico{width:36px;height:36px;border-radius:10px;background:var(--sf2);border:1px solid var(--ln2);display:grid;place-items:center;margin-bottom:16px;color:var(--ac)}
-.ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-
-/* start */
-.start{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-ol.go{margin:0;padding:0;list-style:none;counter-reset:g}
-ol.go li{counter-increment:g;display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--ln);color:var(--mu);font-size:15px}
-ol.go li:last-child{border:0}
-ol.go li::before{content:counter(g);flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--ln2);display:grid;place-items:center;font:500 12px "IBM Plex Mono",monospace;color:var(--tx)}
-ol.go b{color:var(--tx);font-weight:500}
-code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--sf2);border:1px solid var(--ln);padding:1px 6px;border-radius:6px;color:var(--tx)}
-
-/* risk + footer */
-.risk{background:var(--sf);border:1px solid var(--ln2);border-radius:16px;padding:24px 26px;color:var(--mu);font-size:14.5px}
-.risk b{color:#f5bd4f;font-weight:500}
-footer{border-top:1px solid var(--ln);padding:36px 0 48px;color:var(--mu);font-size:13.5px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
-footer .brand{font-size:15px;color:var(--tx)}footer .brand img{width:20px;height:20px}
-
+small{display:block;color:var(--mu);margin-top:10px}
+.mid{display:grid;grid-template-columns:1fr auto 1fr;gap:40px;align-items:center;margin-bottom:56px}
+.mid h2{margin:0}
+.mid img{width:130px;filter:drop-shadow(0 0 34px #7dffc4)}
+.feats{gap:40px 56px}
+.feats p{margin:0;font-size:14px;color:var(--mu)}
+ol{padding-left:20px;max-width:640px}
+li{padding:7px 0}
+.risk{font-size:13.5px;color:var(--mu);border-top:1px solid var(--ln2);padding-top:24px}
+footer{border-top:1px solid var(--ln2);padding:28px 0 44px;font-size:13px;color:var(--mu)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media(max-width:820px){
- .steps,.feats,.start{grid-template-columns:1fr}
- .links a:not(.btn){display:none}
- .hero{padding:64px 0 48px}
- section{padding:60px 0}
- .row{grid-template-columns:1fr auto auto;font-size:13px;gap:14px}
- .row .mono{white-space:nowrap}
+ .three,.mid{grid-template-columns:1fr}
+ .links{display:none}
+ .orb{opacity:.4}
+ section{padding:56px 0}
 }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ac2)}
+.flow>div{padding:28px 28px 0 0;position:relative}
+.flow>div::before{content:"";position:absolute;top:-6px;left:0;width:11px;height:11px;border-radius:50%;background:var(--ac);box-shadow:0 0 18px var(--ac)}
+.flow h3{font-size:24px}
+.split{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;margin-bottom:64px}
+dt{font-size:20px;font-weight:600;border-top:1px solid var(--ln2);padding-top:18px}
+dd{margin:4px 0 22px;color:var(--mu)}
+@media(max-width:820px){.flow,.split{grid-template-columns:1fr;gap:12px}.flow{border:0}.flow>div{border-top:1px solid var(--ac2);margin-bottom:24px}}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:36px 0;border-top:1px solid var(--ln2)}
+.step h3{font-size:24px}
+.step .panel{margin:0;box-shadow:0 0 50px #1fa97a26}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--ln);font-size:14px}
+.ends{border:0;font-size:12px}
+.range{height:6px;border-radius:6px;background:var(--ln2);margin-top:14px}
+.range i{display:block;height:100%;width:64%;border-radius:6px;background:var(--ac)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.cal i{aspect-ratio:1;border-radius:4px;background:var(--ln)}
+.cal .u{background:var(--ac2)}.cal .d{background:#7d3140}
+@media(max-width:820px){.step{grid-template-columns:1fr;gap:16px}}
+.app{border:1px solid var(--ln2);border-radius:12px;background:var(--sf);padding:18px 20px;box-shadow:0 0 70px #1fa97a33}
+.top{border:0}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;border-top:1px solid var(--ln2);padding-top:18px}
+#feed{height:220px;overflow:auto;white-space:pre-wrap}
+.cal i{display:grid;place-items:center;font:normal 11px "Inter Tight",sans-serif}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.in{display:inline;margin-left:8px}
+.ring{position:relative;height:340px;border-block:1px solid var(--ln)}
+.bot,.core{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--ln2);border-radius:99px;padding:6px 12px;font-size:12px;white-space:nowrap;background:var(--sf)}
+.core{left:50%;top:50%;padding:22px 18px}
+.ok{border-color:var(--ac);box-shadow:0 0 16px #7dffc466}.no{border-color:var(--dn);color:var(--dn)}
+.kp{display:flex;flex-wrap:wrap;gap:12px 36px;padding:14px 0;font-size:12px;color:var(--mu)}.kp b{display:block;font-size:16px;color:var(--tx)}.kp b.up{color:var(--up)}.kp b.dn{color:var(--dn)}
+.jh{margin:48px 0 0;font-size:26px}
+.jc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.hd{font-size:11px;color:var(--mu);text-align:center}
+.cd{min-height:62px;border:1px solid var(--ln);border-radius:6px;padding:4px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--mu)}
+.cd b{font-size:12px;text-align:center}.cd.up{background:#3ddc9722;color:var(--up)}.cd.dn{background:#ff6b8122;color:var(--dn)}.wk{justify-content:center;background:#0e0e0e;color:var(--tx)}
+@media(max-width:640px){.app{padding:12px}.bot{font-size:10px;padding:4px 7px}.jc{gap:2px}.cd{padding:2px;min-height:48px}.cd b{font-size:9px}}
+#nv{width:100%;display:block}
+#chips{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ln);min-height:58px}
+.cp{padding:10px 8px;font-size:13px}.cp small{margin:0}
+form{display:flex;gap:10px;flex-wrap:wrap}input{flex:1;max-width:340px;min-width:220px;background:var(--sf);border:1px solid var(--ln2);border-radius:8px;color:var(--tx);padding:11px 14px;font:inherit}button.btn{border:0;cursor:pointer}
+.faq{margin-top:40px}details{border-top:1px solid var(--ln2);padding:14px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){#chips{grid-template-columns:1fr 1fr}}
+.custom{gap:24px;margin-bottom:12px}.custom h3{color:var(--ac)}
+#demo .wrap{max-width:1220px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;border-top:1px solid var(--ln2)}
+aside{border-left:1px solid var(--ln);padding-left:20px;min-width:0}
+aside .kp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pos{min-height:130px;font-size:13px;color:var(--mu);margin:6px 0 16px}#pos .line{color:var(--tx)}
+#feed{font-size:12px}
+@media(max-width:1000px){.board{grid-template-columns:1fr}aside{border:0;padding:0}}
+.app{padding:0;overflow:hidden}.app>.line.top{padding:14px 20px}
+.board{gap:0;grid-template-columns:minmax(0,1fr) 320px}
+.board>div{display:flex;flex-direction:column;justify-content:space-between}
+#chips{min-height:62px;background:#0b0b0b}
+aside{display:flex;flex-direction:column;padding:16px;gap:8px;background:#0a0a0a}
+aside .kp{gap:8px;padding:0}aside .kp>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+aside .line{padding:6px 0}
+#pos{min-height:118px;margin:0 0 8px}
+#feed{flex:1 1 0;min-height:160px;height:auto;line-height:1.4}
+#demo>.wrap>.app:not(:first-of-type){padding:18px}
+@media(max-width:1000px){.board{grid-template-columns:1fr}aside{padding:16px}#feed{flex:none;height:200px}}
 </style>
 </head>
 <body>
+<nav><div class="wrap">
+ <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
+ <div class="links"><a href="#how">How it works</a><a href="#trust">Questions</a></div>
+ <a class="btn" href="#join">Join the waitlist</a>
+</div></nav>
 
-<nav>
+<header id="top">
+ <canvas id="wave" aria-hidden="true"></canvas>
  <div class="wrap">
-  <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
-  <div class="links">
-   <a href="#how">How it works</a>
-   <a href="#features">Features</a>
-   <a href="#start">Get started</a>
-   <a class="btn pri" href="/">Open dashboard</a>
-  </div>
- </div>
-</nav>
-
-<header class="hero" id="top">
- <div class="wrap">
-  <span class="tag"><b>●</b> Practice mode by default, no money needed</span>
-  <h1>Trade new Solana coins with rules <em>you</em> control.</h1>
-  <p class="lead">StrainAI screens fresh coins around the clock and trades them through Jupiter. It starts with real market quotes and no real money, and only goes live when you decide to.</p>
-  <div class="cta">
-   <a class="btn pri" href="/">Open the dashboard</a>
-   <a class="btn" href="#how">See how it works</a>
-  </div>
-
-  <div class="prev" aria-label="Example of the trade list in the dashboard">
-   <div class="bar"><span>Recent trades</span><span class="pill g">practice</span></div>
-   <div class="row"><span>Example coin A</span><span class="mono up">+12.3%</span><span class="mono up">+0.0062 SOL</span></div>
-   <div class="row"><span>Example coin B</span><span class="mono dn">-4.1%</span><span class="mono dn">-0.0021 SOL</span></div>
-   <div class="row"><span>Example coin C</span><span class="mono up">+3.8%</span><span class="mono up">+0.0019 SOL</span></div>
-   <p class="note">Illustration with made-up numbers. It is not a result and not a promise of one.</p>
-  </div>
+  <h1>Trade new Solana coins with rules you control.</h1>
+  <p>StrainAI screens fresh coins around the clock and trades them through Jupiter. It starts with real market quotes and no real money, and only goes live when you decide to.</p>
+  <a class="btn" href="#join">Join the waitlist</a>
  </div>
 </header>
 
-<section id="how">
- <div class="wrap">
-  <p class="eyebrow">How it works</p>
-  <h2>From new coin to closed trade, automatically.</h2>
-  <p class="sub">One bot does the whole loop. You set the rules and watch the results.</p>
-  <div class="steps">
-   <div class="step"><h3>It screens new coins</h3><p>The bot watches newly launched Solana coins and checks them against your rules before it considers a buy.</p></div>
-   <div class="step"><h3>It trades through Jupiter</h3><p>Buys and sells use live Jupiter quotes. In practice mode nothing is spent, so you see how the rules would have done.</p></div>
-   <div class="step"><h3>You review and adjust</h3><p>Open the dashboard to see every trade, tune the rules, and keep a daily journal of your results.</p></div>
+<section id="demo"><div class="wrap">
+ <h2>Your own sandbox, set up your way</h2>
+ <p>Every coin goes clockwise past eight robots. If all agree, the decision maker buys. You decide how strict they are and how they look.</p>
+ <div class="three custom">
+  <div><h3>Your trading rules</h3><p>Set take profit, stop loss, limits and what a coin must pass.</p></div>
+  <div><h3>Your robots</h3><p>Rename them and pick their skins, colours and glow.</p></div>
+  <div><h3>Your layout</h3><p>Move the robots around, expand the view or reset it.</p></div>
+ </div>
+ <div class="app"><div class="line top"><b>Sandbox <small class="in"><span id="tag"></span></small></b></div><div class="board"><div><canvas id="nv" aria-label="Demo of eight trading robots around a decision maker"></canvas><div id="chips"></div></div><aside><div class="kp"><div>Balance<b id="bal"></b></div><div>Profit / loss<b id="pl"></b></div><div>Open trades<b id="op"></b></div><div>Wins / losses<b id="wl2"></b></div></div>
+ <b>Open positions</b><div id="pos"></div><b>Live feed</b><div id="feed"></div></aside></div></div>
+ <small><span id="src">Connecting to live market data…</span>. Drag the robots to move them.</small>
+ <h3 class="jh">Your personal journal</h3>
+ <p>Track your own results. See each day’s profit and loss, your weekly totals and your best and worst days, then adjust your rules.</p>
+ <div class="app">
+  <div class="kp"><div>Net result<b class="up">+0.099 SOL</b></div><div>Winning days<b>13 of 18</b></div><div>Best day<b class="up">+0.021</b></div><div>Worst day<b class="dn">-0.011</b></div></div>
+  <div class="jc"><div class="hd">Mon</div><div class="hd">Tue</div><div class="hd">Wed</div><div class="hd">Thu</div><div class="hd">Fri</div><div class="hd">Sat</div><div class="hd">Sun</div><div class="hd">Week</div><div class="cd up"><span>1</span><b>+0.012</b></div><div class="cd up"><span>2</span><b>+0.008</b></div><div class="cd dn"><span>3</span><b>-0.006</b></div><div class="cd up"><span>4</span><b>+0.015</b></div><div class="cd "><span>5</span><b></b></div><div class="cd up"><span>6</span><b>+0.004</b></div><div class="cd up"><span>7</span><b>+0.009</b></div><div class="cd wk"><b>+0.042</b></div><div class="cd dn"><span>8</span><b>-0.011</b></div><div class="cd dn"><span>9</span><b>-0.003</b></div><div class="cd up"><span>10</span><b>+0.018</b></div><div class="cd up"><span>11</span><b>+0.007</b></div><div class="cd "><span>12</span><b></b></div><div class="cd up"><span>13</span><b>+0.005</b></div><div class="cd dn"><span>14</span><b>-0.008</b></div><div class="cd wk"><b>+0.008</b></div><div class="cd up"><span>15</span><b>+0.014</b></div><div class="cd up"><span>16</span><b>+0.006</b></div><div class="cd dn"><span>17</span><b>-0.005</b></div><div class="cd up"><span>18</span><b>+0.021</b></div><div class="cd up"><span>19</span><b>+0.010</b></div><div class="cd "><span>20</span><b></b></div><div class="cd up"><span>21</span><b>+0.003</b></div><div class="cd wk"><b>+0.049</b></div></div>
+ </div>
+ <small>Demo of the dashboard with made-up coins and numbers. Not real results.</small>
+</div></section>
+
+<section id="how"><div class="wrap">
+ <h2>How it works</h2>
+ <div class="step">
+  <div><h3>1. The bot screens a new coin</h3><p>Each newly launched coin is checked against your rules. If one check fails, it is skipped.</p></div>
+  <div class="panel"><b>Example coin A</b>
+   <div class="line"><span>Liquidity high enough</span><span class="up">Passed</span></div>
+   <div class="line"><span>Holders spread out</span><span class="up">Passed</span></div>
+   <div class="line"><span>Coin age within limit</span><span class="up">Passed</span></div>
   </div>
  </div>
-</section>
-
-<section id="features">
- <div class="wrap">
-  <p class="eyebrow">Features</p>
-  <h2>Built so you can see what it is doing.</h2>
-  <p class="sub">No black box. Every trade, rule and number is on your screen.</p>
-  <div class="feats">
-   <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V7z"/></svg></div><h3>Practice mode first</h3><p>Start with real quotes and no money. Switch to your own wallet only when you are ready.</p></div>
-   <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></div><h3>Rules you set</h3><p>Take profit, stop loss and daily limits are sliders. Changes apply to the next coin.</p></div>
-   <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><h3>Trading journal</h3><p>A calendar of every day with profit and loss, win rate, streaks and drawdown.</p></div>
-   <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0"/></svg></div><h3>Phone notifications</h3><p>Get a message when the bot buys or sells, even while the dashboard is closed.</p></div>
-   <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h3>Runs on your server</h3><p>The bot and your keys stay on a server you control. Nothing is handed to a third party.</p></div>
-   <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Works as an app</h3><p>Add the dashboard to your home screen on iPhone, Android or desktop.</p></div>
+ <div class="step">
+  <div><h3>2. It makes a practice trade</h3><p>The price comes from a live Jupiter quote, but no money is spent. Your take profit and stop loss decide when it sells.</p></div>
+  <div class="panel"><b>Open practice trade</b>
+   <div class="line"><span>Position</span><span>0.05 SOL</span></div>
+   <div class="line"><span>Result so far</span><span class="up">+12.3%</span></div>
+   <div class="range"><i></i></div>
+   <div class="line ends"><span class="dn">Stop loss −15%</span><span class="up">Take profit +40%</span></div>
   </div>
  </div>
-</section>
-
-<section id="start">
- <div class="wrap start">
-  <div>
-   <p class="eyebrow">Get started</p>
-   <h2>Up and running in a few minutes.</h2>
-   <p class="sub" style="margin-bottom:28px">You need a Node.js server and a free Jupiter API key. Full instructions are in the project README.</p>
-   <a class="btn pri" href="https://github.com/casini20/StrainAI#run-it-wispbyte-or-any-node-server">Read the setup guide</a>
-  </div>
-  <ol class="go">
-   <li><span><b>Create a server</b> with the Node.js image, version 18 or newer, and put the project on it.</span></li>
-   <li><span><b>Get a Jupiter API key</b> from the Jupiter developer portal.</span></li>
-   <li><span><b>Add a <code>.env</code> file</b> with your <code>RUNNER_KEY</code> and <code>JUPITER_API_KEY</code>.</span></li>
-   <li><span><b>Start <code>runner.js</code></b> and open your server address to reach the dashboard.</span></li>
-  </ol>
+ <div class="step">
+  <div><h3>3. You review the day</h3><p>The journal shows which days gained or lost, so you can adjust your rules before risking real money.</p></div>
+  <div class="panel"><b>Journal, two weeks</b><div class="cal"><i class="u"></i><i class="u"></i><i class="d"></i><i class="u"></i><i class="n"></i><i class="u"></i><i class="u"></i><i class="d"></i><i class="d"></i><i class="u"></i><i class="n"></i><i class="u"></i><i class="u"></i><i class="d"></i></div><small>Green is a gain, red a loss, grey no trades.</small></div>
  </div>
-</section>
+ <small>These previews are illustrations with made-up numbers, not results.</small>
+</div></section>
 
-<section>
- <div class="wrap">
-  <div class="risk">
-   <p style="margin:0 0 8px"><b>Risk warning.</b></p>
-   <p style="margin:0">Meme coins are extremely volatile and many go to zero. You can lose all the money you put in. Practice results do not guarantee the same results with real money, because real trades face slippage, fees and failed transactions. StrainAI is software, not financial advice. Only trade with money you can afford to lose.</p>
-  </div>
+<section id="features"><div class="wrap">
+ <div class="split">
+  <h2>You stay in control</h2>
+  <dl>
+   <dt>Practice mode first</dt><dd>Real market quotes, no money.</dd>
+   <dt>Your own rules</dt><dd>Set take profit, stop loss and daily limits.</dd>
+   <dt>Trading journal</dt><dd>Profit and loss per day, win rate and drawdown.</dd>
+   <dt>Notifications</dt><dd>Hear about buys and sells on your phone.</dd>
+  </dl>
  </div>
-</section>
+ <p class="risk"><b>Risk warning.</b> Meme coins are extremely volatile and many go to zero. You can lose all the money you put in. Practice results do not guarantee the same results with real money, because of slippage, fees and failed transactions. StrainAI is software, not financial advice. Only trade with money you can afford to lose.</p>
+</div></section>
 
-<footer>
- <div class="wrap">
-  <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
-  <span>© <span id="yr">2026</span> StrainAI. Not financial advice.</span>
-  <a href="/">Dashboard</a>
- </div>
-</footer>
-<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+<section id="trust"><div class="wrap"><h2>Before you join</h2><div class="three">
+ <div><h3>Practice first</h3><p>Try it with live quotes and no money.</p></div>
+ <div><h3>Your server, your keys</h3><p>The bot runs on a server you control.</p></div>
+ <div><h3>Real risk</h3><p>Meme coins can go to zero. Practice results do not predict real ones.</p></div></div>
+ <div class="faq">
+  <details><summary>Do I need money to try it?</summary><p>No. Practice mode spends nothing.</p></details>
+  <details><summary>Can I lose money?</summary><p>Yes, if you switch to real trading. You can lose everything you put in.</p></details>
+  <details><summary>Do I set the rules?</summary><p>Yes. You set take profit, stop loss and daily limits.</p></details>
+ </div></div></section>
+
+<section id="join"><div class="wrap"><h2>Join the waitlist</h2>
+ <form id="wl" data-endpoint=""><input type="email" name="email" required placeholder="you@example.com" aria-label="Email address"><button class="btn">Join the waitlist</button></form>
+ <p id="msg" role="status"></p><small>We only use your email to tell you when StrainAI opens.</small></div></section>
+
+<footer><div class="wrap">
+ <span>© <span id="yr">2026</span> StrainAI. Not financial advice.</span>
+ <a href="/">Dashboard</a>
+</div></footer>
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+const c=document.getElementById('wave'),x=c.getContext('2d');
+function draw(){
+ const w=c.width=c.clientWidth,h=c.height=c.clientHeight;
+ for(let r=0;r<34;r++)for(let i=0;i<=w;i+=11){
+  const y=h*.34+r*9+Math.sin(i/130+r/7)*55+Math.sin(i/57-r/5)*22;
+  x.fillStyle=`rgba(${r%3?'61,220,151':'125,255,196'},${.15+.6*Math.abs(Math.sin(i/210+r/11))})`;
+  x.fillRect(i,y,2,2);
+ }
+}
+draw();addEventListener('resize',draw);
+(()=>{const C={up:'#3ddc97',dn:'#ff6b81'},V={fx:true,theme:'dark'},RM=matchMedia('(prefers-reduced-motion:reduce)').matches,BASE={m:'classic',e:'bars',t:'antenna',g:60,a:true};
+const mixc=(h,k)=>{const n=parseInt(h.slice(1),16),f=k>=0?255:0,a=Math.abs(k);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(f-v)*a).toString(16).padStart(2,'0')).join('')};
+const font=(w,s)=>w+' '+s+'px "Inter Tight",sans-serif';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hexa=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${clamp(a,0,1)})`};
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
+ const eye=st===1?C.up:st===-1?C.dn:col,still=RM||!t||o.a===false,gl=V.fx?o.g/100:0,M=o.m,dr=M==='drone',lt=V.theme==='light',E=o.e,top=o.t,ey=dr?-.3:-.68,
+  bob=still?0:Math.sin(t/620+ph)*(dr?3:1.4)-(st===1?Math.abs(Math.sin(t/130))*3:0),shake=!still&&st===-1?Math.sin(t/35)*2:0,blink=!still&&(t+ph*900)%4200<130,
+  b0=lt?mixc(col,.93):mixc(col,-.78),b1=lt?mixc(col,.7):mixc(col,-.93),h0=mixc(col,.22),h1=mixc(col,-.5),lw=Math.max(1.4,R*.065);
+ c.save();
+ /* soft shadow on the ground */
+ c.fillStyle=lt?'rgba(0,0,0,.16)':'rgba(0,0,0,.5)';c.beginPath();c.ellipse(x,y+(dr?2.05:1.62)*R,(dr?.6:.95)*R,(dr?.16:.2)*R,0,0,6.283);c.fill();
+ c.translate(x+shake,y+bob);c.lineWidth=lw;c.strokeStyle=col;c.lineJoin='round';
+ const lg=(a,b,s,e)=>{const q=c.createLinearGradient(0,a*R,0,b*R);q.addColorStop(0,s);q.addColorStop(1,e);return q},mg=(a,b)=>lg(a,b,h0,h1),
+  P=lg(.17,1.15,b0,b1),Mt=mg(1.06,1.4),
+  glow=k=>{if(gl>0){c.shadowColor=eye;c.shadowBlur=gl*R*k}},dim=()=>{c.shadowBlur=0},
+  bx=(a,b,w,h,r,f)=>{rr(c,a*R,b*R,w*R,h*R,r*R);c.fillStyle=f;c.fill();c.stroke()},
+  poly=p=>{c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](q[0]*R,q[1]*R));c.closePath()},
+  fill=f=>{c.fillStyle=f;c.fill();c.stroke()},dot=(a,b,r,f)=>{c.beginPath();c.arc(a*R,b*R,r*R,0,6.283);c.fillStyle=f;c.fill()};
+ const head=()=>{if(M==='cyber')poly([[-.96,-.98],[-.6,-1.36],[.6,-1.36],[.96,-.98],[.96,-.22],[.62,.04],[-.62,.04],[-.96,-.22]]);
+  else if(M==='mech')poly([[-.9,-1.36],[.9,-1.36],[1.02,-.55],[.72,.04],[-.72,.04],[-1.02,-.55]]);
+  else if(M==='droid'){c.beginPath();c.ellipse(0,-.66*R,.98*R,.72*R,0,0,6.283)}
+  else if(dr){c.beginPath();c.arc(0,-.3*R,1.06*R,0,6.283)}
+  else rr(c,-.96*R,-1.36*R,1.92*R,1.4*R,.46*R)},
+  face=()=>{if(dr){c.beginPath();c.ellipse(0,-.3*R,.8*R,.56*R,0,0,6.283)}else if(M==='droid'){c.beginPath();c.ellipse(0,-.66*R,.8*R,.5*R,0,0,6.283)}
+   else rr(c,-.74*R,-1.12*R,1.48*R,.88*R,(M==='cyber'?.14:M==='mech'?.1:.3)*R)};
+ /* pieces that sit behind the head */
+ if(top==='antenna'){c.beginPath();c.moveTo(0,-1.3*R);c.lineTo(0,-1.68*R);c.stroke();glow(.9+.4*(still?0:Math.sin(t/260+ph)));dot(0,-1.78,.14,eye);dim()}
+ else if(top==='ears')[-1,1].forEach(s=>{bx(s>0?.88:-1.14,-1,.26,.7,.1,mg(-1,-.3));glow(.5);dot(s*1.01,-.65,.05,eye);dim()});
+ else if(top==='horns')[-1,1].forEach(s=>{poly([[s*.28,-1.3],[s*.8,-1.3],[s*.98,-1.9]]);fill(mg(-1.9,-1.3))});
+ else if(top==='crown'){poly([[-.7,-1.3],[-.7,-1.76],[-.36,-1.52],[0,-1.92],[.36,-1.52],[.7,-1.76],[.7,-1.3]]);fill(mg(-1.92,-1.3));glow(.8);dot(0,-1.58,.08,eye);dim()}
+ /* body */
+ if(dr){
+  c.beginPath();c.ellipse(0,-.3*R,1.55*R,.42*R,0,Math.PI,6.283);c.lineWidth=R*.1;c.strokeStyle=hexa(col,.55);c.stroke();c.lineWidth=lw;c.strokeStyle=col;
+  const fl=still?.5:.5+.5*Math.sin(t/70+ph*3),fg=c.createLinearGradient(0,1.36*R,0,(1.36+.55+fl*.35)*R);fg.addColorStop(0,hexa(eye,.95));fg.addColorStop(1,hexa(eye,0));
+  c.beginPath();c.moveTo(-.28*R,1.36*R);c.lineTo(.28*R,1.36*R);c.lineTo(0,(1.36+.55+fl*.35)*R);c.closePath();glow(.8);c.fillStyle=fg;c.fill();dim();
+  bx(-.52,.7,1.04,.66,.26,P)}
+ else if(M==='mech'){bx(-1.28,.1,.4,1,.1,P);bx(.88,.1,.4,1,.1,P);c.beginPath();c.moveTo(-1.08*R,.35*R);c.lineTo(-1.08*R,.9*R);c.moveTo(1.08*R,.35*R);c.lineTo(1.08*R,.9*R);c.stroke();
+  bx(-.66,1.08,.5,.36,.06,Mt);bx(.16,1.08,.5,.36,.06,Mt);bx(-.84,.12,1.68,1.04,.16,P);[[-.7,.26],[.7,.26],[-.7,1.02],[.7,1.02]].forEach(q=>dot(q[0],q[1],.045,col))}
+ else if(M==='cyber'){bx(-1,.34,.2,.7,.1,P);bx(.8,.34,.2,.7,.1,P);bx(-.5,1.06,.34,.34,.08,Mt);bx(.16,1.06,.34,.34,.08,Mt);poly([[-.74,.2],[.74,.2],[.56,1.15],[-.56,1.15]]);fill(P);
+  [-1,1].forEach(s=>{dot(s*.86,.3,.26,mg(.04,.56));c.stroke()})}
+ else if(M==='droid'){[-1,1].forEach(s=>{dot(s*1.02,.78,.2,mg(.58,.98));c.stroke()});bx(-.44,1.04,.32,.34,.16,Mt);bx(.12,1.04,.32,.34,.16,Mt);c.beginPath();c.ellipse(0,.66*R,.66*R,.52*R,0,0,6.283);fill(P)}
+ else{bx(-1.02,.28,.27,.68,.13,P);bx(.75,.28,.27,.68,.13,P);bx(-.5,1.06,.36,.32,.1,Mt);bx(.14,1.06,.36,.32,.1,Mt);bx(-.68,.17,1.36,.98,.3,P)}
+ /* glowing chest badge */
+ const cy=dr?1.03:.69,cr=dr?.26:.4;dot(0,cy,cr,'#050507');c.lineWidth=Math.max(1,R*.05);c.strokeStyle=eye;glow(.6+(still?0:.3*Math.sin(t/400+ph)));c.stroke();dim();c.lineWidth=lw;c.strokeStyle=col;
+ c.fillStyle='#f4f4f4';c.textAlign='center';c.textBaseline='middle';c.font=font(600,R*(glyph.length>1?.5:.62)*cr/.4,true);c.fillText(glyph,0,cy*R);c.textBaseline='alphabetic';
+ /* head */
+ head();if(dr){const q=c.createRadialGradient(-.4*R,-.8*R,.1*R,0,-.3*R,1.15*R);q.addColorStop(0,h0);q.addColorStop(1,h1);c.fillStyle=q}else c.fillStyle=lg(-1.36,.04,h0,h1);c.fill();c.stroke();
+ c.save();head();c.clip();c.fillStyle='rgba(255,255,255,.13)';c.fillRect(-1.3*R,-1.5*R,2.6*R,.5*R);c.restore();
+ if(M==='mech'){c.save();c.globalAlpha=.6;c.beginPath();[-.3,0,.3].forEach(s=>{c.moveTo(s*R,-.19*R);c.lineTo(s*R,-.03*R)});c.stroke();c.restore()}
+ if(dr){c.beginPath();c.ellipse(0,-.3*R,1.55*R,.42*R,0,0,Math.PI);c.lineWidth=R*.1;c.stroke();c.lineWidth=lw;
+  const a=still?1:t/520+ph;glow(.7);dot(Math.cos(a)*1.55,-.3+Math.sin(a)*.42,.1,eye);dim()}
+ /* face screen */
+ face();c.fillStyle=lg(ey-.44,ey+.44,'#10131c','#020203');c.fill();
+ c.save();face();c.clip();c.fillStyle='rgba(255,255,255,.05)';poly([[-1,ey-.5],[-.1,ey-.5],[-.55,ey+.5],[-1,ey+.5]]);c.fill();c.restore();
+ /* eyes */
+ c.fillStyle=eye;c.strokeStyle=eye;glow(1);
+ if(E==='dots')[-.36,.36].forEach(s=>{c.beginPath();c.ellipse(s*R,ey*R,.19*R,(blink?.03:st===1?.1:.19)*R,0,0,6.283);c.fill()});
+ else if(E==='visor'){const h=blink?.04:st===1?.12:.2,sx=still?0:Math.sin(t/520+ph)*.4;rr(c,-.6*R,(ey-h/2)*R,1.2*R,h*R,h/2*R);c.globalAlpha=.5;c.fill();c.globalAlpha=1;rr(c,(sx-.2)*R,(ey-h/2)*R,.4*R,h*R,h/2*R);c.fill()}
+ else if(E==='cyclops'){const ox=still?0:Math.sin(t/900+ph)*.1,oy=still?0:Math.cos(t/1300+ph)*.05;c.save();c.translate(0,ey*R);c.scale(1,blink?.12:1);
+  c.beginPath();c.arc(0,0,.38*R,0,6.283);c.lineWidth=.07*R;c.stroke();c.beginPath();c.arc(ox*R,oy*R,.22*R,0,6.283);c.fill();dim();
+  dot(ox,oy,.09,'#020203');dot(ox-.07,oy-.08,.04,'rgba(255,255,255,.8)');c.restore()}
+ else if(E==='angry')[-1,1].forEach(s=>{c.save();c.translate(0,ey*R);c.scale(1,blink?.15:st===1?.6:1);poly([[s*.6,-.18],[s*.12,0],[s*.12,.2],[s*.6,.1]]);c.fill();c.restore()});
+ else[-.34,.34].forEach(s=>{const h=blink?.05:st===1?.14:.3;rr(c,(s-.12)*R,(ey-h/2)*R,.24*R,h*R,Math.min(.1,h/2)*R);c.fill()});
+ dim();c.lineWidth=lw;
+ if(top==='halo'){const hy=-1.72+(still?0:Math.sin(t/500+ph)*.05);c.beginPath();c.ellipse(0,hy*R,.62*R,.16*R,0,0,6.283);c.lineWidth=R*.09;c.strokeStyle=eye;glow(.9);c.stroke();dim()}
+ c.restore()}
+const cv=document.getElementById('nv'),c=cv.getContext('2d'),chips=document.getElementById('chips');
+const N=[['Scout',620,100,'#ff9f5a','1','drone','cyclops'],['Rug Check',810,95,'#ff6b81','2','mech','angry','ears'],['Dev Check',965,235,'#f5cf4f','3','cyber','visor'],['Liq Hunter',965,435,'#4da3ff','4','droid','dots'],['Holders',820,575,'#2dd4bf','5','classic','bars','ears'],['Volume Flow',620,575,'#4ade80','6','cyber','bars','horns'],['Analyst',475,435,'#a78bfa','7','droid','cyclops','halo'],['Risk Gate',475,235,'#f472b6','8','mech','angry','horns']];
+const side=[['New Coins',225,135,'#67d3f5','IN','drone','dots'],['Watchers',1215,215,'#2dd4bf','W','drone','cyclops','none'],['Exits',1215,440,'#f5bd4f','EX','droid','dots','none'],['History',1215,600,'#9aa5ff','H','classic','visor','ears']];
+const pass=N.map(()=>0),fail=N.map(()=>0),names=['FROST','PIXEL','MANGO','COMET','TURBO','NOVA'],stops=[1,-1,2,3,-1,1];
+let k=0,n=0,bought=0;const core=['',720,325,'#7b9cff','★','cyber','visor','crown'];
+const txt=(s,x,y,col,size,w)=>{c.fillStyle=col;c.font=(w||400)+' '+size+'px "Inter Tight",sans-serif';c.textAlign='center';c.fillText(s,x,y)};
+function draw(t){
+ const small=cv.clientWidth<640,vx=small?400:120,vw=small?640:1200,d=devicePixelRatio||1,W=cv.clientWidth,s=W/vw;
+ cv.style.height=625*s+'px';cv.width=W*d;cv.height=625*s*d;c.setTransform(d*s,0,0,d*s,-vx*d*s,-40*d*s);
+ c.strokeStyle='#2e2e2e';c.lineWidth=1;c.setLineDash([4,6]);c.beginPath();c.arc(720,335,265,0,6.283);const L=(a,b)=>{c.moveTo(a[1],a[2]);c.lineTo(b[1],b[2])};if(!small){L(side[0],N[0]);L(N[7],side[2]);L(side[1],side[3])};c.stroke();c.setLineDash([]);
+ c.beginPath();for(const a of N){c.moveTo(core[1],core[2]+10);c.lineTo(a[1],a[2])}c.strokeStyle='#1b1b1b';c.stroke();
+ const bot=(a,R,st,i)=>robot(c,a[1],a[2],R,a[3],a[4],st,t,i,{...BASE,m:a[5],e:a[6],t:a[7]||'antenna'});
+ N.forEach((a,i)=>{const st=i<k?(i===stops[n%6]&&i===k-1||i===stops[n%6]?-1:1):0;bot(a,26,st,i);txt(a[0],a[1],a[2]+62,'#f4f4f4',13,600);txt(pass[i]+' ✓  '+fail[i]+' ✕',a[1],a[2]+78,'#858585',11)});
+ bot(core,52,k>8?1:0,9);txt('Decision Maker',core[1],core[2]+125,'#f4f4f4',15,600);txt(bought+' bought',core[1],core[2]+143,'#858585',12);
+ if(!small)side.forEach((a,i)=>{bot(a,22,0,i+10);txt(a[0],a[1],a[2]+54,'#f4f4f4',13,600)});
+}
+function chip(name,msg,ok){const e=document.createElement('div');e.className='cp';const h=document.createElement('b');h.className=ok?'up':'dn';h.textContent='● ';const t=document.createElement('b');t.textContent=name;const m=document.createElement('small');m.textContent=msg;e.append(h,t,m);chips.prepend(e);if(chips.children.length>4)chips.lastChild.remove()}
+const $=i=>document.getElementById(i),API='https://api.dexscreener.com/',seen=new Set(),queue=[],open=[];
+let cur=null,stop=-1,real=0,wins=0,done=0;
+const sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(4)+' SOL';
+function log(text,cls){const d=document.createElement('div');d.className='line '+(cls||'');d.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'  '+text;$('feed').prepend(d);if($('feed').children.length>30)$('feed').lastChild.remove()}
+const KEY='strainai-demo-v1';let demo=false,made=0;
+const coin=()=>{const i=made++,id='S'+i;return{baseToken:{address:id,symbol:['FROST','PIXEL','MANGO','COMET','TURBO','NOVA','ECHO','BOLT'][i%8]},priceUsd:'1',liquidity:{usd:i%4==1?9000:52000},volume:{m5:10,h1:60}}};
+const fill=()=>{while(queue.length<6)queue.push(coin())};
+const move=()=>{for(const p of [...open]){p.now*=1+(Math.random()-.47)*.16;const r=p.now/p.in-1;if(r>=.4||r<=-.15)close(p,r)}stats()};
+function close(p,r){open.splice(open.indexOf(p),1);real+=.05*r;done++;if(r>0)wins++;log('Sold '+p.name+' '+(r*100).toFixed(1)+'%',r>0?'up':'dn')}
+function sample(){if(demo)return;demo=true;real=wins=done=bought=0;pass.fill(0);fail.fill(0);open.length=0;queue.length=0;cur=null;k=0;$('feed').replaceChildren();chips.replaceChildren();$('tag').textContent='sample data';
+ for(let i=0;i<260;i++){fill();step();if(i%12==0)move()}
+ for(let i=0;i<60&&open.length<3;i++){fill();step()}}
+
+function save(){if(demo)return;try{localStorage.setItem(KEY,JSON.stringify({real,wins,done,bought,pass,fail,open,seen:[...seen].slice(-300),feed:[...$('feed').children].map(d=>[d.textContent,d.className])}))}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;real=+d.real||0;wins=+d.wins||0;done=+d.done||0;bought=+d.bought||0;d.pass.forEach((v,i)=>pass[i]=v);d.fail.forEach((v,i)=>fail[i]=v);open.push(...d.open);d.seen.forEach(x=>seen.add(x));for(const[t,c]of d.feed){const e=document.createElement('div');e.className=c;e.textContent=t;$('feed').append(e)}}catch(e){}}
+function stats(){$('pos').replaceChildren(...open.map(p=>{const r=p.now/p.in-1,d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');d.className='line';a.textContent=p.name;b.className=r<0?'dn':'up';b.textContent=(r*100).toFixed(1)+'%  '+sg(.05*r);d.append(a,b);return d}));if(!open.length)$('pos').textContent='No open positions yet';
+const u=open.reduce((a,p)=>a+.05*(p.now/p.in-1),0);$('bal').textContent=(1+real+u).toFixed(4)+' SOL';$('pl').textContent=sg(real+u);$('pl').className=real+u<0?'dn':'up';$('op').textContent=open.length;$('wl2').textContent=wins+' / '+(done-wins);save()}
+const get=async u=>{const r=await fetch(API+u);if(!r.ok)throw 0;return r.json()};
+async function pairs(ids){const best={};for(const q of await get('tokens/v1/solana/'+ids.join(','))){const k=q.baseToken.address;if(!best[k]||(q.liquidity?.usd||0)>(best[k].liquidity?.usd||0))best[k]=q}return Object.values(best)}
+async function discover(){if(demo)return;try{const ids=(await get('token-profiles/latest/v1')).filter(t=>t.chainId==='solana'&&!seen.has(t.tokenAddress)).map(t=>t.tokenAddress).slice(0,30);
+ if(ids.length){for(const q of await pairs(ids))if(+q.priceUsd>0){seen.add(q.baseToken.address);queue.push(q)}}$('src').textContent='Live prices from DexScreener'}catch(e){$('src').textContent='Sample coins and results';sample()}}
+async function prices(){if(demo){fill();move();return}if(!open.length)return;try{const q=await pairs(open.map(p=>p.id));for(const p of [...open]){const x=q.find(y=>y.baseToken.address===p.id);if(!x||!(+x.priceUsd>0))continue;p.now=+x.priceUsd;const r=p.now/p.in-1;
+ if(r>=.4||r<=-.15||Date.now()-p.at>6e5)close(p,r)}stats()}catch(e){}}
+function step(){
+ if(!cur){if(open.length>=4||!queue.length)return;cur=queue.shift();k=0;stop=(cur.liquidity?.usd||0)<20000?3:(cur.volume?.m5||0)*12<(cur.volume?.h1||0)?5:-1;return}
+ const name='$'+cur.baseToken.symbol.slice(0,10);
+ if(k<8){if(k===stop){fail[k]++;chip(name,'stopped · '+N[k][0].toLowerCase());log('Skipped '+name+': '+N[k][0].toLowerCase());cur=null;k=0;return}pass[k]++;k++;return}
+ open.push({id:cur.baseToken.address,name,in:+cur.priceUsd,now:+cur.priceUsd,at:Date.now()});bought++;chip(name,'bought',true);log('Buy '+name+', 0.05 SOL');stats();cur=null;k=0}
+restore();stats();prices();discover().then(()=>{for(let i=0;i<300&&open.length<3&&(cur||queue.length);i++)step()});setInterval(discover,30000);setInterval(prices,4000);
+let drag=null;const all=[core,...N,...side];
+const at=e=>{const r=cv.getBoundingClientRect(),small=cv.clientWidth<640,s=r.width/(small?640:1200);return[(e.clientX-r.left)/s+(small?400:120),(e.clientY-r.top)/s+40]};
+const hit=e=>{const[x,y]=at(e);return all.find(a=>Math.hypot(a[1]-x,a[2]-y)<55)};
+cv.onpointerdown=e=>{drag=hit(e);if(drag)cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag){cv.style.cursor=hit(e)?'grab':'';return}const[x,y]=at(e),small=cv.clientWidth<640;drag[1]=Math.max(small?440:160,Math.min(small?1000:1280,x));drag[2]=Math.max(50,Math.min(580,y));if(RM)draw(0)};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.ontouchstart=e=>{if(hit(e.touches[0]))e.preventDefault()};
+if(RM){draw(0);setInterval(()=>{step();draw(0)},650);addEventListener('resize',()=>draw(0))}else{let last=0;(function loop(t){if(t-last>650){step();last=t}draw(t);requestAnimationFrame(loop)})(1)}
+})();
+const f=document.getElementById('wl'),m=document.getElementById('msg');
+f.onsubmit=async ev=>{ev.preventDefault();const u=f.dataset.endpoint;if(!u){m.textContent='Signups are not open yet. Your email was not saved.';return}
+ try{const r=await fetch(u,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});if(!r.ok)throw 0;m.textContent='You are on the waitlist.';f.reset()}catch(x){m.textContent='That did not work. Please try again.'}};
+</script>
 </body>
 </html>
