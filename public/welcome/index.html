@@ -325,7 +325,7 @@ function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
  c.restore()}
 const cv=document.getElementById('nv'),c=cv.getContext('2d'),chips=document.getElementById('chips');
 const N=[['Scout',620,100,'#ff9f5a','1','drone','cyclops'],['Rug Check',810,95,'#ff6b81','2','mech','angry','ears'],['Dev Check',965,235,'#f5cf4f','3','cyber','visor'],['Liq Hunter',965,435,'#4da3ff','4','droid','dots'],['Holders',820,575,'#2dd4bf','5','classic','bars','ears'],['Volume Flow',620,575,'#4ade80','6','cyber','bars','horns'],['Analyst',475,435,'#a78bfa','7','droid','cyclops','halo'],['Risk Gate',475,235,'#f472b6','8','mech','angry','horns']];
-const side=[['New Coins',225,135,'#67d3f5','IN','drone','dots'],['Watchers',1215,215,'#2dd4bf','W','drone','cyclops','none'],['Exits',1215,440,'#f5bd4f','EX','droid','dots','none'],['History',1215,600,'#9aa5ff','H','classic','visor','ears']];
+const side=[['New Coins',225,135,'#67d3f5','IN','drone','dots'],['Watchers',1215,215,'#2dd4bf','W','drone','cyclops','none'],['Exits',1215,440,'#f5bd4f','EX','droid','dots','none'],['History',1215,560,'#9aa5ff','H','classic','visor','ears']];
 const pass=N.map(()=>0),fail=N.map(()=>0),names=[];
 let bought=0;const core=['',720,325,'#7b9cff','★','cyber','visor','crown'];
 const txt=(s,x,y,col,size,w)=>{c.fillStyle=col;c.font=(w||400)+' '+size+'px "Inter Tight",sans-serif';c.textAlign='center';c.fillText(s,x,y)};
@@ -342,6 +342,7 @@ function draw(t){
  for(const a of N){const i=N.indexOf(a),on=t<lit[i].until&&lit[i].st===1;c.beginPath();c.moveTo(core[1],core[2]);c.lineTo(a[1],a[2]);c.lineWidth=on?2:1;c.strokeStyle=on?hexa(a[3],.55):'rgba(244,244,244,.07)';c.stroke()}
  const path=[...(small?[]:[side[0]]),...N,core];
  for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],g=glow[i+(small?1:0)]=Math.max(0,glow[i+(small?1:0)]-dt/700),[x,y]=ctrl(a,b);c.beginPath();c.moveTo(a[1],a[2]);c.quadraticCurveTo(x,y,b[1],b[2]);c.setLineDash([5,7]);c.lineDashOffset=RM?0:-(t/60)%12;c.lineWidth=1.6+g*1.8;c.strokeStyle=g>.05?hexa(b[3],.4+g*.6):'rgba(244,244,244,.24)';c.stroke();c.setLineDash([])}
+ if(!small)[[1,1090,350],[2,1080,350],[3,1100,380]].forEach(([i,qx,qy])=>{const a=side[i];c.beginPath();c.moveTo(core[1],core[2]);c.quadraticCurveTo(qx,qy,a[1],a[2]);c.setLineDash([5,7]);c.lineDashOffset=RM?0:-(t/60)%12;c.lineWidth=1.6;c.strokeStyle=hexa(a[3],.5);c.stroke();c.setLineDash([])});
  for(let i=RP.length;i--;){const r=RP[i];r.r+=(r.max-r.r)*.07*dt/16;r.l-=dt/700;if(r.l<=0){RP.splice(i,1);continue}circle(r.x,r.y,r.r);c.lineWidth=2;c.strokeStyle=hexa(r.col,r.l*.7);c.stroke()}
  const node=(a,R,st,i,ring)=>{const col=st===1?C.up:st===-1?C.dn:a[3],h=c.createRadialGradient(a[1],a[2],R*.5,a[1],a[2],R*ring);h.addColorStop(0,hexa(col,st?.3:.13));h.addColorStop(1,hexa(col,0));c.fillStyle=h;circle(a[1],a[2],R*ring);c.fill();robot(c,a[1],a[2],R,a[3],a[4],st,t,i,{...BASE,m:a[5],e:a[6],t:a[7]||'antenna'})};
  N.forEach((a,i)=>{node(a,26,t<lit[i].until?lit[i].st:0,i,2.1);txt(a[0],a[1],a[2]+62,'#f4f4f4',13,600);txt(pass[i]+' ✓  '+fail[i]+' ✕',a[1],a[2]+78,'#858585',11);
@@ -350,6 +351,7 @@ function draw(t){
  N.forEach((a,i)=>{const from=(-135+i*45)*Math.PI/180+.06;c.beginPath();c.arc(core[1],core[2],104,from,from+.665);c.lineWidth=4;c.lineCap='round';c.strokeStyle=t<lit[i].until?(lit[i].st===1?C.up:C.dn):hexa(a[3],.28);c.stroke()});c.lineCap='butt';
  txt('Decision Maker',core[1],core[2]+125,'#f4f4f4',15,600);txt(bought+' bought',core[1],core[2]+143,'#858585',12);
  if(!small){side.forEach((a,i)=>{node(a,22,0,i+10,2.1);txt(a[0],a[1],a[2]+54,'#f4f4f4',13,600)});
+  const hs=side[3];results.slice(-16).reverse().forEach((r,i)=>{circle(hs[1]-49+(i%8)*14,hs[2]+72+Math.floor(i/8)*15,5);c.fillStyle=r>0?C.up:C.dn;c.fill()});
   /* open coins circle their watcher */
   const w=side[1];open.forEach((p,i)=>{const an=[215,325,145,35][i%4]*Math.PI/180,x=w[1]+Math.cos(an)*78+(RM?0:Math.sin(t/900+i*1.9)*3),y=w[2]+Math.sin(an)*78+(RM?0:Math.cos(t/760+i*2.6)*3),r=p.now/p.in-1,col=r<0?C.dn:C.up;
    c.setLineDash([3,4]);c.beginPath();c.moveTo(w[1],w[2]);c.lineTo(x,y);c.lineWidth=1;c.strokeStyle=hexa(col,.45);c.stroke();c.setLineDash([]);
@@ -370,12 +372,12 @@ const $=i=>document.getElementById(i),queue=[],open=[];
 let real=0,wins=0,done=0;
 const sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(4)+' SOL';
 function log(text,cls){const d=document.createElement('div'),i=document.createElement('i'),a=document.createElement('span'),w=document.createElement('time'),kind=text.split(' ')[0];d.className='line '+(cls||(kind==='Buy'?'buy':''));i.textContent={Buy:'BUY',Sold:'SOLD',Skipped:'SKIP'}[kind];a.textContent=text.slice(kind.length+1);w.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});d.append(i,a,w);$('feed').prepend(d);if($('feed').children.length>12)$('feed').lastChild.remove()}
-let made=0;const hist=[];
+let made=0;const results=[];const hist=[];
 const coin=()=>{const i=made++,id='S'+i;return{baseToken:{address:id,symbol:['FROST','PIXEL','MANGO','COMET','TURBO','NOVA','ECHO','BOLT'][i%8]},priceUsd:'1',liquidity:{usd:i%4==1?9000:52000},volume:{m5:10,h1:60}}};
 const fill=()=>{while(queue.length<6)queue.push(coin())};
 const move=()=>{for(const p of [...open]){const goal=[1.5,.8,1.5,.8,1.5][+p.id.slice(1)%5];p.now+=p.in*((goal-p.now/p.in)*.15+(Math.random()-.5)*.03);const r=p.now/p.in-1;if(r>=.4||r<=-.15)close(p,r)}stats()};
-function close(p,r){open.splice(open.indexOf(p),1);real+=.05*r;done++;if(r>0)wins++;log('Sold '+p.name+' '+(r*100).toFixed(1)+'%',r>0?'up':'dn')}
-function sample(){real=wins=done=bought=0;pass.fill(0);fail.fill(0);open.length=0;queue.length=0;$('feed').replaceChildren();chips.replaceChildren();$('tag').textContent='preview simulation';
+function close(p,r){open.splice(open.indexOf(p),1);real+=.05*r;done++;results.push(r);if(r>0)wins++;log('Sold '+p.name+' '+(r*100).toFixed(1)+'%',r>0?'up':'dn')}
+function sample(){results.length=0;real=wins=done=bought=0;pass.fill(0);fail.fill(0);open.length=0;queue.length=0;$('feed').replaceChildren();chips.replaceChildren();$('tag').textContent='preview simulation';
  for(let i=0;i<30;i++){fill();fire(true);if(i%2)move()}
  for(let i=0;i<20&&open.length<3;i++){fill();fire(true)}}
 function stats(){$('pos').replaceChildren(...open.map(p=>{const r=p.now/p.in-1,d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');d.className='line';a.textContent=p.name;b.className=r<0?'dn':'up';b.textContent=(r*100).toFixed(1)+'%  '+sg(.05*r);d.append(a,b);return d}));if(!open.length)$('pos').textContent='No open positions yet';
