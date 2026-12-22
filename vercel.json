@@ -10,6 +10,7 @@
     { "source": "/rulesets", "destination": "https://dental-finch-pouring.ngrok-free.dev/rulesets" },
     { "source": "/settings", "destination": "https://dental-finch-pouring.ngrok-free.dev/settings" },
     { "source": "/mode", "destination": "https://dental-finch-pouring.ngrok-free.dev/mode" },
+    { "source": "/withdraw", "destination": "https://dental-finch-pouring.ngrok-free.dev/withdraw" },
     { "source": "/sandboxes", "destination": "https://dental-finch-pouring.ngrok-free.dev/sandboxes" },
     { "source": "/push", "destination": "https://dental-finch-pouring.ngrok-free.dev/push" },
     { "source": "/unlearn", "destination": "https://dental-finch-pouring.ngrok-free.dev/unlearn" },

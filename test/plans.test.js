@@ -1,0 +1,67 @@
+/* Plans and other accounts' real money, with stand-ins for Privy, Solana and Supabase sign-in. No real money anywhere. */
+'use strict';
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),{spawn}=require('child_process');
+const KEY='owner-key-0123456789',PORT=18900+Math.floor(Math.random()*90),BASE='http://127.0.0.1:'+PORT,root=path.join(__dirname,'..');
+/* a throwaway private key standing for the owner's wallet, so a mix-up would show */
+const seed=Buffer.alloc(32,7),pub=require('crypto').createPublicKey(require('crypto').createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'})).export({format:'der',type:'spki'}).subarray(-32);
+const b58=buf=>{const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let n=BigInt('0x'+buf.toString('hex')),out='';while(n){out=A[Number(n%58n)]+out;n/=58n}return out};
+const OWNER_KEY=b58(Buffer.concat([seed,pub]));
+const ADDRS=['So11111111111111111111111111111111111111112','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'];
+let fake,child,dir;
+const call=async(who,p,body)=>{const r=await fetch(BASE+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(who==='key'?KEY:`aaa.${who}.zzz`)},body:body&&JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}};
+const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+
+test.before(async()=>{
+ fake=http.createServer((q,r)=>{if(q.url==='/auth/v1/user'){const n=(q.headers.authorization||'').split('.')[1];return r.end(JSON.stringify({id:'id-'+n,email_confirmed_at:'x'}))}r.end('[]')});
+ await new Promise(ok=>fake.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+fake.address().port;
+ dir=fs.mkdtempSync(path.join(os.tmpdir(),'plans-'));
+ for(const f of fs.readdirSync(root))if(f.endsWith('.js'))fs.copyFileSync(path.join(root,f),path.join(dir,f));
+ fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify({'id-pia':'plus','id-max':'max'}));
+ fs.writeFileSync(path.join(dir,'stub.js'),`const real=fetch,fs=require('fs'),A=${JSON.stringify(ADDRS)};let n=0;const W={};
+ const json=j=>new Response(JSON.stringify(j),{status:200});
+ global.fetch=async(u,o={})=>{u=String(u);
+  if(u.startsWith('https://api.privy.io/v1/wallets')){const id=u.split('/wallets')[1].split('/')[1];
+   if(!id){const k='w'+n;W[k]=A[n++];return json({id:k,address:W[k]})}
+   if(u.endsWith('/rpc')){fs.appendFileSync('signed.log',id+'\\n');return json({data:{hash:'sig-'+id}})}return json({address:W[id]})}
+  if(u.startsWith('https://rpc.invalid')){const m=JSON.parse(o.body).method;return json({result:m==='getBalance'?{value:2e9}:m==='getLatestBlockhash'?{value:{blockhash:A[0]}}:{value:[]}})}
+  if(u.startsWith('https://api.jup.ag'))return json({});
+  return real(u,o)}`);
+ child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,RUNNER_KEY:KEY,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
+ for(let i=0;i<100;i++){try{await fetch(BASE+'/server');return}catch(e){await wait(100)}}
+ throw new Error('server did not start')});
+test.after(()=>{child.kill('SIGKILL');fake.close();fs.rmSync(dir,{recursive:true,force:true})});
+
+test('free: one real-money sandbox, paused until the user resumes, no practice',async()=>{
+ const s=(await call('fay','/state')).body;assert.equal(s.sbs.length,1);assert.equal(s.sb.real,true);assert.equal(s.mode,'paused');assert.equal(s.max,1);
+ assert.equal((await call('fay','/sandboxes',{action:'add',name:'x',start:1})).status,400);
+ assert.equal((await call('fay','/wallets',{to:'prop'})).status,403)});
+
+test('plus has 2 and max has 5, starting in practice',async()=>{
+ for(const[who,max]of[['pia',2],['max',5]]){const s=(await call(who,'/state')).body;assert.equal(s.sb.real,false);assert.equal(s.max,max);
+  for(let i=1;i<max;i++)assert.equal((await call(who,'/sandboxes',{action:'add',name:'n'+i,start:1})).status,200);
+  assert.equal((await call(who,'/sandboxes',{action:'add',name:'over',start:1})).status,400)}});
+
+test('each account gets its own wallet, never the owner\'s',async()=>{
+ assert.equal((await call('pia','/wallets',{to:'real'})).status,200);
+ assert.equal((await call('pia','/state')).body.mode,'paused');
+ const a=(await call('fay','/wallets')).body.real.address,b=(await call('pia','/wallets')).body.real.address,o=(await call('key','/wallets')).body.real.address;
+ assert.ok(a&&b&&o);assert.equal(new Set([a,b,o]).size,3)});
+
+test('only one real sandbox per account',async()=>{
+ const ids=(await call('pia','/state')).body.sbs.map(s=>s.id);assert.equal((await call('pia','/wallets',{sb:ids[1],to:'real'})).status,409)});
+
+test('withdrawals come from the caller\'s own wallet, and only while stopped',async()=>{
+ assert.equal((await call('fay','/withdraw',{to:'nonsense',amount:'all'})).status,400);
+ assert.equal((await call('fay','/withdraw',{to:ADDRS[1],amount:99})).status,400);
+ assert.equal((await call('fay','/mode',{mode:'running'})).status,200);
+ assert.equal((await call('fay','/withdraw',{to:ADDRS[1],amount:'all'})).status,409);
+ await call('fay','/mode',{mode:'stopped'});
+ assert.equal((await call('fay','/withdraw',{to:ADDRS[1],amount:'all'})).status,200);
+ const accounts=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
+ assert.deepEqual(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n'),[accounts['id-fay'].walletId]);
+ assert.equal((await call('key','/withdraw',{to:ADDRS[1],amount:'all'})).status,403)});
+
+test('a lower plan stops the extra sandboxes from buying',async()=>{
+ const ids=(await call('max','/state')).body.sbs.map(s=>s.id);
+ await wait(20);fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify({'id-pia':'plus'}));
+ assert.equal((await call('max','/mode',{sb:ids[3],mode:'running'})).status,403)});

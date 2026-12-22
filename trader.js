@@ -24,8 +24,8 @@ function settings(env){
  const mode=env.TRADER_MODE||'practice';
  if(!['practice','real'].includes(mode))throw new Error('TRADER_MODE must be practice or real');
  /* which saved account this run uses: real money, or one of the practice (prop) wallets. The default practice wallet keeps the old file names. */
- const slot=mode==='real'?'real':env.TRADER_SLOT||'practice';
- if(!/^(real|practice|p[0-9a-f]{6})$/.test(slot))throw new Error('TRADER_SLOT is not valid');
+ const slot=mode==='real'?env.TRADER_REAL_SLOT||'real':env.TRADER_SLOT||'practice';
+ if(!/^(real|practice|r?p[0-9a-f]{6})$/.test(slot))throw new Error('TRADER_SLOT is not valid');
  /* each sandbox has its own trading rules file and its own lessons */
  const rulesFile=env.TRADER_RULES||'trader-settings.json',learnedFile=env.TRADER_LEARNED||'trader-learned.json';
  if(!/^trader-settings(-p[0-9a-f]{6})?\.json$/.test(rulesFile)||!/^trader-learned(-p[0-9a-f]{6})?\.json$/.test(learnedFile))throw new Error('TRADER_RULES or TRADER_LEARNED is not valid');

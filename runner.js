@@ -20,7 +20,10 @@ const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
    for the owner, otherwise the account id. The owner signs in with that account or with RUNNER_KEY. */
-const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),USER_MAXS=2;
+const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname),USER_MAXS=require('./accounts.js').PLANS.max.max;
+/* other accounts trade real money only when you switch it on, each with its own Privy wallet, never yours */
+const userReal=()=>process.env.USER_REAL_TRADING==='1'&&!!(process.env.PRIVY_APP_ID&&process.env.PRIVY_APP_SECRET);
+const NOT_OPEN='Real money is not open yet for accounts.';
 /* skipped coins, followed to see what a buy would have made (shadow.js); SHADOW=0 turns it off */
 const shadow=process.env.SHADOW==='0'?null:require('./shadow.js')({feeds,store:data,dir:__dirname,max:Number(process.env.SHADOW_MAX)||25,costPct:process.env.SHADOW_COST_PCT!==undefined&&isFinite(Number(process.env.SHADOW_COST_PCT))?Math.min(20,Math.max(0,Number(process.env.SHADOW_COST_PCT))):3}); /* every closed trade with the details of its coin: what the rule sets are judged on */
 const KEY=process.env.RUNNER_KEY||'',PORT=+(process.env.SERVER_PORT||process.env.PORT)||8787,FILE=process.env.STATE_FILE||here('runner-state.json'),PAGE=here('public/index.html');
@@ -39,17 +42,25 @@ let sbs=[{id:'practice',user:'',name:'Sandbox 1',real:process.env.TRADER_MODE===
 const rt=new Map(); /* running parts of each sandbox: trader, error, retry, starting, switching, log */
 const R=id=>{let r=rt.get(id);if(!r){r={trader:null,error:'',retry:null,starting:null,switching:false,log:[]};rt.set(id,r)}return r};
 const sbOf=id=>sbs.find(x=>x.id===id);
-const mine=user=>sbs.filter(x=>x.user===user),maxFor=user=>user?USER_MAXS:MAXS;
+const mine=user=>sbs.filter(x=>x.user===user),maxFor=user=>user?accounts.planOf(user).max:MAXS;
+/* may this sandbox buy? The owner's always. Others: within the plan's number, and the plan's kind of money. */
+function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return mine(x.user).indexOf(x)<p.max&&(x.real?userReal():p.practice)}
 const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]:mine(user).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
-const slotOf=x=>x.real?'real':x.id;
+const realSlot=x=>x.user?'r'+x.id:'real',slotOf=x=>x.real?realSlot(x):x.id;
+/* the settings one sandbox's trader runs with */
+async function envFor(x,real){const env={...process.env,TRADER_MODE:real?'real':'practice',TRADER_SLOT:x.id,TRADER_REAL_SLOT:realSlot(x)};
+ if(!x.user)return env;
+ env.PHANTOM_PRIVATE_KEY='';env.PRIVY_WALLET_ID='';env.WALLET_ADDRESS='';
+ if(real){const w=await accounts.wallet(x.user,()=>T.services(T.settings({...env,TRADER_MODE:'practice'}),fetch).createWallet());env.PRIVY_WALLET_ID=w.walletId;env.WALLET_ADDRESS=w.address}
+ return env}
 const rulesName=id=>id==='practice'?'trader-settings.json':`trader-settings-${id}.json`,learnedName=id=>id==='practice'?'trader-learned.json':`trader-learned-${id}.json`;
 const cleanCfg=(c,base)=>{const o={...base};for(const k in T.RANGE){const v=(c||{})[k];if(num(v)&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])o[k]=v}return o};
 function persist(){try{fs.writeFileSync(FILE+'.tmp',JSON.stringify({v:4,sandboxes:sbs}));fs.renameSync(FILE+'.tmp',FILE)}catch(e){console.error('could not save settings:',e.message)}}
 function restore(){if(!fs.existsSync(FILE))return;
  try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));
   if(Array.isArray(d.sandboxes)){
-   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=maxFor(u)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set)}));
-   if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){let seen=false;for(const x of ok){if(x.user)x.real=false;if(x.real&&seen)x.real=false;if(x.real)seen=true}sbs=ok}}
+   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set)}));
+   if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){const seen=new Set();for(const x of ok){if(x.real&&seen.has(x.user))x.real=false;if(x.real)seen.add(x.user)}sbs=ok}}
   else{ /* settings from before there were several sandboxes: the old wallets become sandboxes, only the one that was in use keeps running */
    let cfg={...D};for(const k in T.RANGE){const v=(d.cfg||{})[k];if(num(v)&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])cfg[k]=v}
    const off=(d.off||[]).filter(switchable);
@@ -78,25 +89,27 @@ function setRules(x,b){if(!b.cfg||typeof b.cfg!=='object')throw{code:400,msg:'No
  for(const[k,[min,max]]of Object.entries(T.RANGE)){const v=b.cfg[k];if(v===undefined)continue;if(!num(v)||v<min||v>max)throw{code:400,msg:`${k} must be from ${min} to ${max}.`};next[k]=v}
  x.cfg=next;if(Array.isArray(b.off))x.off=b.off.filter(switchable);x.set='';
  shareRules(x,'you');persist()}
-function setMode(x,m){if(!MODES.includes(m))throw{code:400,msg:'Unknown mode.'};x.mode=m;persist();console.log(x.name,'is now',m)}
+function setMode(x,m){if(!MODES.includes(m))throw{code:400,msg:'Unknown mode.'};
+ if(m==='running'&&!allowed(x))throw{code:403,msg:x.real&&!userReal()?NOT_OPEN:'Your plan does not include this sandbox.'};x.mode=m;persist();console.log(x.name,'is now',m)}
 async function resetBot(x,start){const r=R(x.id);if(x.real)throw{code:403,msg:'Real trading cannot be reset.'};
  if(!num(start)||start<0.01||start>1000)throw{code:400,msg:'Enter a starting balance from 0.01 to 1000 SOL.'};
  if(!r.trader||r.switching)throw{code:409,msg:'This sandbox is not running yet.'};await r.trader.reset(Math.round(start*1e9));x.start=start;persist();console.log(x.name,'reset to',start,'SOL')}
 function forgetLessons(x){const t=R(x.id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};t.forget()}
-const heldReal=x=>{const t=R(x.id).trader,s=t&&t.state();if(t)return!!(s&&(s.pos.length||s.pending));try{const j=JSON.parse(fs.readFileSync(here('trader-state-real.json'),'utf8'));return!!(j.pos.length||j.pending)}catch(e){return e.code!=='ENOENT'}};
+const heldReal=x=>{const t=R(x.id).trader,s=t&&t.state();if(t)return!!(s&&(s.pos.length||s.pending));try{const j=JSON.parse(fs.readFileSync(here(`trader-state-${realSlot(x)}.json`),'utf8'));return!!(j.pos.length||j.pending)}catch(e){return e.code!=='ENOENT'}};
 const busyMsg={code:409,msg:'Real positions are still open. Press Stop, wait until they are sold, then switch.'};
 /* the switch between prop and real money for one sandbox. check only reports whether real money is ready. */
 async function setWallet(x,to,check){if(!['prop','real'].includes(to))throw{code:400,msg:'Unknown choice.'};const r=R(x.id);
  if(r.switching)throw{code:409,msg:'Already switching.'};r.switching=true;try{
   let info={};
-  if(to==='real'){const other=sbs.find(y=>y.real&&y.id!==x.id);if(other)throw{code:409,msg:`"${other.name}" already uses the real wallet. Only one sandbox can trade real money for now. Switch that one to prop money first.`};
-   try{const c=T.settings({...process.env,TRADER_MODE:'real'}),api=T.services(c,fetch);T.need(c,['jupKey']);await T.checkAccess(c,api);info={wallet:c.wallet,balance:(await api.balance())/1e9}}
+  if(x.user){const p=accounts.planOf(x.user);if(to==='prop'&&!p.practice)throw{code:403,msg:'Practice accounts are part of Plus and Max.'};if(to==='real'&&!userReal())throw{code:403,msg:NOT_OPEN};if(mine(x.user).indexOf(x)>=p.max)throw{code:403,msg:'Your plan does not include this sandbox.'}}
+  if(to==='real'){const other=mine(x.user).find(y=>y.real&&y.id!==x.id);if(other)throw{code:409,msg:`"${other.name}" already uses the real wallet. Only one sandbox can trade real money for now. Switch that one to prop money first.`};
+   try{const c=T.settings(await envFor(x,true)),api=T.services(c,fetch);T.need(c,['jupKey']);await T.checkAccess(c,api);info={wallet:c.wallet,balance:(await api.balance())/1e9}}
    catch(e){throw{code:409,msg:'Real money is not ready: '+e.message}}}
   if(check||(to==='real')===x.real)return info;
   if(x.real&&heldReal(x))throw busyMsg;
   clearTimeout(r.retry);if(r.starting)await r.starting;clearTimeout(r.retry);
   if(r.trader){await r.trader.close();r.trader=null;if(x.real&&heldReal(x)){await startTrader(x);throw busyMsg}}
-  x.real=to==='real';x.mode='running';r.log.length=0;persist();console.log(x.name,'switched to',x.real?'REAL MONEY':'prop money');
+  x.real=to==='real';x.mode=x.user&&x.real?'paused':'running';if(x.user&&x.real){x.auto=false;R(x.id).asked=true}r.log.length=0;persist();console.log(x.name,'switched to',x.real?'REAL MONEY':'prop money');
   await startTrader(x);return info}finally{r.switching=false}}
 let realInfo={at:0,v:null};
 async function realWallet(){if(Date.now()-realInfo.at<15000&&realInfo.v)return realInfo.v;
@@ -105,7 +118,29 @@ async function realWallet(){if(Date.now()-realInfo.at<15000&&realInfo.v)return r
   if(r.ready){try{r.bal=(await Promise.race([T.services(c,fetch).balance(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000))]))/1e9}catch(e){r.note='Balance unavailable right now.'}}}
  catch(e){r.note='Real money is not set up: '+e.message}
  realInfo={at:Date.now(),v:r};return r}
-async function walletInfo(x){if(x.user)return{sb:x.id,type:'prop',prop:{start:x.start,bal:bal(x)}};const o=sbs.find(y=>y.real&&y.id!==x.id);return{sb:x.id,type:x.real?'real':'prop',prop:{start:x.start,bal:x.real?x.start:bal(x)},real:await realWallet(),realTaken:o?o.name:''}}
+const balanceOf=async c=>(await Promise.race([T.services(c,fetch).balance(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000).unref())]))/1e9;
+async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf(x.user),real={type:'real',address:w?w.address:'',bal:null,ready:userReal(),note:userReal()?'':NOT_OPEN};
+ /* opening the wallet makes it, so there is an address to send SOL to straight away */
+ if(w||userReal())try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c)}catch(e){console.error('wallet of account',x.user,e.message);real.note='Wallet unavailable right now.'}
+ const o=mine(x.user).find(y=>y.real&&y.id!==x.id);
+ return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
+/* a user takes SOL out of their own wallet, only while their real sandbox is not buying and holds nothing */
+const withdrawing=new Set();
+async function withdraw(user,b){if(!user)throw{code:403,msg:'Use: node trader.js withdraw (see REAL_TRADING.md).'};
+ const to=String(b.to||''),all=b.amount==='all';let l=all?0:Math.round(Number(b.amount)*1e9);
+ if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to))throw{code:400,msg:'That is not a Solana address.'};
+ if(!all&&!(l>0))throw{code:400,msg:'Enter an amount in SOL, or all.'};
+ if(!accounts.walletOf(user))throw{code:409,msg:'You have no wallet yet.'};
+ if(withdrawing.has(user))throw{code:409,msg:'A withdrawal is already being sent.'};withdrawing.add(user);
+ try{const live=mine(user).find(y=>y.real);
+  if(live&&(live.mode==='running'&&allowed(live)||R(live.id).switching))throw{code:409,msg:'Press Stop first, then withdraw.'};
+  if(mine(user).some(heldReal))throw{code:409,msg:'Real positions are still open. Press Stop and wait until they are sold.'};
+  const c=T.settings(await envFor(mine(user)[0],true)),api=T.services(c,fetch);await T.checkAccess(c,api);
+  const have=await api.balance();if(all)l=have-5000;if(!(l>0)||l+5000>have)throw{code:400,msg:'Your balance is too low for that.'};
+  const sig=await api.signAndSend(T.transferTx(c.wallet,to,l,await api.blockhash()));console.log('withdrawal by account',user,l/1e9,'SOL to',to,sig);return{ok:true,signature:sig}}
+ catch(e){if(e.code&&e.msg)throw e;console.error('withdrawal failed for account',user,e.message);throw{code:502,msg:'The withdrawal did not go through. Check your balance before trying again.'}}
+ finally{withdrawing.delete(user)}}
+async function walletInfo(x){if(x.user)return userWallet(x);const o=mine('').find(y=>y.real&&y.id!==x.id);return{sb:x.id,type:x.real?'real':'prop',prop:{start:x.start,bal:x.real?x.start:bal(x)},real:await realWallet(),realTaken:o?o.name:''}}
 async function sandboxAction(b,user){
  if(b.action==='add'){const name=cleanName(b.name),start=Number(b.start);
   if(!name)throw{code:400,msg:'Give the sandbox a name.'};if(!(start>=0.01&&start<=1000))throw{code:400,msg:'Enter a starting balance from 0.01 to 1000 SOL.'};
@@ -121,26 +156,28 @@ async function sandboxAction(b,user){
  if(b.action==='remove'){if(mine(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};
   const r=R(x.id);if(r.switching)throw{code:409,msg:'Busy, try again in a moment.'};
   clearTimeout(r.retry);if(r.starting)await r.starting;clearTimeout(r.retry);if(r.trader){await r.trader.close();r.trader=null}
-  sbs=sbs.filter(y=>y!==x);rt.delete(x.id);persist();if(x.user)data.drop(x.id);
-  for(const f of[propFile(x.id,'state'),propFile(x.id,'view'),here(`trader-${x.id}.lock`),here(rulesName(x.id)),here(learnedName(x.id)),propFile(x.id,'versions')])for(const g of[f,f+'.tmp'])try{fs.unlinkSync(g)}catch(e){}
+  sbs=sbs.filter(y=>y!==x);rt.delete(x.id);persist();if(x.user){data.drop(x.id);data.drop(realSlot(x))}
+  for(const f of[propFile(x.id,'state'),propFile(x.id,'view'),here(`trader-${x.id}.lock`),here(rulesName(x.id)),here(learnedName(x.id)),propFile(x.id,'versions'),...(x.user?['state','view','versions'].map(k=>propFile(realSlot(x),k)):[])])for(const g of[f,f+'.tmp'])try{fs.unlinkSync(g)}catch(e){}
   console.log('sandbox removed:',x.name);return{ok:true}}
  throw{code:400,msg:'Unknown action.'}}
 let startGap=Promise.resolve();
 function startTrader(x){const r=R(x.id);return r.starting=r.starting||launchTrader(x).finally(()=>{r.starting=null})}
 async function launchTrader(x){const r=R(x.id);
  /* the bots start a few seconds apart so they do not all ask the price service at once */
- const turn=startGap;startGap=turn.then(()=>new Promise(ok=>setTimeout(ok,2500)));await turn;if(!sbOf(x.id))return;
+ const turn=startGap;startGap=turn.then(()=>new Promise(ok=>setTimeout(ok,x.user?300:2500)));await turn;if(!sbOf(x.id))return;
  const log=m=>{const line=new Date().toISOString().slice(11,19)+' '+m;r.log.push(line);if(r.log.length>40)r.log.shift();console.log(x.name+':',m)};
- try{const c=T.settings({...process.env,TRADER_MODE:x.real?'real':'practice',TRADER_SLOT:slotOf(x),PRACTICE_SOL:String(x.start),TRADER_RULES:rulesName(x.id),TRADER_LEARNED:learnedName(x.id)});
-  r.trader=await T.launch(c,T.services(c,fetch),{log,store:x.user?null:undefined,control:n=>n==='STOP'?x.mode!=='running':n==='SELLALL'&&x.mode==='stopped',shadow:x.user?null:shadow,onTrade:e=>{push.notify(tradeMsg(x,e),x.user);if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
+ /* another account's real sandbox runs only while that is switched on, or to sell what it still holds */
+ if(x.user&&x.real&&!userReal()&&!heldReal(x)){r.error=NOT_OPEN;return}
+ try{const c=T.settings({...await envFor(x,x.real),PRACTICE_SOL:String(x.start),TRADER_RULES:rulesName(x.id),TRADER_LEARNED:learnedName(x.id)});
+  r.trader=await T.launch(c,T.services(c,fetch),{log,store:x.user?null:undefined,control:n=>n==='STOP'?x.mode!=='running'||!allowed(x):n==='SELLALL'&&x.mode==='stopped',shadow:x.user?null:shadow,onTrade:e=>{push.notify(tradeMsg(x,e),x.user);if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
  catch(e){r.error=e.message;console.error(x.name+' did not start:',e.message);r.retry=setTimeout(()=>{if(sbOf(x.id))startTrader(x)},60000)}}
 /* ---- rule sets: judged by replaying the collected trades (rulesets.js), picked by hand or automatically ---- */
 const SAVED=here('trader-rulesets.json');
 const allSets=()=>{try{const j=JSON.parse(fs.readFileSync(SAVED,'utf8'));return(Array.isArray(j.sets)?j.sets:[]).filter(s=>s&&typeof s.id==='string'&&cleanName(s.name)&&s.rules&&typeof s.rules==='object')}catch(e){return[]}};
 const savedSets=user=>allSets().filter(s=>(s.user||'')===user).slice(0,20);
 /* the trades one sandbox's rule sets may be judged on: never another account's */
-function recsFor(x){if(x.user){const own=new Set(mine(x.user).map(y=>y.id));return data.all().filter(t=>own.has(t.slot))}
- const others=new Set(sbs.filter(y=>y.user).map(y=>y.id)),all=data.forRank(x.real);return others.size?all.filter(t=>!others.has(t.slot)):all}
+function recsFor(x){if(x.user){const own=new Set(mine(x.user).flatMap(y=>[y.id,realSlot(y)]));return data.all().filter(t=>own.has(t.slot))}
+ const others=new Set(sbs.filter(y=>y.user).flatMap(y=>[y.id,realSlot(y)])),all=data.forRank(x.real);return others.size?all.filter(t=>!others.has(t.slot)):all}
 const writeSaved=sets=>{try{fs.writeFileSync(SAVED+'.tmp',JSON.stringify({sets}));fs.renameSync(SAVED+'.tmp',SAVED)}catch(e){throw{code:500,msg:'Could not save: '+e.message}}};
 /* the rules a sandbox really enforces now: its own, made stricter by what learning changed */
 function baseOf(x){const t=R(x.id).trader,eff=t?t.effective():x.cfg,b={...x.cfg};for(const k of RS.KEYS)if(num(eff[k]))b[k]=eff[k];return b}
@@ -220,7 +257,8 @@ async function userOf(req){const h=req.headers.authorization||'';if(same(h,'Bear
  if(!OWNER||!h.startsWith('Bearer '))return null;const id=await whoIs(h.slice(7));return id===null?null:id===OWNER?'':id}
 /* a new account starts with one practice sandbox */
 function welcome(user){if(!user||mine(user).length)return;let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
- const x={id,user,name:'Sandbox 1',real:false,start:propStart(),cfg:{...D},off:[],mode:'running',auto:true,autoAt:0,autoN:0,set:''};sbs.push(x);shareRules(x,'you');persist();console.log('new account: sandbox',id);startTrader(x)}
+ const real=!accounts.planOf(user).practice;
+ const x={id,user,name:'Sandbox 1',real,start:propStart(),cfg:{...D},off:[],mode:real?'paused':'running',auto:!real,autoAt:0,autoN:0,set:''};sbs.push(x);shareRules(x,'you');persist();console.log('new account: sandbox',id);startTrader(x)}
 let page=null;
 const server=http.createServer(async(req,res)=>{try{
  const path=req.url.split('?')[0];
@@ -249,7 +287,8 @@ const server=http.createServer(async(req,res)=>{try{
   if(path==='/unlearn'){const t=R(getSb(b.sb,user).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
   if(path==='/settings'){setRules(getSb(b.sb,user),b);return send(res,200,{ok:true})}
   if(path==='/mode'){const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
-  if(path==='/wallets'){if(user)throw{code:403,msg:'Real money is only for the owner.'};return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
+  if(path==='/withdraw')return send(res,200,await withdraw(user,b));
+  if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
   if(path==='/sandboxes'){return send(res,200,await sandboxAction(b,user))}
   if(path==='/push'){return send(res,200,await pushAction(b,user))}
   if(path==='/forget'){forgetLessons(getSb(b.sb,user));return send(res,200,{ok:true})}

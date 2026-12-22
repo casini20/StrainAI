@@ -19,6 +19,7 @@ test.before(async()=>{
  dir=fs.mkdtempSync(path.join(os.tmpdir(),'iso-'));
  for(const f of fs.readdirSync(root))if(f.endsWith('.js'))fs.copyFileSync(path.join(root,f),path.join(dir,f));
  fs.cpSync(path.join(root,'public'),path.join(dir,'public'),{recursive:true});
+ fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify({'id-ann':'plus','id-bob':'plus'}));
  child=spawn(process.execPath,['runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,RUNNER_KEY:KEY,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
  for(let i=0;i<100;i++){try{await fetch(BASE+'/server');return}catch(e){await new Promise(ok=>setTimeout(ok,100))}}
  throw new Error('server did not start')});
@@ -52,10 +53,10 @@ test('rules cannot be copied from another account, and saved rule sets are priva
  assert.equal((await call('bob','/rulesets',{action:'delete',id:set.aliasId||set.id})).status,404);
  assert.ok((await call('ann','/rulesets')).body.sets.some(named))});
 
-test('limits: two sandboxes, no real money, no wallet details',async()=>{
+test('with real money switched off, plus accounts stay in practice',async()=>{
  assert.equal((await call('bob','/sandboxes',{action:'add',name:'B3',start:1})).status,400);
- for(const b of[{to:'real'},{to:'real',check:true},{to:'prop'}])assert.equal((await call('ann','/wallets',b)).status,403);
- const w=(await call('ann','/wallets')).body;assert.equal(w.type,'prop');assert.equal(w.real,undefined);
+ for(const b of[{to:'real'},{to:'real',check:true}])assert.equal((await call('ann','/wallets',b)).status,403);
+ const w=(await call('ann','/wallets')).body;assert.equal(w.type,'prop');assert.equal(w.real.ready,false);assert.equal(w.real.address,'');
  assert.equal((await call('key','/wallets')).body.real.type,'real')});
 
 test('notification devices belong to one account',async()=>{

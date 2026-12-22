@@ -1108,19 +1108,20 @@ function wpaint(){const el=g('dlgb');if(!el)return;const cur=SB.cur||{name:'Sand
  const head=`<div id="wmg"><h3>Wallet · ${esc(cur.name)}</h3><p class="mu">Each sandbox trades with one wallet: pretend (prop) money, or your real Phantom bot wallet.</p>`;
  if(!WL)return el.innerHTML=head+(werr?`<p class="dn">${esc(werr)}</p>`:'<p class="mu">Loading…</p>')+'<div class="dact"><button id="wx">Close</button></div></div>';
  const real=WL.type==='real',r=WL.real,p=WL.prop,account=token?'<a href="/login#account" style="color:var(--tx);margin-right:auto">Account</a>':'';
- el.innerHTML=head+`<div class="wc${real?'':' on'}"><div class="wh"><b>Prop money</b><span class="bd">PROP</span>${real?'':'<span class="act">● In use</span>'}</div>
+ el.innerHTML=head+(WL.account&&!WL.practice?'':`<div class="wc${real?'':' on'}"><div class="wh"><b>Prop money</b><span class="bd">PROP</span>${real?'':'<span class="act">● In use</span>'}</div>
   <div class="wm">Balance <b>${esc(solf(p.bal))}</b> · started with ${esc(solf(p.start))}</div>
-  <div class="dact">${real?'<button data-use="prop" class="p">Use prop money</button>':'<button data-rst="1">Reset balance</button>'}</div></div>
+  <div class="dact">${real?'<button data-use="prop" class="p">Use prop money</button>':'<button data-rst="1">Reset balance</button>'}</div></div>`)+`
   ${r?`<div class="wc${real?' on':''}"><div class="wh"><b>Real money</b><span class="bd real">REAL</span>${real?'<span class="act">● In use</span>':''}</div>
-  ${r.address?`<div class="wm">Phantom account ${esc(shortA(r.address))} · <b>${esc(solf(r.bal))}</b></div>`:''}${r.note?`<p class="mu" style="margin:6px 0">${esc(r.note)}</p>`:''}${!real&&WL.realTaken?`<p class="mu" style="margin:6px 0">"${esc(WL.realTaken)}" is using it. Only one sandbox can trade real money for now.</p>`:''}
-  <div class="dact">${r.ready&&!real&&!WL.realTaken?'<button data-use="real" class="p">Use real money</button>':''}<button data-view="1">Connect Phantom (view only)</button></div></div>`:''}
+  ${r.address?`<div class="wm" style="overflow-wrap:anywhere">${WL.account?'Your bot wallet, send SOL here: '+esc(r.address):'Phantom account '+esc(shortA(r.address))} · <b>${esc(solf(r.bal))}</b></div>`:''}${r.note?`<p class="mu" style="margin:6px 0">${esc(r.note)}</p>`:''}${!real&&WL.realTaken?`<p class="mu" style="margin:6px 0">"${esc(WL.realTaken)}" is using it. Only one sandbox can trade real money for now.</p>`:''}
+  <div class="dact">${r.ready&&!real&&!WL.realTaken?'<button data-use="real" class="p">Use real money</button>':''}${WL.account&&r.address?'<button data-wd="1">Withdraw</button>':''}<button data-view="1">Connect Phantom (view only)</button></div></div>`:''}
   ${werr?`<p class="dn">${esc(werr)}</p>`:''}<div class="dact">${account}<button id="wx">Close</button><button data-ren="1">Rename sandbox</button>${SB.list.length>1&&!real?'<button data-del="1">Remove sandbox</button>':''}</div></div>`}
 g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('#wmg'))return;const d=b.dataset;
  if(b.id==='wx')return closeDlg();
  if(d.view){closeDlg();return WALLET.open()}
  if(d.rst){closeDlg();return SERVER.reset()}
+ if(d.wd){dlg('Withdraw SOL','<p class="mu">Stop the bot first. Check the address: a transfer cannot be undone.</p><label>To address<input id="wda" type="text" autocomplete="off"></label><label>Amount in SOL, or all<input id="wdn" type="text" autocomplete="off"></label>','Send',async()=>{if(await post('/withdraw',{to:g('wda').value.trim(),amount:g('wdn').value.trim().toLowerCase()}))tell('Sent','The transfer is on its way.')});return}
  if(d.use==='real'){try{const w=await call('/wallets',{to:'real',check:true});
-   dlg('Switch to real money?',`<p class="mu">This sandbox will start trading right away with real SOL from this wallet. You can lose all of it.</p><p style="overflow-wrap:anywhere">${esc(w.wallet)}<br><b>${esc((+w.balance).toFixed(5))} SOL</b></p>`,'Use real money',async()=>{if(await post('/wallets',{to:'real'}))after()})}
+   dlg('Switch to real money?',`<p class="mu">'+(token?'After switching, press Resume to start trading with real SOL from this wallet.':'This sandbox will start trading right away with real SOL from this wallet.')+' You can lose all of it.</p><p style="overflow-wrap:anywhere">${esc(w.wallet)}<br><b>${esc((+w.balance).toFixed(5))} SOL</b></p>`,'Use real money',async()=>{if(await post('/wallets',{to:'real'}))after()})}
   catch(x){tell('Not done',x.message)}return}
  if(d.use==='prop'){if(await post('/wallets',{to:'prop'})){closeDlg();after()}return}
  if(d.ren){const nm=SB.cur?SB.cur.name:'';dlg('Rename sandbox',`<label>Name<input id="wn2" type="text" maxlength="20" value="${esc(nm)}" autocomplete="off"></label>`,'Save',async()=>{if(await post('/sandboxes',{action:'rename',name:g('wn2').value}))load()});return}

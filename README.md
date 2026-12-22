@@ -21,8 +21,26 @@ The bot runs on your own server, all the time. The dashboard (served by that ser
 Add `OWNER_USER_ID=...` to `.env` and restart. It is your own User UID (Supabase: **Authentication → Users**). Without it, only `RUNNER_KEY` gets in.
 
 - Sign in with your account or `RUNNER_KEY` to see your own sandboxes, as before.
-- Anyone else who signs in on `/login` gets up to 2 practice sandboxes with their own rules, trades, journal, lessons, rule sets and notifications. No real money.
-- The server checks this on every request. Their data is kept in the files on your server, not in Supabase.
+- Anyone else who signs in on `/login` gets sandboxes by plan, with their own rules, trades, journal, lessons, rule sets and notifications. The server checks this on every request.
+
+| Plan | Sandboxes | Money |
+|---|---|---|
+| Free | 1 | real only |
+| Plus | 2 | real or practice |
+| Max | 5 | real or practice |
+
+Set plans by hand in `plans.json` next to `runner.js`, with the account's User UID. No restart needed; everyone not listed is on free.
+
+    {"00000000-0000-0000-0000-000000000000": "plus"}
+
+### Real money for other accounts (off by default)
+With `USER_REAL_TRADING=1`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET` in `.env`, each account gets its own Privy wallet. While it is off, free accounts cannot trade at all.
+
+**Before switching it on:** your server can spend everything in those wallets, and holding or managing crypto for other people generally needs a licence in the EU (in the Netherlands from the AFM). Get advice first. Anyone who gets into your server or your Privy account, or into a user's sign-in, can take that user's money.
+
+- One real-money sandbox per account. It starts paused.
+- Users withdraw in the wallet menu, after pressing Stop.
+- `accounts.json` records which wallet belongs to whom. Back it up.
 - There is no limit on the number of accounts. Watch the ngrok request quota and your server's memory.
 - Before going back to an older version of the server, restore your copy of `runner-state.json`: older versions do not know who owns a sandbox.
 - Tests: `node --test test/*.test.js`
