@@ -34,7 +34,7 @@ function create(dir,env=process.env){
  const keys=keysIn(KEYS),key=signer(keys);
  const contact=(()=>{const c=String(env.PUSH_CONTACT||'').trim();if(/^(mailto:\S+@\S+|https:\/\/\S+)$/.test(c))return c;
   const d=String(env.NGROK_DOMAIN||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');return d?'https://'+d:'mailto:agent-desk@users.noreply.github.com'})();
- let subs=[];try{const s=JSON.parse(fs.readFileSync(SUBS,'utf8'));if(Array.isArray(s))subs=s.filter(ok).slice(-MAXSUBS)}catch(e){}
+ let subs=[];try{const s=JSON.parse(fs.readFileSync(SUBS,'utf8'));if(Array.isArray(s))subs=s.filter(ok)}catch(e){}
  const save=()=>{try{fs.writeFileSync(SUBS+'.tmp',JSON.stringify(subs));fs.renameSync(SUBS+'.tmp',SUBS)}catch(e){console.error('push: could not save devices:',e.message)}};
  function ok(s){try{const u=new URL(s.endpoint);return u.protocol==='https:'&&unb64u(s.keys.p256dh).length===65&&unb64u(s.keys.auth).length===16}catch(e){return false}}
  /* RFC 8292: proves to the push service that this server is the one the device subscribed to */
@@ -48,21 +48,21 @@ function create(dir,env=process.env){
   if(!r.ok)throw new Error(`push service answered ${r.status} ${(await r.text().catch(()=>'')).slice(0,200)}`);return'ok'}
  let warned='';
  /* msg: {title, body, tag, real}. Goes to every device that wants it (or only to `only`); devices that unsubscribed or were removed are forgotten. */
- async function send(msg,only){const list=only?subs.filter(s=>s.endpoint===only):subs.filter(s=>msg.real||!s.realOnly);let sent=0,last='';
+ async function send(msg,only,user=''){const own=subs.filter(s=>(s.user||'')===user),list=only?own.filter(s=>s.endpoint===only):own.filter(s=>msg.real||!s.realOnly);let sent=0,last='';
   await Promise.all(list.map(async s=>{try{if(await sendOne(s,msg)==='gone'){subs=subs.filter(x=>x.endpoint!==s.endpoint);save()}else sent++}
    catch(e){last=e.message;if(e.message!==warned){warned=e.message;console.error('push:',e.message)}}}));
   return{sent,error:sent?'':last}}
  return{
   publicKey:keys.pub,
-  has:endpoint=>subs.some(s=>s.endpoint===endpoint),
-  count:()=>subs.length,
-  realOnly:endpoint=>{const s=subs.find(x=>x.endpoint===endpoint);return!!(s&&s.realOnly)},
+  has:(endpoint,user='')=>subs.some(s=>s.endpoint===endpoint&&(s.user||'')===user),
+  count:(user='')=>subs.filter(s=>(s.user||'')===user).length,
+  realOnly:(endpoint,user='')=>{const s=subs.find(x=>x.endpoint===endpoint&&(x.user||'')===user);return!!(s&&s.realOnly)},
   /* realOnly: this device only hears about trades with real money */
-  add(s,realOnly){if(!s||!ok(s))throw{code:400,msg:'This device sent an unusable subscription.'};
-   const one={endpoint:String(s.endpoint),keys:{p256dh:String(s.keys.p256dh),auth:String(s.keys.auth)},realOnly:!!realOnly,at:Date.now()};
-   subs=subs.filter(x=>x.endpoint!==one.endpoint);subs.push(one);if(subs.length>MAXSUBS)subs=subs.slice(-MAXSUBS);save()},
-  remove(endpoint){const n=subs.length;subs=subs.filter(x=>x.endpoint!==endpoint);if(subs.length!==n)save()},
+  add(s,realOnly,user=''){if(!s||!ok(s))throw{code:400,msg:'This device sent an unusable subscription.'};
+   const one={endpoint:String(s.endpoint),keys:{p256dh:String(s.keys.p256dh),auth:String(s.keys.auth)},realOnly:!!realOnly,user,at:Date.now()};
+   subs=subs.filter(x=>x.endpoint!==one.endpoint);subs.push(one);const own=subs.filter(x=>(x.user||'')===user);if(own.length>MAXSUBS){const old=new Set(own.slice(0,-MAXSUBS));subs=subs.filter(x=>!old.has(x))}save()},
+  remove(endpoint,user=''){const n=subs.length;subs=subs.filter(x=>x.endpoint!==endpoint||(x.user||'')!==user);if(subs.length!==n)save()},
   send,
-  notify(msg){if(subs.length)send(msg).catch(e=>console.error('push:',e.message))}}}
+  notify(msg,user=''){if(subs.length)send(msg,undefined,user).catch(e=>console.error('push:',e.message))}}}
 
 module.exports={create,encrypt};

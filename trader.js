@@ -24,8 +24,8 @@ function settings(env){
  const mode=env.TRADER_MODE||'practice';
  if(!['practice','real'].includes(mode))throw new Error('TRADER_MODE must be practice or real');
  /* which saved account this run uses: real money, or one of the practice (prop) wallets. The default practice wallet keeps the old file names. */
- const slot=mode==='real'?'real':env.TRADER_SLOT||'practice';
- if(!/^(real|practice|p[0-9a-f]{6})$/.test(slot))throw new Error('TRADER_SLOT is not valid');
+ const slot=mode==='real'?env.TRADER_REAL_SLOT||'real':env.TRADER_SLOT||'practice';
+ if(!/^(real|practice|r?p[0-9a-f]{6})$/.test(slot))throw new Error('TRADER_SLOT is not valid');
  /* each sandbox has its own trading rules file and its own lessons */
  const rulesFile=env.TRADER_RULES||'trader-settings.json',learnedFile=env.TRADER_LEARNED||'trader-learned.json';
  if(!/^trader-settings(-p[0-9a-f]{6})?\.json$/.test(rulesFile)||!/^trader-learned(-p[0-9a-f]{6})?\.json$/.test(learnedFile))throw new Error('TRADER_RULES or TRADER_LEARNED is not valid');
@@ -34,7 +34,7 @@ function settings(env){
   reserve:Math.round(num('RESERVE_SOL',0.02,0.005,10)*LAM),
   slip:num('SLIPPAGE_BPS',500,10,3000),sellSlipMax:num('SELL_MAX_SLIPPAGE_BPS',2500,100,5000),impact:num('MAX_PRICE_IMPACT_PCT',5,0.1,25),
   prio:num('MAX_PRIORITY_FEE_LAMPORTS',1000000,0,10000000),practiceFee:num('PRACTICE_FEE_LAMPORTS',500000,0,10000000),
-  jupKey:env.JUPITER_API_KEY||'',quoteEvery:num('QUOTE_EVERY_MS',8000,0,60000),jupGap:num('JUPITER_MIN_MS',1100,0,60000),rpc:env.SOLANA_RPC_URL||'https://api.mainnet-beta.solana.com',
+  jupKey:env.JUPITER_API_KEY||'',quoteEvery:mode==='real'?num('QUOTE_EVERY_MS',8000,0,60000):num('PRACTICE_QUOTE_EVERY_MS',60000,0,60000),jupGap:num('JUPITER_MIN_MS',1100,0,60000),rpc:env.SOLANA_RPC_URL||'https://api.mainnet-beta.solana.com',
   tz:(env.JOURNAL_TZ||'UTC').trim(),appId:env.PRIVY_APP_ID||'',secret:env.PRIVY_APP_SECRET||'',walletId:env.PRIVY_WALLET_ID||'',wallet:env.WALLET_ADDRESS||'',
   signer:null};
  /* a key of its own wallet takes the place of Privy. Kept out of sight, so printing the settings cannot show it. */
@@ -58,14 +58,19 @@ function readRules(dir,D,name='trader-settings.json'){let given={};const f=path.
 const describe=r=>`per trade ${r.sizePct}% of equity · max ${r.maxPos} open · ${r.maxBuys?r.maxBuys+' buys a day':'no daily buy limit'} · ${r.dayLoss?'daily loss limit '+r.dayLoss+'%':'no daily loss limit'} · take profit ${r.tp}% · stop loss ${r.sl}%`;
 
 /* ---------- services ---------- */
+/* Jupiter limits the whole account, so all sandboxes wait in one line per API key. Real money goes first. */
+const lines=new Map();
+function inLine(key,gap,first,job){let l=lines.get(key);if(!l)lines.set(key,l={q:[[],[]],last:0,busy:false});
+ return new Promise((ok,no)=>{l.q[first?0:1].push(()=>job().then(ok,no));drain(l,gap)})}
+async function drain(l,gap){if(l.busy)return;l.busy=true;
+ while(l.q[0].length||l.q[1].length){await sleep(Math.max(0,l.last+gap-Date.now()));l.last=Date.now();(l.q[0].shift()||l.q[1].shift())()}
+ l.busy=false}
 function services(c,fetchFn){
  const call=async(url,opt={},what)=>{const r=await fetchFn(url,{...opt,signal:AbortSignal.timeout(opt.ms||20000)});let j;try{j=await r.json()}catch(e){}
   if(!r.ok||!j)throw new Error(`${what} answered ${r.status}${j&&(j.error||j.message)?': '+String(j.error&&j.error.message||j.error||j.message).slice(0,200):''}`);return j};
  const rpc=async(method,params)=>{const j=await call(c.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},'Solana RPC');
   if(j.error)throw new Error('Solana RPC: '+String(j.error.message).slice(0,200));return j.result};
- let last=0,queue=Promise.resolve();
- const jup=(url,opt={})=>{const run=queue.then(async()=>{await sleep(Math.max(0,last+c.jupGap-Date.now()));last=Date.now();
-   return call('https://api.jup.ag/swap/v2'+url,{...opt,headers:{'x-api-key':c.jupKey,...opt.headers}},'Jupiter')});queue=run.catch(()=>{});return run};
+ const jup=(url,opt={})=>inLine(c.jupKey,c.jupGap,c.real,()=>call('https://api.jup.ag/swap/v2'+url,{...opt,headers:{'x-api-key':c.jupKey,...opt.headers}},'Jupiter'));
  const privy=(url,body)=>call('https://api.privy.io/v1'+url,{method:body?'POST':'GET',headers:{'privy-app-id':c.appId,Authorization:'Basic '+Buffer.from(c.appId+':'+c.secret).toString('base64'),'content-type':'application/json'},body:body&&JSON.stringify(body)},'Privy');
  return{
   order:q=>jup('/order?'+new URLSearchParams(q)),
@@ -468,13 +473,13 @@ async function main(){
  const t=await launch(c,api,{log:m=>console.log(new Date().toISOString().slice(11,19),m)});await t.done}
 
 /* checks, one-copy lock, then the endless loop. Used by this file and by runner.js */
-async function launch(c,api,{log,control,onTrade,shadow}){
+async function launch(c,api,{log,control,onTrade,shadow,store}){
  need(c,['jupKey']);
  if(c.real)await checkAccess(c,api);
  const lock=path.join(__dirname,`trader-${c.slot}.lock`),pid=+(fs.existsSync(lock)&&fs.readFileSync(lock,'utf8'));
  if(pid&&pid!==process.pid){let alive=true;try{process.kill(pid,0)}catch(e){alive=e.code==='EPERM'}if(alive)throw new Error(`Another trader seems to be running (process ${pid}). If not, delete ${path.basename(lock)}.`)}
  fs.writeFileSync(lock,String(process.pid));process.on('exit',()=>{try{fs.unlinkSync(lock)}catch(e){}});if(!control)for(const s of['SIGINT','SIGTERM'])process.on(s,()=>process.exit(0));
- const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:require('./store.js').fromEnv(process.env),shadow,log,control,onTrade});
+ const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:store===undefined?require('./store.js').fromEnv(process.env):store,shadow,log,control,onTrade});
  log(c.real?'*** REAL TRADING: this spends real money ***':'PRACTICE: real market quotes, no money is spent');
  log(describe(trader.rules())+(c.real?'':` · practice account ${sol(trader.state().start+trader.state().total)}`));
  let quit=false;

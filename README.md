@@ -17,6 +17,38 @@ The bot runs on your own server, all the time. The dashboard (served by that ser
 4. Set the startup file (`JS_FILE`) to `runner.js` and press **Start**.
 5. Open `http://IP:PORT` (your server's address) and enter the `RUNNER_KEY` once.
 
+## Accounts for other people (optional)
+Add `OWNER_USER_ID=...` to `.env` and restart. It is your own User UID (Supabase: **Authentication → Users**). Without it, only `RUNNER_KEY` gets in.
+
+- Sign in with your account or `RUNNER_KEY` to see your own sandboxes, as before.
+- Anyone else who signs in on `/login` gets sandboxes by plan, with their own rules, trades, journal, lessons, rule sets and notifications. The server checks this on every request.
+
+| Plan | Sandboxes | Money |
+|---|---|---|
+| Free | 1 | real only |
+| Plus | 2 | real or practice |
+| Max | 5 | real or practice |
+
+Plans are kept in Supabase:
+
+1. In the Supabase project people sign in with, open **SQL Editor**, paste [supabase/setup.sql](supabase/setup.sql) and press **Run**.
+2. Add `AUTH_SUPABASE_SECRET_KEY` (that project's secret key) to `.env` and restart. `SUPABASE_URL` and `SUPABASE_KEY` are only for saving trades and may belong to another project.
+3. In **Table Editor**: set an account's plan in `user_plans`; change what a plan includes in `plans` (sandboxes 1 to 20, practice, real). The server picks changes up within 30 seconds.
+
+Without `AUTH_SUPABASE_SECRET_KEY`, plans come from `plans.json` next to `runner.js`: `{"<User UID>": "plus"}`.
+
+### Real money for other accounts (off by default)
+With `USER_REAL_TRADING=1`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET` in `.env`, each account gets its own Privy wallet. While it is off, free accounts cannot trade at all.
+
+**Before switching it on:** your server can spend everything in those wallets, and holding or managing crypto for other people generally needs a licence in the EU (in the Netherlands from the AFM). Get advice first. Anyone who gets into your server or your Privy account, or into a user's sign-in, can take that user's money.
+
+- One real-money sandbox per account. It starts paused.
+- Users withdraw in the wallet menu, after pressing Stop.
+- `accounts.json` records which wallet belongs to whom. Back it up.
+- There is no limit on the number of accounts. Watch the ngrok request quota and your server's memory.
+- Before going back to an older version of the server, restore your copy of `runner-state.json`: older versions do not know who owns a sandbox.
+- Tests: `node --test test/*.test.js`
+
 ## A fixed https address: ngrok (free)
 Wallets only work over `https://`, and some hosts do not let web visitors reach your port. A free ngrok account comes with one `https://` address of its own that **never changes**, and the bot can connect it to the dashboard.
 

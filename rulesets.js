@@ -149,12 +149,12 @@ function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json'),sf
    try{const s=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));for(const x of s.closed||[])if(x.feat&&add(compact(m[1],m[1]==='real',x)))n++}catch(e){}}}catch(e){}
   recs.sort((a,b)=>a.at-b.at);save();return n}
  function save(){clearTimeout(timer);timer=null;
-  if(dirty){if(recs.length>3000){recs.sort((a,b)=>a.at-b.at);recs=recs.slice(-3000);ids=new Set(recs.map(t=>t.id))}
+  if(dirty){if(recs.length>3000){recs.sort((a,b)=>a.at-b.at);const n={};recs=recs.reverse().filter(t=>(n[t.slot]=(n[t.slot]||0)+1)<=3000).reverse();ids=new Set(recs.map(t=>t.id))}
    try{fs.writeFileSync(file+'.tmp',JSON.stringify({v:1,trades:recs}));fs.renameSync(file+'.tmp',file);dirty=false}catch(e){console.error('could not save trader-data.json:',e.message)}}
   if(sdirty){if(skipped.length>1500){skipped.sort((a,b)=>a.at-b.at);skipped=skipped.slice(-1500);sids=new Set(skipped.map(t=>t.id))}
    try{fs.writeFileSync(sfile+'.tmp',JSON.stringify({v:1,trades:skipped}));fs.renameSync(sfile+'.tmp',sfile);sdirty=false}catch(e){console.error('could not save trader-skipped.json:',e.message)}}}
  const later=()=>{if(!timer){timer=setTimeout(save,waitMs);timer.unref()}};
- return{backfill,save,all:()=>recs,count:()=>recs.length,skipped:()=>skipped,skippedCount:()=>skipped.length,
+ return{backfill,save,drop(slot){const n=recs.length;recs=recs.filter(t=>t.slot!==slot);if(recs.length!==n){ids=new Set(recs.map(t=>t.id));dirty=true;later()}},all:()=>recs,count:()=>recs.length,skipped:()=>skipped,skippedCount:()=>skipped.length,
   /* the trades a sandbox's rule sets are judged on: with real money only real trades, otherwise followed coins too */
   forRank:real=>real||!skipped.length?recs:recs.concat(skipped),
   addTrade(slot,real,x){if(add(compact(slot,real,x)))later()},

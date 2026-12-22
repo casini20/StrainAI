@@ -48,7 +48,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
   <div id="again" hidden><label for="pw2">Repeat password</label><div class="pw"><input id="pw2" type="password" minlength="8" placeholder="••••••••"><button type="button" class="eye" data-for="pw2" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
   <button id="go">Sign in</button>
  </form>
- <div id="in" hidden><button type="button" id="out">Sign out</button><a class="back" href="/dashboard">Owner dashboard (needs the server key)</a></div>
+ <div id="in" hidden><button type="button" id="out">Sign out</button><a class="back" href="/dashboard">Open the dashboard</a></div>
  <p id="msg" role="status"></p><p class="swap" id="swap"><span id="ask">Don't have an account?</span> <a href="#register" id="other">Sign up</a></p>
 </div></main>
 <aside class="show" aria-label="Preview of the dashboard"><div class="wall">
@@ -74,7 +74,7 @@ function meter(){const v=$('pw').value;
 function eyes(b,on){$(b.dataset.for).type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')}
 function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!recovering;
  $('title').textContent=recovering?'Choose a new password':done?'You are signed in':r?'Create your account':'Welcome back';
- $('sub').textContent=recovering?'At least 8 characters':done?user.email+'. Your personal dashboard is not ready yet.':r?'Free forever, no subscription':'Sign in to your account';
+ $('sub').textContent=recovering?'At least 8 characters':done?user.email:r?'Free forever, no subscription':'Sign in to your account';
  $('social').hidden=done||recovering;$('f').hidden=done;$('in').hidden=!done;$('swap').hidden=done||recovering;
  $('mail').hidden=recovering;$('email').required=!recovering;
  $('pwl').textContent=recovering?'New password':'Password';
@@ -92,7 +92,12 @@ async function run(job){if(!sb){say('Could not load sign-in. Check your connecti
  try{const{error}=await job();if(error)say(error.message)}catch(e){say('Something went wrong. Try again.')}
  $('go').disabled=$('google').disabled=false}
 
-if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;show()});
+/* signed in and the server has accounts: on to the dashboard. /login#account stays here, to sign out. */
+let accounts=null;
+async function go(){if(!user||recovering||location.hash==='#account')return;
+ accounts=accounts||fetch('/server',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(s=>!!s.accounts).catch(()=>false);
+ if(await accounts&&user&&!recovering&&location.hash!=='#account')location.replace('/dashboard')}
+if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;show();go()});
 if(first.get('error_description'))say(first.get('error_description'));
 
 $('google').onclick=()=>run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}));
@@ -103,7 +108,7 @@ $('out').onclick=()=>run(async()=>{const r=await sb.auth.signOut();if(!r.error)$
 $('f').onsubmit=e=>{e.preventDefault();const email=$('email').value.trim(),password=$('pw').value,r=location.hash==='#register';
  if((r||recovering)&&password!==$('pw2').value){say('The passwords are not the same.');return}
  run(async()=>{
-  if(recovering){const x=await sb.auth.updateUser({password});if(!x.error){recovering=false;$('f').reset();show();say('Password saved.')}return x}
+  if(recovering){const x=await sb.auth.updateUser({password});if(!x.error){recovering=false;$('f').reset();show();say('Password saved.');go()}return x}
   if(r){const x=await sb.auth.signUp({email,password,options:{emailRedirectTo:back}});if(!x.error&&!x.data.session){$('f').reset();say('Check your email and open the link to finish.')}return x}
   const x=await sb.auth.signInWithPassword({email,password});if(!x.error)$('f').reset();return x})};
 </script>
