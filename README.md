@@ -32,10 +32,10 @@ Add `OWNER_USER_ID=...` to `.env` and restart. It is your own User UID (Supabase
 Plans are kept in Supabase:
 
 1. In the Supabase project people sign in with, open **SQL Editor**, paste [supabase/setup.sql](supabase/setup.sql) and press **Run**.
-2. Add `SUPABASE_URL` and `SUPABASE_KEY` (the secret key) to `.env` and restart. This also saves your own trades in Supabase, as below.
+2. Add `AUTH_SUPABASE_SECRET_KEY` (that project's secret key) to `.env` and restart. `SUPABASE_URL` and `SUPABASE_KEY` are only for saving trades and may belong to another project.
 3. In **Table Editor**: set an account's plan in `user_plans`; change what a plan includes in `plans` (sandboxes 1 to 20, practice, real). The server picks changes up within 30 seconds.
 
-Without `SUPABASE_KEY`, plans come from `plans.json` next to `runner.js`: `{"<User UID>": "plus"}`.
+Without `AUTH_SUPABASE_SECRET_KEY`, plans come from `plans.json` next to `runner.js`: `{"<User UID>": "plus"}`.
 
 ### Real money for other accounts (off by default)
 With `USER_REAL_TRADING=1`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET` in `.env`, each account gets its own Privy wallet. While it is off, free accounts cannot trade at all.

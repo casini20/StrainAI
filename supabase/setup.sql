@@ -43,7 +43,7 @@ alter table public.plans enable row level security;
 alter table public.user_plans enable row level security;
 revoke all on public.plans, public.user_plans from anon, authenticated;
 
--- the server also saves your closed trades here once SUPABASE_KEY is set (see README.md)
+-- for saving closed trades, only used if SUPABASE_URL and SUPABASE_KEY point at this project (see README.md)
 create table if not exists public.trades (
   id text primary key,
   sandbox text not null,

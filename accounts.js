@@ -1,14 +1,15 @@
 /* Accounts of other users: their plan (set by hand) and their Privy wallet. Used by runner.js.
-   Plans live in Supabase (supabase/setup.sql). Without SUPABASE_URL and SUPABASE_KEY:
+   Plans live in Supabase (supabase/setup.sql). Without AUTH_SUPABASE_SECRET_KEY:
    plans.json     you edit it: {"<User UID>":"plus","<User UID>":"max"}. Anyone not in it is on free. Read again when it changes.
    accounts.json  written by the server: which Privy wallet belongs to which account. Back it up, never edit it. */
 'use strict';
 const fs=require('fs'),path=require('path');
 const PLANS={free:{max:1,practice:false,real:true},plus:{max:2,practice:true,real:true},max:{max:5,practice:true,real:true}};
-/* Plans from Supabase (supabase/setup.sql), with SUPABASE_URL and SUPABASE_KEY in .env. Read every 30 seconds; when a read
+/* Plans from Supabase (supabase/setup.sql), with AUTH_SUPABASE_SECRET_KEY in .env. Read every 30 seconds; when a read
    fails the last good answer stays. */
 function fromSupabase(env,fetchFn){
- const url=(env.SUPABASE_URL||'').trim().replace(/\/+$/,''),key=(env.SUPABASE_KEY||'').trim();if(!url||!key)return null;
+ /* the project people sign in with. SUPABASE_URL and SUPABASE_KEY are not used here: they may be another project (trades, store.js) */
+ const url=(env.AUTH_SUPABASE_URL||'https://sltdnajzbzlrlxsmhbkc.supabase.co').trim().replace(/\/+$/,''),key=(env.AUTH_SUPABASE_SECRET_KEY||'').trim();if(!key)return null;
  const head={apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})};
  /* Supabase answers at most 1000 rows at a time */
  async function all(query){const out=[];for(;;){const r=await fetchFn(`${url}/rest/v1/${query}&limit=1000&offset=${out.length}`,{headers:head,signal:AbortSignal.timeout(10000)});
