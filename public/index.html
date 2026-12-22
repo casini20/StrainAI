@@ -244,8 +244,8 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 /* with the notification bell, the header buttons still fit one row on a phone */
 @media(max-width:640px){.top .ct{gap:6px}.top .ct .ib{padding:0 10px}.top .ct #wlt svg{display:none}#ntf.on:before{display:none}}
 @media(max-width:640px){.ct #wlt span{display:inline;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-/* and with the profile button too */
-@media(max-width:480px){.top .ct{gap:5px}.top .ct .ib{padding:0 8px}.ct #wlt span{max-width:66px}}
+/* the profile button sits in the top right corner */
+@media(max-width:640px){header.top{position:relative}header.top #me{position:absolute;top:10px;right:12px;padding:0 10px}}
 /* server */
 .lsn h4{margin:18px 0 4px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu);letter-spacing:.08em}
 .ls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln);font-size:13px}
@@ -347,7 +347,8 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
   <h1><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</h1>
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
-  <div class="ct"><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="wlt" class="ib" title="Wallets"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><button id="me" class="ib" title="Account" aria-label="Account"></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
+  <div class="ct"><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="wlt" class="ib" title="Wallets"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
+  <button id="me" class="ib" title="Account" aria-label="Account"></button>
 </header>
 <main>
 <div class="tabs"><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><div class="seg vw" id="vw" role="tablist" aria-label="View"><button data-v="dash" role="tab" class="on" aria-selected="true">Dashboard</button><button data-v="journal" role="tab" aria-selected="false">Journal</button></div></div>
