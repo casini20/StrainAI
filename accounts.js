@@ -1,16 +1,34 @@
 /* Accounts of other users: their plan (set by hand) and their Privy wallet. Used by runner.js.
+   Plans live in Supabase (supabase/setup.sql). Without SUPABASE_URL and SUPABASE_KEY:
    plans.json     you edit it: {"<User UID>":"plus","<User UID>":"max"}. Anyone not in it is on free. Read again when it changes.
    accounts.json  written by the server: which Privy wallet belongs to which account. Back it up, never edit it. */
 'use strict';
 const fs=require('fs'),path=require('path');
-const PLANS={free:{max:1,practice:false},plus:{max:2,practice:true},max:{max:5,practice:true}};
-function create(dir){
+const PLANS={free:{max:1,practice:false,real:true},plus:{max:2,practice:true,real:true},max:{max:5,practice:true,real:true}};
+/* Plans from Supabase (supabase/setup.sql), with SUPABASE_URL and SUPABASE_KEY in .env. Read every 30 seconds; when a read
+   fails the last good answer stays. */
+function fromSupabase(env,fetchFn){
+ const url=(env.SUPABASE_URL||'').trim().replace(/\/+$/,''),key=(env.SUPABASE_KEY||'').trim();if(!url||!key)return null;
+ const head={apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})};
+ /* Supabase answers at most 1000 rows at a time */
+ async function all(query){const out=[];for(;;){const r=await fetchFn(`${url}/rest/v1/${query}&limit=1000&offset=${out.length}`,{headers:head,signal:AbortSignal.timeout(10000)});
+   if(!r.ok)throw new Error(r.status===404?'tables not found, run supabase/setup.sql':'answered '+r.status);const rows=await r.json();out.push(...rows);if(rows.length<1000)return out}}
+ return async()=>{const[plans,users]=await Promise.all([all('plans?select=name,max_sandboxes,practice,real&order=name'),all('user_plans?select=user_id,plan&plan=neq.free&order=user_id')]);
+  const P={};for(const p of plans)P[p.name]={max:Math.min(20,Math.max(1,p.max_sandboxes|0)),practice:p.practice===true,real:p.real===true};
+  if(!P.free)throw new Error('the plans table has no "free" row');return{plans:P,users:new Map(users.map(u=>[u.user_id,u.plan]))}}}
+function create(dir,env=process.env,fetchFn=fetch){
  const PF=path.join(dir,'plans.json'),AF=path.join(dir,'accounts.json');
- let plans={},seen=-1;
+ const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),read=fromSupabase(env,fetchFn);
+ let plans={},seen=-1,remote=null,warned='';
+ const refresh=async()=>{if(!read)return;try{remote=await read();warned=''}catch(e){if(e.message!==warned){warned=e.message;console.error('plans from Supabase:',e.message)}}};
+ let first=refresh();if(read)setInterval(refresh,30000).unref();
+ /* true once the plans are known; while they are not, it tries again */
+ async function ready(){if(!read)return true;await first;if(!remote)await(first=refresh());return!!remote}
  function planOf(id){
+  if(read){const all=remote?remote.plans:PLANS,n=remote&&remote.users.get(id),name=n&&has(all,n)?n:'free';return{name,...all[name]}}
   try{const m=fs.statSync(PF).mtimeMs;if(m!==seen){seen=m;plans=JSON.parse(fs.readFileSync(PF,'utf8'))||{}}}
   catch(e){if(e.code==='ENOENT'){plans={};seen=-1}else console.error('plans.json is not valid, keeping the last good plans:',e.message)}
-  const n=Object.prototype.hasOwnProperty.call(plans,id)?plans[id]:'free',name=Object.prototype.hasOwnProperty.call(PLANS,n)?n:'free';
+  const n=has(plans,id)?plans[id]:'free',name=has(PLANS,n)?n:'free';
   return{name,...PLANS[name]}}
  /* a damaged file stops new wallets: writing over it would lose who owns which wallet */
  let wallets={},broken=false;
@@ -23,5 +41,5 @@ function create(dir){
   if(!making.has(id))making.set(id,(async()=>{const w=await make();if(!w||!w.id||!w.address)throw new Error('Privy did not return a wallet');
     wallets[id]={walletId:w.id,address:w.address};fs.writeFileSync(AF+'.tmp',JSON.stringify(wallets,null,1));fs.renameSync(AF+'.tmp',AF);return wallets[id]})().finally(()=>making.delete(id)));
   return making.get(id)}
- return{planOf,walletOf,wallet}}
+ return{ready,refresh,planOf,walletOf,wallet}}
 module.exports={create,PLANS};

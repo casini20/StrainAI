@@ -20,7 +20,7 @@ const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
    for the owner, otherwise the account id. The owner signs in with that account or with RUNNER_KEY. */
-const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname),USER_MAXS=require('./accounts.js').PLANS.max.max;
+const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname),USER_MAXS=20;
 /* other accounts trade real money only when you switch it on, each with its own Privy wallet, never yours */
 const userReal=()=>process.env.USER_REAL_TRADING==='1'&&!!(process.env.PRIVY_APP_ID&&process.env.PRIVY_APP_SECRET);
 const NOT_OPEN='Real money is not open yet for accounts.';
@@ -44,7 +44,7 @@ const R=id=>{let r=rt.get(id);if(!r){r={trader:null,error:'',retry:null,starting
 const sbOf=id=>sbs.find(x=>x.id===id);
 const mine=user=>sbs.filter(x=>x.user===user),maxFor=user=>user?accounts.planOf(user).max:MAXS;
 /* may this sandbox buy? The owner's always. Others: within the plan's number, and the plan's kind of money. */
-function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return mine(x.user).indexOf(x)<p.max&&(x.real?userReal():p.practice)}
+function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return mine(x.user).indexOf(x)<p.max&&(x.real?userReal()&&p.real:p.practice)}
 const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]:mine(user).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
 const realSlot=x=>x.user?'r'+x.id:'real',slotOf=x=>x.real?realSlot(x):x.id;
 /* the settings one sandbox's trader runs with */
@@ -101,7 +101,7 @@ const busyMsg={code:409,msg:'Real positions are still open. Press Stop, wait unt
 async function setWallet(x,to,check){if(!['prop','real'].includes(to))throw{code:400,msg:'Unknown choice.'};const r=R(x.id);
  if(r.switching)throw{code:409,msg:'Already switching.'};r.switching=true;try{
   let info={};
-  if(x.user){const p=accounts.planOf(x.user);if(to==='prop'&&!p.practice)throw{code:403,msg:'Practice accounts are part of Plus and Max.'};if(to==='real'&&!userReal())throw{code:403,msg:NOT_OPEN};if(mine(x.user).indexOf(x)>=p.max)throw{code:403,msg:'Your plan does not include this sandbox.'}}
+  if(x.user){const p=accounts.planOf(x.user);if(to==='prop'&&!p.practice)throw{code:403,msg:'Practice accounts are part of Plus and Max.'};if(to==='real'&&!userReal())throw{code:403,msg:NOT_OPEN};if(to==='real'&&!p.real)throw{code:403,msg:'Your plan does not include real money.'};if(mine(x.user).indexOf(x)>=p.max)throw{code:403,msg:'Your plan does not include this sandbox.'}}
   if(to==='real'){const other=mine(x.user).find(y=>y.real&&y.id!==x.id);if(other)throw{code:409,msg:`"${other.name}" already uses the real wallet. Only one sandbox can trade real money for now. Switch that one to prop money first.`};
    try{const c=T.settings(await envFor(x,true)),api=T.services(c,fetch);T.need(c,['jupKey']);await T.checkAccess(c,api);info={wallet:c.wallet,balance:(await api.balance())/1e9}}
    catch(e){throw{code:409,msg:'Real money is not ready: '+e.message}}}
@@ -119,9 +119,9 @@ async function realWallet(){if(Date.now()-realInfo.at<15000&&realInfo.v)return r
  catch(e){r.note='Real money is not set up: '+e.message}
  realInfo={at:Date.now(),v:r};return r}
 const balanceOf=async c=>(await Promise.race([T.services(c,fetch).balance(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000).unref())]))/1e9;
-async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf(x.user),real={type:'real',address:w?w.address:'',bal:null,ready:userReal(),note:userReal()?'':NOT_OPEN};
+async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf(x.user),real={type:'real',address:w?w.address:'',bal:null,ready:userReal()&&p.real,note:userReal()?'':NOT_OPEN};
  /* opening the wallet makes it, so there is an address to send SOL to straight away */
- if(w||userReal())try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c)}catch(e){console.error('wallet of account',x.user,e.message);real.note='Wallet unavailable right now.'}
+ if(w||userReal()&&p.real)try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c)}catch(e){console.error('wallet of account',x.user,e.message);real.note='Wallet unavailable right now.'}
  const o=mine(x.user).find(y=>y.real&&y.id!==x.id);
  return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
 /* a user takes SOL out of their own wallet, only while their real sandbox is not buying and holds nothing */
@@ -273,6 +273,7 @@ const server=http.createServer(async(req,res)=>{try{
  /* the dashboard's data requests (public, read only) */
  if(path.startsWith('/api/')&&req.method==='GET'){const r=await feeds(req.url);return send(res,r.status,r.body)}
  const user=await userOf(req);if(user===null)return send(res,401,{error:OWNER?'Sign in again.':'Wrong key.'});
+ if(user&&!await accounts.ready())return send(res,503,{error:'Plans cannot be read right now. Try again in a minute.'});
  welcome(user);
  const q=new URLSearchParams(req.url.split('?')[1]||'');
  if(path==='/state'&&req.method==='GET')return sendState(req,res,getSb(q.get('sb'),user));

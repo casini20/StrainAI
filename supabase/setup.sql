@@ -1,0 +1,66 @@
+-- StrainAI: run once in Supabase (SQL Editor, paste, Run). Safe to run again.
+-- Afterwards, in Table Editor:
+--   user_plans  one row per account: pick free, plus or max in the "plan" column
+--   plans       what each plan includes
+-- Only your server (secret key) and you (dashboard) can read or change these tables.
+
+create table if not exists public.plans (
+  name text primary key,
+  max_sandboxes int not null check (max_sandboxes between 1 and 20),
+  practice boolean not null,
+  real boolean not null
+);
+insert into public.plans (name, max_sandboxes, practice, real) values
+  ('free', 1, false, true),
+  ('plus', 2, true, true),
+  ('max', 5, true, true)
+on conflict (name) do nothing;
+
+create table if not exists public.user_plans (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email text,
+  plan text not null default 'free' references public.plans (name) on update cascade,
+  created_at timestamptz not null default now()
+);
+
+-- every new account gets a row; a problem here never blocks signing up
+create or replace function public.add_user_plan() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.user_plans (user_id, email) values (new.id, new.email) on conflict (user_id) do nothing;
+  return new;
+exception when others then
+  raise warning 'add_user_plan: %', sqlerrm;
+  return new;
+end $$;
+revoke execute on function public.add_user_plan() from public, anon, authenticated;
+drop trigger if exists add_user_plan on auth.users;
+create trigger add_user_plan after insert on auth.users for each row execute function public.add_user_plan();
+insert into public.user_plans (user_id, email) select id, email from auth.users on conflict (user_id) do nothing;
+
+-- row level security with no rules: users cannot see or change plans, not even their own
+alter table public.plans enable row level security;
+alter table public.user_plans enable row level security;
+revoke all on public.plans, public.user_plans from anon, authenticated;
+
+-- the server also saves your closed trades here once SUPABASE_KEY is set (see README.md)
+create table if not exists public.trades (
+  id text primary key,
+  sandbox text not null,
+  mode text not null,
+  run text not null,
+  day date not null,
+  at timestamptz not null,
+  sym text,
+  mint text,
+  cost bigint,
+  got bigint,
+  pnl bigint,
+  pnl_sol double precision,
+  why text,
+  dur_ms bigint,
+  feat jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists trades_by_day on public.trades (sandbox, run, day);
+alter table public.trades enable row level security;
