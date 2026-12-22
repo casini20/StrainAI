@@ -14,16 +14,16 @@ a{color:#7dffc4;text-decoration:none}
 .side::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(#ffffff2e 1px,transparent 1.5px) 50% 50%/24px 24px;-webkit-mask-image:radial-gradient(ellipse 75% 70%,#000 20%,transparent);mask-image:radial-gradient(ellipse 75% 70%,#000 20%,transparent)}
 .card{position:relative;width:100%;max-width:400px;border:1px solid #2e2e2e;border-radius:18px;padding:36px;background:#070908f2;box-shadow:0 0 80px #1fa97a2e}
 .brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700;font-size:20px;color:#f4f4f4}.brand img{width:28px}
-h1{text-align:center;font-size:26px;margin:22px 0 2px}.sub{text-align:center;color:#9a9a9a;margin:0 0 24px}
+h1{text-align:center;font-size:26px;margin:22px 0 2px}.sub{text-align:center;color:#9a9a9a;margin:0 0 24px;overflow-wrap:anywhere}
 label{display:block;font-size:13px;margin:14px 0 6px}
 input{width:100%;background:#0c0e0d;border:1px solid #2e2e2e;border-radius:9px;color:#f4f4f4;padding:12px 14px;font:inherit}input:focus{outline:0;border-color:#7dffc4;box-shadow:0 0 0 3px #7dffc426}
-button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:inherit;font-weight:700;color:#000;background:linear-gradient(100deg,#1fa97a,#7dffc4);cursor:pointer}
+button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:inherit;font-weight:700;color:#000;background:linear-gradient(100deg,#1fa97a,#7dffc4);cursor:pointer}button:disabled{opacity:.6;cursor:wait}
 .google{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;background:#111412;border:1px solid #2e2e2e;color:#f4f4f4}.google b{font-size:18px}
 .or{display:flex;align-items:center;gap:12px;color:#777;font-size:12px;margin:18px 0 4px}.or::before,.or::after{content:"";flex:1;border-top:1px solid #2e2e2e}
 .lr{display:flex;justify-content:space-between;align-items:end}.lr a{font-size:13px;margin-bottom:6px}
 .swap{text-align:center;color:#9a9a9a;margin:4px 0 12px}
 #msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:13px;color:#f5cf4f}
-.back{display:block;text-align:center;font-size:13px;color:#9a9a9a;margin-top:8px}
+.back{display:block;text-align:center;font-size:13px;color:#9a9a9a;margin-top:12px}
 .show{display:block;padding:0;height:100vh;position:sticky;top:0;border-left:1px solid #1b1b1b;background:#040605;overflow:hidden}
 .wall{position:absolute;inset:16px 16px 0 16px;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:start;opacity:.75;-webkit-mask-image:linear-gradient(#000 60%,#0004 92%,transparent);mask-image:linear-gradient(#000 60%,#0004 92%,transparent)}
 .wall img{display:block;width:100%;border:1px solid #232825;border-radius:12px;background:#080a09}
@@ -34,36 +34,64 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 </head>
 <body>
 <main class="side"><div class="card">
- <a class="brand" href="/welcome"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJhaW5BSSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN2RmZmM0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWZhOTdhIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iMjIiIHk9IjkiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjgiIHk9IjI2LjUiIHdpZHRoPSI0OCIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2Y0ZjRmNCIgb3BhY2l0eT0iLjciLz48cmVjdCB4PSI4IiB5PSI0NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjExIiByeD0iNS41IiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+Cg==" height="28" alt="">StrainAI</a>
- <h1 id="title">Welcome back</h1><p class="sub" id="sub">Sign in to access your dashboard</p>
- <button type="button" class="google" id="google"><b aria-hidden="true">G</b>Continue with Google</button>
- <div class="or">OR</div>
+ <a class="brand" href="/welcome"><img src="/logo.svg" height="28" alt="">StrainAI</a>
+ <h1 id="title">Welcome back</h1><p class="sub" id="sub">Sign in to your account</p>
+ <div id="social"><button type="button" class="google" id="google"><b aria-hidden="true">G</b>Continue with Google</button>
+ <div class="or">OR</div></div>
  <form id="f">
-  <label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
-  <div class="lr"><label for="pw">Password</label><a href="#" id="forgot">Forgot password?</a></div><input id="pw" type="password" required minlength="8" placeholder="••••••••">
+  <div id="mail"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+  <div class="lr"><label for="pw" id="pwl">Password</label><a href="#" id="forgot">Forgot password?</a></div><input id="pw" type="password" required minlength="8" placeholder="••••••••">
   <div id="again" hidden><label for="pw2">Repeat password</label><input id="pw2" type="password" minlength="8" placeholder="••••••••"></div>
   <button id="go">Sign in</button>
  </form>
- <p id="msg" role="status"></p><p class="swap"><span id="ask">Don't have an account?</span> <a href="#register" id="other">Sign up</a></p>
+ <div id="in" hidden><button type="button" id="out">Sign out</button><a class="back" href="/">Owner dashboard (needs the server key)</a></div>
+ <p id="msg" role="status"></p><p class="swap" id="swap"><span id="ask">Don't have an account?</span> <a href="#register" id="other">Sign up</a></p>
 </div></main>
 <aside class="show" aria-label="Preview of the dashboard"><div class="wall">
  <div class="col"><img src="/login/dashboard.webp" alt="The dashboard with its eight robots"><img src="/login/stats.webp" alt="Performance: example results and profit curve"><img src="/login/brain.webp" alt="The learning engine"><img src="/login/features.webp" alt="Features"><img src="/login/sandbox.webp" alt="The sandbox preview"></div>
  <div class="col"><img src="/login/calendar.webp" alt="Journal: example trading calendar"><img src="/login/panel.webp" alt="Example balance and open positions"><img src="/login/bento.webp" alt="Rules, robots and layout"><img src="/login/presets.webp" alt="Rule presets"><img src="/login/cards.webp" alt="Learning cards"><img src="/login/sandbox.webp" alt=""><img src="/login/dashboard.webp" alt=""><img src="/login/brain.webp" alt=""></div>
 </div></aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const $=i=>document.getElementById(i);
-function mode(){const r=location.hash==='#register';
- $('title').textContent=r?'Create your account':'Welcome back';$('sub').textContent=r?'Free forever, no subscription':'Sign in to access your dashboard';
- $('go').textContent=r?'Register':'Sign in';$('again').hidden=!r;$('pw2').required=r;$('pw').autocomplete=r?'new-password':'current-password';$('forgot').hidden=r;
+/* the publishable key is meant to be public; never put a secret key here */
+const SUPABASE_URL='https://sltdnajzbzlrlxsmhbkc.supabase.co',SUPABASE_KEY='sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM';
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t,back=location.origin+'/login';
+/* read the address before the library clears it */
+const first=new URLSearchParams(location.hash.slice(1)||location.search);
+let user=null,recovering=first.get('type')==='recovery';
+const sb=window.supabase&&window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!recovering;
+ $('title').textContent=recovering?'Choose a new password':done?'You are signed in':r?'Create your account':'Welcome back';
+ $('sub').textContent=recovering?'At least 8 characters':done?user.email+'. Your personal dashboard is not ready yet.':r?'Free forever, no subscription':'Sign in to your account';
+ $('social').hidden=done||recovering;$('f').hidden=done;$('in').hidden=!done;$('swap').hidden=done||recovering;
+ $('mail').hidden=recovering;$('email').required=!recovering;
+ $('pwl').textContent=recovering?'New password':'Password';
+ $('go').textContent=recovering?'Save password':r?'Register':'Sign in';
+ $('again').hidden=!(r||recovering);$('pw2').required=r||recovering;$('pw').autocomplete=r||recovering?'new-password':'current-password';$('forgot').hidden=r||recovering;
  $('ask').textContent=r?'Already have an account?':"Don't have an account?";$('other').textContent=r?'Sign in':'Sign up';$('other').href=r?'#login':'#register';
- $('msg').textContent='';document.title=(r?'Register':'Sign in')+' · StrainAI'}
-addEventListener('hashchange',mode);mode();
-$('google').onclick=()=>$('msg').textContent='Google sign-in is not available yet.';
-$('forgot').onclick=e=>{e.preventDefault();$('msg').textContent='Password reset is not available yet.'};
-/* no account system yet: nothing is sent or saved */
-$('f').onsubmit=e=>{e.preventDefault();
- if(location.hash==='#register'&&$('pw').value!==$('pw2').value){$('msg').textContent='The passwords are not the same.';return}
- $('f').reset();$('msg').textContent='Accounts are not open yet. Nothing was saved.'};
+ document.title=(recovering?'New password':done?'Account':r?'Register':'Sign in')+' · StrainAI'}
+addEventListener('hashchange',()=>{if(location.hash)say('');show()});show();
+
+async function run(job){if(!sb){say('Could not load sign-in. Check your connection and reload.');return}
+ $('go').disabled=$('google').disabled=true;say('');
+ try{const{error}=await job();if(error)say(error.message)}catch(e){say('Something went wrong. Try again.')}
+ $('go').disabled=$('google').disabled=false}
+
+if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;show()});
+if(first.get('error_description'))say(first.get('error_description'));
+
+$('google').onclick=()=>run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}));
+$('forgot').onclick=e=>{e.preventDefault();const email=$('email').value.trim();
+ if(!email||!$('email').checkValidity()){say('Type your email first, then press Forgot password.');return}
+ run(async()=>{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(!r.error)say('If that account exists, a reset link is on its way.');return r})};
+$('out').onclick=()=>run(async()=>{const r=await sb.auth.signOut();if(!r.error)$('f').reset();return r});
+$('f').onsubmit=e=>{e.preventDefault();const email=$('email').value.trim(),password=$('pw').value,r=location.hash==='#register';
+ if((r||recovering)&&password!==$('pw2').value){say('The passwords are not the same.');return}
+ run(async()=>{
+  if(recovering){const x=await sb.auth.updateUser({password});if(!x.error){recovering=false;$('f').reset();show();say('Password saved.')}return x}
+  if(r){const x=await sb.auth.signUp({email,password,options:{emailRedirectTo:back}});if(!x.error&&!x.data.session){$('f').reset();say('Check your email and open the link to finish.')}return x}
+  const x=await sb.auth.signInWithPassword({email,password});if(!x.error)$('f').reset();return x})};
 </script>
 </body>
 </html>
