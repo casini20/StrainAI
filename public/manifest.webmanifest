@@ -2,7 +2,7 @@
   "name": "StrainAI",
   "short_name": "StrainAI",
   "description": "AI meme coin screener and trading bot",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",
