@@ -249,7 +249,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
 <nav><div class="wrap">
  <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
  <div class="links"><a href="#demo">Sandbox</a><a href="#learn">AI learning</a><a href="#features">Features</a><a href="#free">Pricing</a><a href="#trust">FAQ</a></div>
- <div class="auth"><a href="#login" data-auth>Log in</a><a class="btn" href="#register" data-auth>Register</a></div>
+ <div class="auth"><a href="/login">Log in</a><a class="btn" href="/login#register">Register</a></div>
 </div></nav>
 
 <header id="top">
@@ -258,7 +258,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
   <div class="freetag">Free forever · no subscription</div>
   <h1>Trade new Solana coins with <span>rules you control.</span></h1>
   <p>StrainAI screens fresh coins around the clock and trades them through Jupiter. Start in practice mode and go live only when you decide to.</p>
-  <div class="cta"><a class="btn" href="#register" data-auth>Register</a><a class="ghost" href="#demo">See the sandbox</a></div>
+  <div class="cta"><a class="btn" href="/login#register">Register</a><a class="ghost" href="#demo">See the sandbox</a></div>
  </div>
 </header>
 
@@ -328,7 +328,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
 </div></section>
 
 <section id="free"><div class="wrap">
- <div class="freebox"><div><h2>Free <span>forever</span></h2><p>No subscription and no card. When you trade with real money, a small fee applies to each trade.</p><a class="btn" href="#register" data-auth>Register</a></div>
+ <div class="freebox"><div><h2>Free <span>forever</span></h2><p>No subscription and no card. When you trade with real money, a small fee applies to each trade.</p><a class="btn" href="/login#register">Register</a></div>
  <ul><li>Automatic trading around the clock</li><li>Your own trading rules and presets</li><li>Trading journal</li><li>Real trading when you choose</li></ul></div>
 </div></section>
 
@@ -351,8 +351,6 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
  </div></div>
  <p class="risk"><b>Risk warning.</b> Meme coins are extremely volatile and many go to zero. You can lose all the money you put in. Rug checks cannot catch every scam. StrainAI is software, not financial advice. Only trade with money you can afford to lose.</p>
 </div></section>
-
-<dialog id="soon"><h3>Accounts open soon</h3><p>Registering and logging in are not available yet.</p><form method="dialog"><button class="btn">OK</button></form></dialog>
 
 <footer><div class="wrap">
  <span>© <span id="yr">2026</span> StrainAI. Not financial advice.</span>
@@ -541,8 +539,6 @@ cv.onpointerup=cv.onpointercancel=()=>drag=null;
 cv.ontouchstart=e=>{if(hit(e.touches[0]))e.preventDefault()};
 setInterval(()=>{if(!document.hidden){fill();fire()}},700);(function loop(t){draw(t);requestAnimationFrame(loop)})(performance.now());
 })();
-/* the account pages do not exist yet */
-const dlg=document.getElementById('soon');document.querySelectorAll('[data-auth]').forEach(a=>a.onclick=e=>{e.preventDefault();dlg.showModal()});
 </script>
 </body>
 </html>

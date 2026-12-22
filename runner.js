@@ -178,7 +178,7 @@ function tradeMsg(x,e){const who=x.name+(e.real?' · REAL':' · practice'),tag=x
  const pct=e.cost?(e.got/e.cost-1)*100:0;
  return{title:`Sold ${e.sym}  ${pct>=0?'+':''}${pct.toFixed(1)}%`,body:`${fmt(e.pnl,true)} (${e.why}) · today ${fmt(e.day,true)} · ${who}`,tag,real:e.real}}
 /* the files that make the dashboard an installable app with notifications; public, like the page */
-const FILES={'/sw.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png','/favicon.svg':'image/svg+xml','/logo.svg':'image/svg+xml'};
+const FILES={'/sw.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png','/favicon.svg':'image/svg+xml','/logo.svg':'image/svg+xml','/login/dashboard.webp':'image/webp','/login/stats.webp':'image/webp','/login/calendar.webp':'image/webp','/login/panel.webp':'image/webp','/login/sandbox.webp':'image/webp','/login/brain.webp':'image/webp','/login/features.webp':'image/webp','/login/presets.webp':'image/webp','/login/bento.webp':'image/webp','/login/cards.webp':'image/webp'};
 async function pushAction(b){const sub=b.sub&&typeof b.sub==='object'?b.sub:null,ep=sub?String(sub.endpoint||''):'';
  if(b.action==='status')return{key:push.publicKey,on:!!ep&&push.has(ep),realOnly:push.realOnly(ep),devices:push.count()};
  if(b.action==='on'){push.add(sub,b.realOnly===true);const r=await push.send({title:'Notifications are on',body:'You will get a message when '+(b.realOnly===true?'the real-money bot':'a bot')+' buys or sells.',tag:'welcome'},ep);
@@ -213,7 +213,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(path==='/'&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=page.gz=page.gz||zlib.gzipSync(page.raw);head['Content-Encoding']='gzip'}res.writeHead(200,head);return res.end(out)}
  /* the public landing page */
- if((path==='/welcome'||path==='/welcome/')&&req.method==='GET'){const f=here('public/welcome/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
+ if(/^\/(welcome|login)\/?$/.test(path)&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});return res.end(fs.readFileSync(f))}
  if(path==='/server'&&req.method==='GET')return send(res,200,{server:true,push:true});
  if(FILES[path]&&req.method==='GET'){const f=here('public'+path);if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
