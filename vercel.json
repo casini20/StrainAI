@@ -1,1 +1,18 @@
-{ "outputDirectory": "public" }
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/server", "destination": "https://dental-finch-pouring.ngrok-free.dev/server" },
+    { "source": "/state", "destination": "https://dental-finch-pouring.ngrok-free.dev/state" },
+    { "source": "/wallets", "destination": "https://dental-finch-pouring.ngrok-free.dev/wallets" },
+    { "source": "/journal/:path*", "destination": "https://dental-finch-pouring.ngrok-free.dev/journal/:path*" },
+    { "source": "/rulesets", "destination": "https://dental-finch-pouring.ngrok-free.dev/rulesets" },
+    { "source": "/settings", "destination": "https://dental-finch-pouring.ngrok-free.dev/settings" },
+    { "source": "/mode", "destination": "https://dental-finch-pouring.ngrok-free.dev/mode" },
+    { "source": "/sandboxes", "destination": "https://dental-finch-pouring.ngrok-free.dev/sandboxes" },
+    { "source": "/push", "destination": "https://dental-finch-pouring.ngrok-free.dev/push" },
+    { "source": "/unlearn", "destination": "https://dental-finch-pouring.ngrok-free.dev/unlearn" },
+    { "source": "/forget", "destination": "https://dental-finch-pouring.ngrok-free.dev/forget" },
+    { "source": "/reset", "destination": "https://dental-finch-pouring.ngrok-free.dev/reset" }
+  ]
+}
