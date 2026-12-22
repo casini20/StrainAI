@@ -1,7 +1,8 @@
 {
   "outputDirectory": "public",
+  "buildCommand": "cp public/index.html public/dashboard.html && cp public/welcome/index.html public/index.html",
   "rewrites": [
-    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/server", "destination": "https://dental-finch-pouring.ngrok-free.dev/server" },
     { "source": "/state", "destination": "https://dental-finch-pouring.ngrok-free.dev/state" },
     { "source": "/wallets", "destination": "https://dental-finch-pouring.ngrok-free.dev/wallets" },

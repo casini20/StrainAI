@@ -210,7 +210,7 @@ const body=req=>new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length
 let page=null;
 const server=http.createServer(async(req,res)=>{try{
  const path=req.url.split('?')[0];
- if(path==='/'&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
+ if((path==='/'||path==='/dashboard')&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=page.gz=page.gz||zlib.gzipSync(page.raw);head['Content-Encoding']='gzip'}res.writeHead(200,head);return res.end(out)}
  /* the public landing page */
  if(/^\/(welcome|login)\/?$/.test(path)&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
