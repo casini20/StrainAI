@@ -28,6 +28,9 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 .wall{position:absolute;inset:16px 16px 0 16px;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:start;opacity:.75;-webkit-mask-image:linear-gradient(#000 60%,#0004 92%,transparent);mask-image:linear-gradient(#000 60%,#0004 92%,transparent)}
 .wall img{display:block;width:100%;border:1px solid #232825;border-radius:12px;background:#080a09}
 .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pw{position:relative}.pw input{padding-right:48px}
+.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;background:none;color:#9a9a9a}.eye:hover,.eye[aria-pressed=true]{color:#7dffc4}.eye[aria-pressed=true] .slash{display:none}
+#meter{margin-top:8px;font-size:12px;color:#9a9a9a}.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}.bars i{height:4px;border-radius:4px;background:#232825}
 @media(max-width:900px){body{grid-template-columns:1fr}.show{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -40,8 +43,9 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
  <div class="or">OR</div></div>
  <form id="f">
   <div id="mail"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
-  <div class="lr"><label for="pw" id="pwl">Password</label><a href="#" id="forgot">Forgot password?</a></div><input id="pw" type="password" required minlength="8" placeholder="••••••••">
-  <div id="again" hidden><label for="pw2">Repeat password</label><input id="pw2" type="password" minlength="8" placeholder="••••••••"></div>
+  <div class="lr"><label for="pw" id="pwl">Password</label><a href="#" id="forgot">Forgot password?</a></div><div class="pw"><input id="pw" type="password" required minlength="8" placeholder="••••••••"><button type="button" class="eye" data-for="pw" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+  <div id="meter" hidden><div class="bars"><i></i><i></i><i></i><i></i></div><span id="strength" aria-live="polite"></span></div>
+  <div id="again" hidden><label for="pw2">Repeat password</label><div class="pw"><input id="pw2" type="password" minlength="8" placeholder="••••••••"><button type="button" class="eye" data-for="pw2" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
   <button id="go">Sign in</button>
  </form>
  <div id="in" hidden><button type="button" id="out">Sign out</button><a class="back" href="/">Owner dashboard (needs the server key)</a></div>
@@ -61,6 +65,13 @@ const first=new URLSearchParams(location.hash.slice(1)||location.search);
 let user=null,recovering=first.get('type')==='recovery';
 const sb=window.supabase&&window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+function meter(){const v=$('pw').value;
+ $('meter').hidden=!(recovering||location.hash==='#register');
+ const kinds=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(x=>x.test(v)).length;
+ let n=!v?0:v.length<8||/^(.)\1+$|password|12345|qwerty/i.test(v)?1:Math.min(4,1+(kinds>1)+(kinds>2)+(v.length>=12));
+ document.querySelectorAll('.bars i').forEach((b,i)=>b.style.background=i<n?['#ff6b6b','#f5a04f','#f5cf4f','#7dffc4'][n-1]:'');
+ $('strength').textContent=!v?'Use 12+ characters with letters, numbers and symbols':v.length<8?'Too short: at least 8 characters':['Weak','Fair','Good','Strong'][n-1]+' password'}
+function eyes(b,on){$(b.dataset.for).type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')}
 function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!recovering;
  $('title').textContent=recovering?'Choose a new password':done?'You are signed in':r?'Create your account':'Welcome back';
  $('sub').textContent=recovering?'At least 8 characters':done?user.email+'. Your personal dashboard is not ready yet.':r?'Free forever, no subscription':'Sign in to your account';
@@ -70,7 +81,10 @@ function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!r
  $('go').textContent=recovering?'Save password':r?'Register':'Sign in';
  $('again').hidden=!(r||recovering);$('pw2').required=r||recovering;$('pw').autocomplete=r||recovering?'new-password':'current-password';$('forgot').hidden=r||recovering;
  $('ask').textContent=r?'Already have an account?':"Don't have an account?";$('other').textContent=r?'Sign in':'Sign up';$('other').href=r?'#login':'#register';
- document.title=(recovering?'New password':done?'Account':r?'Register':'Sign in')+' · StrainAI'}
+ document.title=(recovering?'New password':done?'Account':r?'Register':'Sign in')+' · StrainAI';meter()}
+$('pw').oninput=meter;
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>eyes(b,$(b.dataset.for).type==='password'));
+$('f').onreset=()=>setTimeout(()=>{document.querySelectorAll('.eye').forEach(b=>eyes(b,false));meter()});
 addEventListener('hashchange',()=>{if(location.hash)say('');show()});show();
 
 async function run(job){if(!sb){say('Could not load sign-in. Check your connection and reload.');return}
