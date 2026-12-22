@@ -393,6 +393,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 </main>
 <p class="note"></p>
 <dialog id="dlg"><div id="dlgb"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* opened through ngrok's free plan, which allows about 20,000 requests a month: refresh less often, not while the
    tab is hidden, and skip ngrok's warning page on data requests */
@@ -987,13 +988,17 @@ const SERVER=(()=>{
 const SK='agentdesk:runner';let SB={list:[],max:6},key='',loading=false,dirty=0,sendT=0,lastCoin=null,lastTrade=null,mode='',asked=false,ver=0,on=false;
 try{key=(JSON.parse(localStorage.getItem(SK))||{}).key||''}catch(e){}
 let ET={},calm=0; /* ETag of the last state shown, per sandbox: the server answers 304 (a few bytes) when nothing changed */
-async function call(path,body){if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+key,...NGH,...(!body&&path.startsWith('/state?')&&ET[SBID]?{'If-None-Match':ET[SBID]}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+/* signed in on /login (same browser): used when no server key was entered */
+const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
+let token='',accounts=false;
+async function session(){if(!sb||key||!accounts){token='';return}try{const{data}=await sb.auth.getSession();token=data.session?data.session.access_token:''}catch(e){token=''}}
+async function call(path,body){await session();if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+(key||token),...NGH,...(!body&&path.startsWith('/state?')&&ET[SBID]?{'If-None-Match':ET[SBID]}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  if(r.status===304)return{same:true};const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Server error '+r.status);e.status=r.status;throw e}
  if(!body&&path.startsWith('/state?')){const t=r.headers.get('etag');if(t)Object.defineProperty(j,'_et',{value:t})}return j}
 const status=(t,live)=>{g('st').textContent=t;g('lv').style.animationPlayState=live?'running':'paused'};
 const tell=(title,text)=>dlg(title,'<p class="mu">'+esc(text)+'</p>','OK',()=>{});
 const enable=v=>['run','stp','rst','cust'].forEach(i=>g(i).disabled=!v);
-function ask(){asked=true;dlg('Connect to your server','<p class="mu">Enter the key from your server (RUNNER_KEY in .env). It is remembered in this browser.</p><label>Key<input id="sk" type="password" autocomplete="off"></label>','Connect',()=>{key=g('sk').value.trim();try{localStorage.setItem(SK,JSON.stringify({key}))}catch(e){}asked=false;ver++;load()})}
+function ask(){asked=true;dlg('Connect to your server',(accounts?'<p class="mu"><a href="/login" style="color:var(--tx)">Sign in with your account</a></p>':'')+'<p class="mu">Enter the key from your server (RUNNER_KEY in .env). It is remembered in this browser.</p><label>Key<input id="sk" type="password" autocomplete="off"></label>','Connect',()=>{key=g('sk').value.trim();try{localStorage.setItem(SK,JSON.stringify({key}))}catch(e){}asked=false;ver++;load()})}
 /* the card beside the sandbox (under it on narrow screens): problems and the bot's own log */
 function card(b){const el=g('trader');el.hidden=false;const old=el.querySelector('pre'),top=old?old.scrollTop:0;
  el.innerHTML=`<h2>Bot · ${b.mode==='real'?'<span class="dn">REAL MONEY</span>':'practice, no money'}</h2>`+(b.error?`<p class="dn">Not running: ${esc(b.error)}</p>`:`<p class="mu">${b.pending?'Confirming '+esc(b.pending):b.waiting?'Not buying: '+esc(b.waiting):'Looking for coins'}</p>`)+(b.wallet?'<p class="mu" style="overflow-wrap:anywhere">Bot wallet: '+esc(b.wallet)+'</p>':'')+(b.log.length?`<pre>${b.log.slice().reverse().map(l=>'<span>'+esc(l)+'</span>').join('')}</pre>`:'');
@@ -1039,9 +1044,9 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
  if(first)shown=equity();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
-async function load(){if(loading||!on)return;if(!key){status('enter your key');if(!asked&&!g('dlg').open)ask();return}loading=true;const at=ver;
- try{const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
- catch(e){if(e.status===401){key='';status('wrong key');ask()}else if(e.status===404&&SBID){pick('')}else status('server not reachable')}finally{loading=false}}
+async function load(){if(loading||!on)return;loading=true;const at=ver;
+ try{await session();if(!key&&!token){status(accounts?'sign in':'enter your key');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
+ catch(e){if(e.status===401){status(key?'wrong key':'sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status('server not reachable')}finally{loading=false}}
 async function post(path,body){if(!on)return false;ver++;try{await call(path,body);return true}catch(e){tell('Not done',e.message);return false}finally{ver++}}
 function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{const mine=dirty;const ok=await post('/settings',{cfg,off:V.off});if(mine===dirty||!ok){dirty=0;load()}},400)}
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */
@@ -1056,7 +1061,7 @@ g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 /* ---- rule sets: the sets, judged on the trades collected so far ---- */
 let RSV=null,rserr='';
 g('dlg').addEventListener('close',()=>{g('dlg').style.width=''});
-async function openSets(){if(!key)return ask();RSV=null;rserr='';g('dlg').style.width='min(680px,94vw)';showDlg();spaint();try{RSV=await call('/rulesets')}catch(e){rserr=e.message}spaint()}
+async function openSets(){if(!key&&!token)return ask();RSV=null;rserr='';g('dlg').style.width='min(680px,94vw)';showDlg();spaint();try{RSV=await call('/rulesets')}catch(e){rserr=e.message}spaint()}
 function spaint(){const el=g('dlgb'),r=RSV;let h='<h3>Rule sets</h3>';
  if(rserr)h+=`<p class="dn">${esc(rserr)}</p>`;
  else if(!r)h+='<p class="mu">Loading…</p>';
@@ -1090,26 +1095,26 @@ g('dlgb').addEventListener('click',async e=>{if(!RSV&&!rserr)return;const b=e.ta
  if(b&&b.dataset.use){if(SB.cur&&SB.cur.real&&!confirm('This sandbox trades REAL money. Switch its rules to "'+b.dataset.n+'"?'))return;
   if(await post('/rulesets',{action:'apply',id:b.dataset.use})){tell('Rules changed','This sandbox now uses "'+b.dataset.n+'". It shows under Rule changes.');load();openSets()}return}
  if(e.target.id==='aut'){const on=e.target.checked;if(await post('/rulesets',{action:'auto',on}))openSets()}});
-function addSb(){if(!key)return ask();const n=SB.list.length+1;
+function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1;
  dlg('Add a sandbox',`<p class="mu">A new sandbox is its own bot with its own wallet, results, lessons, trading rules, robot looks and layout. It trades at the same time as the others.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><label style="display:flex;gap:8px;align-items:center"><input id="scp" type="checkbox" checked style="width:auto"> Start with the trading rules of "${esc(SB.cur?SB.cur.name:'this sandbox')}"</label><label>Rule set<select id="sset"><option value="">Not chosen (rules as above)</option></select></label><p class="mu">You can switch it to real money later in its wallet menu. Only one sandbox can use real money. New sandboxes start with auto-pick on.</p>`,'Add',async()=>{
   try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,start:+g('sbb').value,copy:g('scp').checked&&SB.cur?SB.cur.id:'',set:g('sset').value,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50);call('/rulesets').then(r=>{const sel=g('sset');if(!sel)return;for(const x of r.sets)if(!x.now){const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.kind==='found'?' (suggested)':'')+' · past result '+sg(x.pnl);sel.appendChild(o)}}).catch(()=>{})}
 let WL=null,werr='';
 const solf=n=>n==null?'unknown':(+n).toLocaleString('en-US',{maximumFractionDigits:4})+' SOL',shortA=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
 const showDlg=()=>{const d=g('dlg');if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')},closeDlg=()=>{const d=g('dlg');d.close?d.close():d.removeAttribute('open')};
-function openWallets(){if(!key)return ask();werr='';showDlg();wpaint();wfetch()}
+function openWallets(){if(!key&&!token)return ask();werr='';showDlg();wpaint();wfetch()}
 async function wfetch(){try{WL=await call('/wallets');werr=''}catch(e){werr=e.message}if(g('wmg'))wpaint()}
 const after=()=>{lastCoin=lastTrade=null;load()};
 function wpaint(){const el=g('dlgb');if(!el)return;const cur=SB.cur||{name:'Sandbox'};
  const head=`<div id="wmg"><h3>Wallet · ${esc(cur.name)}</h3><p class="mu">Each sandbox trades with one wallet: pretend (prop) money, or your real Phantom bot wallet.</p>`;
  if(!WL)return el.innerHTML=head+(werr?`<p class="dn">${esc(werr)}</p>`:'<p class="mu">Loading…</p>')+'<div class="dact"><button id="wx">Close</button></div></div>';
- const real=WL.type==='real',r=WL.real,p=WL.prop;
+ const real=WL.type==='real',r=WL.real,p=WL.prop,account=token?'<a href="/login#account" style="color:var(--tx);margin-right:auto">Account</a>':'';
  el.innerHTML=head+`<div class="wc${real?'':' on'}"><div class="wh"><b>Prop money</b><span class="bd">PROP</span>${real?'':'<span class="act">● In use</span>'}</div>
   <div class="wm">Balance <b>${esc(solf(p.bal))}</b> · started with ${esc(solf(p.start))}</div>
   <div class="dact">${real?'<button data-use="prop" class="p">Use prop money</button>':'<button data-rst="1">Reset balance</button>'}</div></div>
-  <div class="wc${real?' on':''}"><div class="wh"><b>Real money</b><span class="bd real">REAL</span>${real?'<span class="act">● In use</span>':''}</div>
+  ${r?`<div class="wc${real?' on':''}"><div class="wh"><b>Real money</b><span class="bd real">REAL</span>${real?'<span class="act">● In use</span>':''}</div>
   ${r.address?`<div class="wm">Phantom account ${esc(shortA(r.address))} · <b>${esc(solf(r.bal))}</b></div>`:''}${r.note?`<p class="mu" style="margin:6px 0">${esc(r.note)}</p>`:''}${!real&&WL.realTaken?`<p class="mu" style="margin:6px 0">"${esc(WL.realTaken)}" is using it. Only one sandbox can trade real money for now.</p>`:''}
-  <div class="dact">${r.ready&&!real&&!WL.realTaken?'<button data-use="real" class="p">Use real money</button>':''}<button data-view="1">Connect Phantom (view only)</button></div></div>
-  ${werr?`<p class="dn">${esc(werr)}</p>`:''}<div class="dact"><button id="wx">Close</button><button data-ren="1">Rename sandbox</button>${SB.list.length>1&&!real?'<button data-del="1">Remove sandbox</button>':''}</div></div>`}
+  <div class="dact">${r.ready&&!real&&!WL.realTaken?'<button data-use="real" class="p">Use real money</button>':''}<button data-view="1">Connect Phantom (view only)</button></div></div>`:''}
+  ${werr?`<p class="dn">${esc(werr)}</p>`:''}<div class="dact">${account}<button id="wx">Close</button><button data-ren="1">Rename sandbox</button>${SB.list.length>1&&!real?'<button data-del="1">Remove sandbox</button>':''}</div></div>`}
 g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('#wmg'))return;const d=b.dataset;
  if(b.id==='wx')return closeDlg();
  if(d.view){closeDlg();return WALLET.open()}
@@ -1121,9 +1126,9 @@ g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(d.ren){const nm=SB.cur?SB.cur.name:'';dlg('Rename sandbox',`<label>Name<input id="wn2" type="text" maxlength="20" value="${esc(nm)}" autocomplete="off"></label>`,'Save',async()=>{if(await post('/sandboxes',{action:'rename',name:g('wn2').value}))load()});return}
  if(d.del){dlg('Remove this sandbox?',`<p class="mu">"${esc(SB.cur?SB.cur.name:'')}" with all its trades, balance, lessons and rules is erased from the server. Its robot looks stay in this browser only. This cannot be undone.</p>`,'Remove',async()=>{if(await post('/sandboxes',{action:'remove'}))pick('')})}});
 g('wlt').onclick=openWallets;g('wlt').dataset.srv='1';
-const setMode=async m=>{if(!key)return ask();if(await post('/mode',{mode:m}))load()};
+const setMode=async m=>{if(!key&&!token)return ask();if(await post('/mode',{mode:m}))load()};
 enable(false);
-return{rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
+return{accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
  reset:()=>dlg('Reset this prop account?','<p class="mu">All practice trades, open positions and results on the server will be erased.</p><label>Starting balance (SOL)<input id="rb" type="number" min="0.01" max="1000" step="0.1" value="'+(cfg.start||1)+'"></label>','Reset',async()=>{if(await post('/reset',{start:+g('rb').value||cfg.start||1})){lastCoin=lastTrade=null;load()}}),
  call:(p,b)=>call(p,b),online:()=>on,
  start(){on=true;document.querySelector('.note').textContent='The bot runs on your server and keeps going while this page is closed, until you pause or stop it. Pause means no new buys; open positions still follow the exit rules. Balances are in SOL, based on Jupiter quotes. In real money mode, SOL you add to or take out of the bot wallet also moves the balance line. A connected wallet is view only.';
@@ -1297,7 +1302,7 @@ async function act(fn,done){if(busy)return;busy=true;let m;try{await fn();m=['up
 b.onclick=async()=>{if(can()&&reg)await status();view()};
 return{start}})();
 S=fresh();render();
-fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(s&&s.server){SERVER.start();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
+fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
 </script>
 </body>
 </html>

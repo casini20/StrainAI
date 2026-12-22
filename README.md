@@ -17,6 +17,16 @@ The bot runs on your own server, all the time. The dashboard (served by that ser
 4. Set the startup file (`JS_FILE`) to `runner.js` and press **Start**.
 5. Open `http://IP:PORT` (your server's address) and enter the `RUNNER_KEY` once.
 
+## Accounts for other people (optional)
+Add `OWNER_USER_ID=...` to `.env` and restart. It is your own User UID (Supabase: **Authentication → Users**). Without it, only `RUNNER_KEY` gets in.
+
+- Sign in with your account or `RUNNER_KEY` to see your own sandboxes, as before.
+- Anyone else who signs in on `/login` gets up to 2 practice sandboxes with their own rules, trades, journal, lessons, rule sets and notifications. No real money.
+- The server checks this on every request. Their data is kept in the files on your server, not in Supabase.
+- There is no limit on the number of accounts. Watch the ngrok request quota and your server's memory.
+- Before going back to an older version of the server, restore your copy of `runner-state.json`: older versions do not know who owns a sandbox.
+- Tests: `node --test test/*.test.js`
+
 ## A fixed https address: ngrok (free)
 Wallets only work over `https://`, and some hosts do not let web visitors reach your port. A free ngrok account comes with one `https://` address of its own that **never changes**, and the bot can connect it to the dashboard.
 

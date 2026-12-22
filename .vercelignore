@@ -7,3 +7,8 @@ journal.js
 store.js
 push.js
 rulesets.js
+auth.js
+trader.js
+strategy.js
+shadow.js
+test
