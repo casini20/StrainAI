@@ -270,7 +270,7 @@ function welcome(user){if(!user||mine(user).length)return;let id;do{id='p'+crypt
  const x={id,user,fresh:true,name:'Sandbox 1',real,start:propStart(),cfg:{...D},off:[],mode:real?'paused':'running',auto:!real,autoAt:0,autoN:0,set:''};sbs.push(x);shareRules(x,'you');persist();console.log('new account: sandbox',id);startTrader(x)}
 let page=null;
 const server=http.createServer(async(req,res)=>{try{
- const path=req.url.split('?')[0];
+ const path=req.url.split('?')[0].replace(/(.)\/+$/,'$1');
  if((path==='/'||path==='/dashboard')&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=page.gz=page.gz||zlib.gzipSync(page.raw);head['Content-Encoding']='gzip'}res.writeHead(200,head);return res.end(out)}
  /* the public landing page */
