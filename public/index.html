@@ -239,10 +239,13 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .wbal{font-weight:300;font-size:36px;display:block;margin-top:4px}
 #wdl .dact{flex-wrap:wrap}#wdl .dact button,.dact a{white-space:nowrap}
 .dact a{margin-right:auto;align-self:center;color:var(--tx);font-size:13px}
+#me b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--up);color:#000;font-size:11px}#me svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #ntf.on{border-color:var(--up);background:transparent;color:var(--tx)}#ntf.on:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--up)}
 /* with the notification bell, the header buttons still fit one row on a phone */
 @media(max-width:640px){.top .ct{gap:6px}.top .ct .ib{padding:0 10px}.top .ct #wlt svg{display:none}#ntf.on:before{display:none}}
 @media(max-width:640px){.ct #wlt span{display:inline;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* the profile button sits in the top right corner */
+@media(max-width:640px){header.top{position:relative}header.top #me{position:absolute;top:10px;right:12px;padding:0 10px}}
 /* server */
 .lsn h4{margin:18px 0 4px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu);letter-spacing:.08em}
 .ls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln);font-size:13px}
@@ -345,6 +348,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
   <div class="ct"><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="wlt" class="ib" title="Wallets"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
+  <button id="me" class="ib" title="Account" aria-label="Account"></button>
 </header>
 <main>
 <div class="tabs"><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><div class="seg vw" id="vw" role="tablist" aria-label="View"><button data-v="dash" role="tab" class="on" aria-selected="true">Dashboard</button><button data-v="journal" role="tab" aria-selected="false">Journal</button></div></div>
@@ -1303,6 +1307,23 @@ async function act(fn,done){if(busy)return;busy=true;let m;try{await fn();m=['up
 b.onclick=async()=>{if(can()&&reg)await status();view()};
 return{start}})();
 S=fresh();render();
+/* ---- the profile button: who is signed in, the plan, and signing out ---- */
+(()=>{const b=g('me'),sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
+const stored=()=>{try{return!!(JSON.parse(localStorage.getItem('agentdesk:runner'))||{}).key}catch(e){return false}};
+const icon='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';
+let email='';
+const paint=()=>{b.innerHTML=email?'<b>'+esc(email[0].toUpperCase())+'</b>':icon;b.title=email?'Account: '+email:'Account'};paint();
+if(sb)sb.auth.onAuthStateChange((e,session)=>{email=session&&session.user.email||'';paint()});
+/* this device stops getting notifications, the sign-in and the saved server key are removed */
+async function leave(){try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
+  if(sub){await SERVER.call('/push',{action:'off',sub:sub.toJSON()}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
+ try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}
+ try{localStorage.removeItem('agentdesk:runner')}catch(e){}
+ location.href='/login'}
+b.onclick=async()=>{const key=stored();
+ if(!email&&!key){location.href='/login';return}
+ dlg('Account',`<p style="overflow-wrap:anywhere">${email?'Signed in as <b>'+esc(email)+'</b>':'Connected with the server key'}</p><p class="mu" id="mep"></p>${email?'':'<p><a href="/login" style="color:var(--tx)">Sign in with an account</a></p>'}`,'Sign out',leave);
+ try{const w=await SERVER.call('/wallets'),el=g('mep');if(el)el.textContent=w.account?'Plan: '+w.plan[0].toUpperCase()+w.plan.slice(1):'Owner account'}catch(e){}}})();
 fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
 </script>
 </body>
