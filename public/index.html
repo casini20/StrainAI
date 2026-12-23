@@ -239,6 +239,23 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .wbal{font-weight:300;font-size:36px;display:block;margin-top:4px}
 #wdl .dact{flex-wrap:wrap}#wdl .dact button,.dact a{white-space:nowrap}
 .dact a{margin-right:auto;align-self:center;color:var(--tx);font-size:13px}
+#onb{position:fixed;inset:0;z-index:200;overflow:auto;background:radial-gradient(circle at 50% 0,#14382b,#000 60%);color:#f4f4f4;display:grid;place-items:center;padding:16px}
+#onb button{font:inherit;cursor:pointer}#onb button:disabled{opacity:.45;cursor:default}
+.obx{width:100%;max-width:520px;background:#070908f2;border:1px solid #2e2e2e;border-radius:20px;padding:22px;box-shadow:0 0 80px #1fa97a33}
+.obp{height:6px;border-radius:6px;background:#1b1f1d;overflow:hidden}.obp i{display:block;height:100%;background:linear-gradient(90deg,#1fa97a,#7dffc4);transition:width .4s}
+.obh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#8a8a8a}.obh button{border:0;background:none;color:#8a8a8a;padding:6px}
+.obs{animation:obin .35s ease}@keyframes obin{from{opacity:0;transform:translateX(18px)}}
+.obs h2{margin:10px 0 4px;font-size:24px}.obs>p{margin:0 0 14px;color:#9a9a9a;font-size:14px}
+#obv{display:block;width:120px;height:120px;margin:0 auto 6px}
+.obs label{display:block;font-size:13px;margin-bottom:12px}.obs input{display:block;width:100%;margin-top:6px;background:#0c0e0d;border:1px solid #2e2e2e;border-radius:10px;color:#f4f4f4;padding:12px;font:inherit}
+.obg{display:grid;gap:8px}.obg.sk{grid-template-columns:repeat(4,minmax(0,1fr))}
+.obc{border:1px solid #2e2e2e;border-radius:12px;background:#0c0e0d;color:#f4f4f4;padding:12px;text-align:left;transition:border-color .15s,transform .15s}.obc:hover{transform:translateY(-1px)}.obc.on{border-color:#7dffc4;box-shadow:0 0 0 1px #7dffc4;background:#0f1a15}
+.sk .obc{font-size:11.5px;text-align:center;padding:10px 4px}.sk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 6px}
+.one .obc>b{display:flex;justify-content:space-between;gap:8px;font-size:15px}.one small{font-weight:400;font-size:12px;color:#7dffc4}.one .obc>span{display:block;font-size:13px;color:#9a9a9a;margin-top:2px}
+.one .obc>span.bars{float:right;display:flex;align-items:end;gap:3px;height:18px;margin:0 0 0 12px}.bars u{width:5px;background:#2e2e2e;border-radius:2px;height:7px}.bars u+u{height:12px}.bars u+u+u{height:18px}.bars u.f{background:#7dffc4}
+.obs>p.obw{margin:12px 0 0;font-size:12.5px;color:#f5cf4f}.obe{color:#ff6b81;font-size:13px;margin:8px 0 0;min-height:18px}
+.obf{display:flex;justify-content:space-between;margin-top:8px}.obf button{border:1px solid #2e2e2e;border-radius:10px;background:none;color:#f4f4f4;padding:11px 20px}.obf button.go{border:0;background:linear-gradient(100deg,#1fa97a,#7dffc4);color:#000;font-weight:700}
+@media(prefers-reduced-motion:reduce){.obs{animation:none}}
 #mew{position:relative}
 #me{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:50%;background:var(--sf2);color:var(--tx);overflow:hidden;cursor:pointer}
 #me b{display:grid;place-items:center;width:100%;height:100%;background:var(--up);color:#000;font-size:15px}#me img{width:100%;height:100%;object-fit:cover}#me svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -1328,13 +1345,60 @@ async function leave(){try{const reg=await navigator.serviceWorker.getRegistrati
  location.href='/login'}
 const close=()=>{menu.hidden=true;b.setAttribute('aria-expanded','false')};
 b.onclick=()=>{if(!menu.hidden)return close();const u=info(),key=stored();
- menu.innerHTML=(u.email?'<p><b>'+esc(u.name||'Your account')+'</b>'+esc(u.email)+'</p><a href="/profile">Profile settings</a><button type="button" id="meo">Log out</button>'
+ menu.innerHTML=(u.email?'<p><b>'+esc(u.name||'Your account')+'</b>'+esc(u.email)+'</p><a href="/profile">Profile settings</a><a href="/upgrade">Plans</a><button type="button" id="meo">Log out</button>'
   :key?'<p><b>Server key</b>Not signed in</p><a href="/login">Sign in</a><button type="button" id="meo">Log out</button>':'<a href="/login">Sign in</a>');
  menu.hidden=false;b.setAttribute('aria-expanded','true');const o=g('meo');if(o)o.onclick=leave};
 document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* "Log out" on the profile page comes here, where this device's notifications can be turned off too */
 if(location.hash==='#logout'){history.replaceState(null,'',location.pathname);setTimeout(leave,0)}})();
-fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
+/* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
+const ONB=(()=>{
+const RISKS=[['low','Low risk','Few trades','Strictest checks. Up to 5 buys a day, 2 open at once.',1],['medium','Medium risk','Some trades','Standard checks. Up to 15 buys a day, 4 open at once.',2],['high','High risk','Many trades','Looser checks. Up to 60 buys a day, 6 open at once.',3]];
+const PICK=['Original','Rookie','Sentinel','Neon Ronin','Royal Guard','Toxic','Ghost','Gold Standard'];
+let el=null,info=null,step=0,preview=false,busy=false,anim=0,err='';
+const A={name:'',skin:'Original',risk:'medium',mode:''};
+const skin=n=>SKINS.find(k=>k.n===n)||{...BASE,c:'#4da3ff'};
+const card=(on,attr,html)=>`<button type="button" class="obc${on?' on':''}" aria-pressed="${on}" ${attr}>${html}</button>`;
+function body(){
+ if(step===0)return`<h2>Meet your trading crew</h2><p>Name your sandbox and pick how your robots look.</p>
+  <canvas id="obv" width="240" height="240" aria-hidden="true"></canvas>
+  <label>Sandbox name<input id="obn" maxlength="24" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label>
+  <div class="obg sk">${PICK.map(n=>card(A.skin===n,`data-skin="${n}"`,`<i style="background:${n==='Original'?'linear-gradient(135deg,#4da3ff,#f472b6,#4ade80)':skin(n).c}"></i>${n}`)).join('')}</div>`;
+ if(step===1)return`<h2>How bold should it be?</h2><p>This sets the rules of your first sandbox. You can change them later.</p>
+  <div class="obg one">${RISKS.map(([id,t,tag,d,n])=>card(A.risk===id,`data-risk="${id}"`,`<span class="bars">${[1,2,3].map(i=>`<u class="${i<=n?'f':''}"></u>`).join('')}</span><b>${t}<small>${tag}</small></b><span>${d}</span>`)).join('')}</div>
+  <p class="obw">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
+ return`<h2>How do you want to start?</h2><p>${info.practice?'Your plan includes both.':'Your free plan trades with real money. Practice is part of Plus and Max.'}</p>
+  <div class="obg one">${card(A.mode==='practice','data-mode="practice"',`<b>Practice account<small>${info.practice?'No money at risk':'Plus or Max'}</small></b><span>Real market prices, pretend money.</span>`)}
+  ${card(A.mode==='real','data-mode="real"',`<b>Real money<small>${info.realOpen?'Starts paused':'Not open yet'}</small></b><span>${info.realOpen?'Your own bot wallet. Nothing is bought until you press Resume.':'We will let you know when real trading opens for accounts.'}</span>`)}</div>`}
+function paint(){el.innerHTML=`<div class="obx"><div class="obp" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step+1}"><i style="width:${[33,66,100][step]}%"></i></div>
+ <div class="obh"><span>Step ${step+1} of 3</span><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
+ <div class="obs">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
+ <div class="obf">${step?'<button type="button" data-back>Back</button>':'<span></span>'}<button type="button" class="go" data-next ${busy||(step===2&&!A.mode)?'disabled':''}>${step<2?'Continue':A.mode==='practice'&&!info.practice?'See plans':'Start'}</button></div></div>`}
+/* the chosen look, alive */
+function tick(t){if(!el)return;const c=g('obv');if(c){const k=A.skin==='Original'?{...BASE,m:'cyber',e:'visor',t:'antenna',c:'#4da3ff'}:skin(A.skin);NV.paint(c,k,k.c,'★',t/1000)}anim=requestAnimationFrame(tick)}
+function close(){cancelAnimationFrame(anim);el.remove();el=null;document.body.style.overflow=''}
+function wear(){if(A.skin==='Original')return;const k=skin(A.skin);for(const id of Object.keys(DEFLOOK))setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}
+async function finish(skipped){if(preview){if(!skipped&&A.mode==='practice'&&!info.practice)location.href='/upgrade';else close();return}
+ busy=true;err='';paint();
+ try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();
+  if(!skipped&&A.mode==='practice'&&!info.practice){location.href='/upgrade';return}
+  if(!skipped&&A.mode==='real'&&info.practice&&info.realOpen)await SERVER.call('/wallets',{to:'real'});
+  location.reload()}
+ catch(e){busy=false;err=e.message||'Something went wrong. Try again.';if(el)paint()}}
+function show(view,demo){info=view;preview=demo;step=0;A.name='';A.mode=view.practice?'practice':'';
+ el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Set up your account');document.body.appendChild(el);document.body.style.overflow='hidden';
+ el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
+ el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
+  if('skip'in d)return finish(true);if('back'in d){step--;err=''}else if('next'in d){if(step===2)return finish(false);step++}
+  else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else return;
+  paint()};
+ paint();anim=requestAnimationFrame(tick)}
+async function check(){const demo=location.hash==='#welcome';let v=null;
+ try{v=await SERVER.call('/onboard')}catch(e){}
+ if(demo)return show(v&&v.needed?v:{plan:'free',practice:false,realOpen:false},!(v&&v.needed));
+ if(v&&v.needed)show(v,false)}
+return{check}})();
+fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(location.hash==='#welcome'&&!(s&&s.server&&s.accounts))ONB.check();if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.accounts)ONB.check();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
 </script>
 </body>
 </html>

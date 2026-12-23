@@ -82,3 +82,20 @@ create policy "own avatar: change" on storage.objects for update to authenticate
   with check (bucket_id = 'avatars' and name = (select auth.uid())::text || '/avatar.jpg');
 create policy "own avatar: delete" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- upgrade requests from /upgrade: no payments yet, you switch the plan on in user_plans
+create table if not exists public.upgrade_requests (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  email text default (auth.jwt() ->> 'email'),
+  plan text not null check (plan in ('plus','max')),
+  requested_at timestamptz not null default now()
+);
+alter table public.upgrade_requests enable row level security;
+revoke all on public.upgrade_requests from anon, authenticated;
+grant select, insert (plan), update (plan) on public.upgrade_requests to authenticated;
+drop policy if exists "own request: read" on public.upgrade_requests;
+drop policy if exists "own request: add" on public.upgrade_requests;
+drop policy if exists "own request: change" on public.upgrade_requests;
+create policy "own request: read" on public.upgrade_requests for select to authenticated using (user_id = (select auth.uid()));
+create policy "own request: add" on public.upgrade_requests for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "own request: change" on public.upgrade_requests for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));

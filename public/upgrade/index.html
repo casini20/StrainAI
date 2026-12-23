@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans · StrainAI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 50% 0,#14382b,#000 55%) fixed #000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}a{color:#7dffc4;text-decoration:none}
+h1{text-align:center;font-size:30px;margin:22px 0 4px}.sub{text-align:center;color:#9a9a9a;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.plan{border:1px solid #2e2e2e;border-radius:18px;padding:24px;background:#070908;display:flex;flex-direction:column}.plan.top{border-color:#7dffc4;box-shadow:0 0 60px #1fa97a33}
+h2{margin:0;font-size:20px}.price{font-size:36px;font-weight:700;margin:6px 0}.price small{font-size:14px;color:#9a9a9a;font-weight:400}
+ul{padding-left:18px;margin:8px 0 20px;flex:1}
+button{border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;color:#000;background:linear-gradient(100deg,#1fa97a,#7dffc4);cursor:pointer}button:disabled{opacity:.55;cursor:default}
+.note{color:#9a9a9a;font-size:13px;text-align:center;margin-top:18px}#msg{text-align:center;color:#f5cf4f;min-height:22px}
+</style>
+</head>
+<body>
+<main>
+ <a href="/dashboard">← Dashboard</a>
+ <h1>Choose your plan</h1><p class="sub">Practice with pretend money is part of Plus and Max.</p>
+ <div class="grid">
+  <section class="plan"><h2>Plus</h2><div class="price">$9.99<small> / month</small></div>
+   <ul><li>2 sandboxes</li><li>Practice or real money</li><li>All rules, robots and skins</li></ul>
+   <button type="button" data-plan="plus">Request Plus</button></section>
+  <section class="plan top"><h2>Max</h2><div class="price">$14.99<small> / month</small></div>
+   <ul><li>5 sandboxes</li><li>Practice or real money</li><li>All rules, robots and skins</li></ul>
+   <button type="button" data-plan="max">Request Max</button></section>
+ </div>
+ <p id="msg" role="status"></p>
+ <p class="note">Online payment is not set up yet, so you are not charged now. We switch your plan on after your request.<br>Real-money trading for accounts may not be open yet.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* the publishable key is meant to be public; never put a secret key here */
+const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
+const say=t=>document.getElementById('msg').textContent=t,buttons=document.querySelectorAll('[data-plan]');
+let user=null;
+const asked=p=>say('You asked for '+(p==='max'?'Max':'Plus')+'. We will switch it on.');
+buttons.forEach(b=>b.onclick=async()=>{if(!sb){say('Could not load. Reload and try again.');return}
+ if(!user){location.href='/login#register';return}
+ buttons.forEach(x=>x.disabled=true);
+ /* one request per account: a second one changes the plan asked for */
+ let r=await sb.from('upgrade_requests').insert({plan:b.dataset.plan});
+ if(r.error&&r.error.code==='23505')r=await sb.from('upgrade_requests').update({plan:b.dataset.plan}).eq('user_id',user.id);
+ buttons.forEach(x=>x.disabled=false);
+ if(r.error)say('That did not work. Try again in a moment.');else asked(b.dataset.plan)});
+(async()=>{if(!sb)return;const{data}=await sb.auth.getSession();user=data.session&&data.session.user;if(!user)return;
+ const r=await sb.from('upgrade_requests').select('plan').maybeSingle();if(r.data)asked(r.data.plan)})();
+</script>
+</body>
+</html>
