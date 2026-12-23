@@ -472,6 +472,14 @@ async function main(){
  if(cmd)throw new Error('Unknown command: '+cmd);
  const t=await launch(c,api,{log:m=>console.log(new Date().toISOString().slice(11,19),m)});await t.done}
 
+/* A step that fails (for example "Solana RPC answered 429": asked too often) waits 2, 4, 8 ... seconds, up to its maximum,
+   before it runs again, and the same message is shown at most once a minute. A success ends the waiting. */
+function retrier(log,now=Date.now){const state=new Map(),shown=new Map();
+ return async(step,max)=>{const s=state.get(step)||{fails:0,until:0};if(now()<s.until)return;
+  try{await step();state.delete(step)}
+  catch(e){const wait=Math.min(max,2000*2**Math.min(s.fails,10));state.set(step,{fails:s.fails+1,until:now()+wait});
+   if(!(now()-shown.get(e.message)<60000)){shown.set(e.message,now());log('error: '+e.message+' · trying again more slowly (shown at most once a minute)')}}}}
+
 /* checks, one-copy lock, then the endless loop. Used by this file and by runner.js */
 async function launch(c,api,{log,control,onTrade,shadow,store}){
  need(c,['jupKey']);
@@ -485,8 +493,12 @@ async function launch(c,api,{log,control,onTrade,shadow,store}){
  let quit=false;
  /* finishes the step in hand, then lets go, so the other mode can start */
  trader.close=async()=>{quit=true;trader.retire();await trader.done;try{fs.unlinkSync(lock)}catch(e){}};
- trader.done=(async()=>{while(!quit){trader.study().catch(e=>log('could not study a loss: '+e.message));trader.sync().catch(e=>log('could not save trades: '+e.message));for(const step of[trader.manage,trader.scan,trader.mark])if(!quit)try{await step()}catch(e){log('error: '+e.message)}await sleep(500)}})();
+ const run=retrier(log);
+ trader.done=(async()=>{while(!quit){trader.study().catch(e=>log('could not study a loss: '+e.message));trader.sync().catch(e=>log('could not save trades: '+e.message));
+   /* manage sells open positions, so it never waits longer than 5 seconds */
+   for(const[step,max]of[[trader.manage,5000],[trader.scan,60000],[trader.mark,60000]])if(!quit)await run(step,max);
+   await sleep(500)}})();
  return trader}
 
-module.exports={checkAccess,need,RANGE,launch,loadEnv,readRules,settings,services,createTrader,transferTx,closeTx,strategy};
+module.exports={retrier,checkAccess,need,RANGE,launch,loadEnv,readRules,settings,services,createTrader,transferTx,closeTx,strategy};
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exit(1)});
