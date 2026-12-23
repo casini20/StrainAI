@@ -239,23 +239,47 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .wbal{font-weight:300;font-size:36px;display:block;margin-top:4px}
 #wdl .dact{flex-wrap:wrap}#wdl .dact button,.dact a{white-space:nowrap}
 .dact a{margin-right:auto;align-self:center;color:var(--tx);font-size:13px}
-#onb{position:fixed;inset:0;z-index:200;overflow:auto;background:radial-gradient(circle at 50% 0,#14382b,#000 60%);color:#f4f4f4;display:grid;place-items:center;padding:16px}
-#onb button{font:inherit;cursor:pointer}#onb button:disabled{opacity:.45;cursor:default}
-.obx{width:100%;max-width:520px;background:#070908f2;border:1px solid #2e2e2e;border-radius:20px;padding:22px;box-shadow:0 0 80px #1fa97a33}
-.obp{height:6px;border-radius:6px;background:#1b1f1d;overflow:hidden}.obp i{display:block;height:100%;background:linear-gradient(90deg,#1fa97a,#7dffc4);transition:width .4s}
-.obh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#8a8a8a}.obh button{border:0;background:none;color:#8a8a8a;padding:6px}
-.obs{animation:obin .35s ease}@keyframes obin{from{opacity:0;transform:translateX(18px)}}
-.obs h2{margin:10px 0 4px;font-size:24px}.obs>p{margin:0 0 14px;color:#9a9a9a;font-size:14px}
-#obv{display:block;width:120px;height:120px;margin:0 auto 6px}
-.obs label{display:block;font-size:13px;margin-bottom:12px}.obs input{display:block;width:100%;margin-top:6px;background:#0c0e0d;border:1px solid #2e2e2e;border-radius:10px;color:#f4f4f4;padding:12px;font:inherit}
-.obg{display:grid;gap:8px}.obg.sk{grid-template-columns:repeat(4,minmax(0,1fr))}
-.obc{border:1px solid #2e2e2e;border-radius:12px;background:#0c0e0d;color:#f4f4f4;padding:12px;text-align:left;transition:border-color .15s,transform .15s}.obc:hover{transform:translateY(-1px)}.obc.on{border-color:#7dffc4;box-shadow:0 0 0 1px #7dffc4;background:#0f1a15}
-.sk .obc{font-size:11.5px;text-align:center;padding:10px 4px}.sk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 6px}
-.one .obc>b{display:flex;justify-content:space-between;gap:8px;font-size:15px}.one small{font-weight:400;font-size:12px;color:#7dffc4}.one .obc>span{display:block;font-size:13px;color:#9a9a9a;margin-top:2px}
-.one .obc>span.bars{float:right;display:flex;align-items:end;gap:3px;height:18px;margin:0 0 0 12px}.bars u{width:5px;background:#2e2e2e;border-radius:2px;height:7px}.bars u+u{height:12px}.bars u+u+u{height:18px}.bars u.f{background:#7dffc4}
-.obs>p.obw{margin:12px 0 0;font-size:12.5px;color:#f5cf4f}.obe{color:#ff6b81;font-size:13px;margin:8px 0 0;min-height:18px}
-.obf{display:flex;justify-content:space-between;margin-top:8px}.obf button{border:1px solid #2e2e2e;border-radius:10px;background:none;color:#f4f4f4;padding:11px 20px}.obf button.go{border:0;background:linear-gradient(100deg,#1fa97a,#7dffc4);color:#000;font-weight:700}
-@media(prefers-reduced-motion:reduce){.obs{animation:none}}
+#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:16px;color:#f4f4f4;background:radial-gradient(900px 500px at 15% 0,#12463299,transparent),radial-gradient(800px 600px at 100% 100%,#2a1d5c88,transparent),#030504}
+#onb button{font:inherit;color:inherit;cursor:pointer}#onb button:disabled{opacity:.4;cursor:default}
+.obx{width:100%;max-width:940px;margin:auto}
+.ob-top{display:flex;gap:16px;align-items:center}.ob-top>button{border:0;background:none;color:#9aa;font-size:13px}
+.ob-steps{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ob-steps span{border-top:4px solid #1d2522;border-radius:2px;padding-top:6px;font-size:12px;color:#667}.ob-steps span.f{border-color:#7dffc4;color:#f4f4f4}
+.ob-body.in{animation:obin .4s ease}@keyframes obin{from{opacity:0;transform:translateY(14px)}}
+.ob-body header{text-align:center;margin:26px 0 22px}.ob-body h2{margin:0;font-size:clamp(26px,4.4vw,40px);letter-spacing:-.02em;line-height:1.15}.ob-body header p{margin:8px 0 0;color:#9aa6a1;font-size:15px}
+.ob-pick{display:grid;grid-template-columns:1fr 1.15fr;gap:16px}
+.ob-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff17;border-radius:22px;padding:18px;background:radial-gradient(circle at 50% 40%,#1c3b30,#0a0f0d 70%)}
+.ob-hero{width:min(220px,58vw);height:auto;aspect-ratio:1}.ob-stage strong{font-size:18px;margin:2px 0 14px}.ob-stage label{width:100%;font-size:12px;color:#9aa6a1}
+.ob-stage input{display:block;width:100%;margin-top:6px;background:#00000080;border:1px solid #ffffff22;border-radius:12px;color:#f4f4f4;padding:13px;font:inherit}
+.ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ob-bot{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff17;border-radius:18px;background:#0b100e;padding:8px 4px 10px;transition:transform .15s,border-color .15s}
+.ob-bot canvas{width:78px;height:78px}.ob-bot span{font-size:12px;margin-top:4px}
+.ob-bot:hover,.ob-r:hover{transform:translateY(-3px)}
+.ob-bot.on,.ob-r.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px -12px var(--c)}
+.ob-risk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ob-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ob-r{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #ffffff17;border-radius:22px;background:#0b100e;padding:22px 16px;transition:transform .15s,border-color .15s}
+.ob-tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--c)}.ob-r>b{font-size:20px;margin:6px 0 10px}
+.ob-r .bars{display:flex;align-items:flex-end;gap:5px;height:34px}.bars u{width:10px;height:12px;border-radius:3px;background:#222b27}.bars u+u{height:22px}.bars u+u+u{height:34px}.bars u.f{background:var(--c)}
+.ob-r em{font-style:normal;font-weight:700;font-size:46px;line-height:1;margin-top:16px}.ob-r>small{color:#9aa6a1;font-size:12px;margin-bottom:12px}
+.ob-line{font-size:13px;color:#b9c4bf;border-top:1px solid #ffffff12;width:100%;padding-top:9px;margin-top:9px}
+.ob-warn{text-align:center;color:#f5cf4f;font-size:13px;margin:16px 0 0}
+.ob-sell{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:stretch}
+.ob-pro,.ob-free{display:flex;flex-direction:column;border-radius:22px;padding:22px}
+.ob-pro{border:2px solid transparent;background:linear-gradient(#0c1411,#0c1411) padding-box,linear-gradient(135deg,#7dffc4,#8b7bff) border-box;box-shadow:0 20px 70px -24px #5fe0ae88}
+.ob-free{border:1px solid #ffffff17;background:#0a0d0c;color:#9aa6a1}
+.ob-lock{align-self:flex-start;display:flex;gap:6px;align-items:center;font-size:12px;color:#f5cf4f;background:#f5cf4f1a;border-radius:20px;padding:5px 11px}
+.ob-lock svg{width:14px;height:14px;flex:none}
+.ob-sell h3{margin:10px 0;font-size:22px}.ob-sell ul{list-style:none;margin:0 0 14px;padding:0;font-size:14px}.ob-sell li{padding:4px 0 4px 24px;position:relative}
+.ob-pro li:before{content:"✓";position:absolute;left:0;color:#7dffc4;font-weight:700}.ob-free li:before{content:"·";position:absolute;left:8px}
+.ob-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ob-plan{display:flex;flex-direction:column;text-align:left;border:1px solid #ffffff22;border-radius:14px;background:#00000055;padding:12px}.ob-plan.on{border-color:#7dffc4;box-shadow:0 0 0 1px #7dffc4;background:#7dffc414}
+.ob-plan span{font-size:12px;color:#b9c4bf}.ob-plan i{font-style:normal;font-size:10px;color:#05130d;background:#7dffc4;border-radius:8px;padding:1px 6px;margin-left:6px}.ob-plan b{font-size:24px}.ob-plan small{font-size:12px;font-weight:400;color:#9aa6a1}
+.ob-fine{font-size:12px;color:#8b9691;text-align:center;margin:10px 0 0}.ob-free .ob-fine{margin:auto 0 10px}
+.ob-free>button{border:1px solid #ffffff30;border-radius:12px;background:none;padding:13px}
+.obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px;text-align:center}
+.ob-foot{display:flex;justify-content:space-between;margin-top:6px}.ob-foot button{border:1px solid #ffffff22;border-radius:12px;background:none;padding:13px 26px}
+#onb button.go{border:0;border-radius:12px;background:linear-gradient(100deg,#35d39a,#7dffc4);color:#04120c;font-weight:700;padding:14px 30px}
+@media(max-width:700px){.ob-pick,.ob-sell,.ob-risk{grid-template-columns:1fr}.ob-stage{padding:12px}.ob-hero{width:150px}.ob-bot canvas{width:64px;height:64px}.ob-r{padding:16px}.ob-r em{font-size:32px;margin-top:8px}.ob-r .bars{display:none}.ob-two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ob-body.in{animation:none}}
 #mew{position:relative}
 #me{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:50%;background:var(--sf2);color:var(--tx);overflow:hidden;cursor:pointer}
 #me b{display:grid;place-items:center;width:100%;height:100%;background:var(--up);color:#000;font-size:15px}#me img{width:100%;height:100%;object-fit:cover}#me svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -1072,7 +1096,7 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  if(first)shown=equity();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
  try{await session();if(!key&&!token){status(accounts?'sign in':'enter your key');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
- catch(e){if(e.status===401){status(key?'wrong key':'sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status('server not reachable')}finally{loading=false}}
+ catch(e){if(e.status===401){status(key?'wrong key':'sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
 async function post(path,body){if(!on)return false;ver++;try{await call(path,body);return true}catch(e){tell('Not done',e.message);return false}finally{ver++}}
 function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{const mine=dirty;const ok=await post('/settings',{cfg,off:V.off});if(mine===dirty||!ok){dirty=0;load()}},400)}
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */
@@ -1353,44 +1377,62 @@ document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});doc
 if(location.hash==='#logout'){history.replaceState(null,'',location.pathname);setTimeout(leave,0)}})();
 /* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
 const ONB=(()=>{
-const RISKS=[['low','Low risk','Few trades','Strictest checks. Up to 5 buys a day, 2 open at once.',1],['medium','Medium risk','Some trades','Standard checks. Up to 15 buys a day, 4 open at once.',2],['high','High risk','Many trades','Looser checks. Up to 60 buys a day, 6 open at once.',3]];
-const PICK=['Original','Rookie','Sentinel','Neon Ronin','Royal Guard','Toxic','Ghost','Gold Standard'];
-let el=null,info=null,step=0,preview=false,busy=false,anim=0,err='';
-const A={name:'',skin:'Original',risk:'medium',mode:''};
-const skin=n=>SKINS.find(k=>k.n===n)||{...BASE,c:'#4da3ff'};
-const card=(on,attr,html)=>`<button type="button" class="obc${on?' on':''}" aria-pressed="${on}" ${attr}>${html}</button>`;
+const RISKS=[['low','Low risk','Careful','#4ade80',5,2,'Strictest checks before buying',1],['medium','Medium risk','Balanced','#4da3ff',15,4,'Standard checks before buying',2],['high','High risk','Aggressive','#ff6b81',60,6,'Looser checks, more coins get through',3]];
+const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
+const PLANS={plus:['Plus','$9.99',2],max:['Max','$14.99',5]};
+let el=null,info=null,step=0,shown=-1,preview=false,busy=false,anim=0,err='';
+const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'max'};
+const skin=n=>SKINS.find(k=>k.n===n)||SKINS[0];
+const bot=(n,size,cls)=>`<canvas class="${cls||''}" data-bot="${n}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
+const card=(on,attr,cls,html)=>`<button type="button" class="${cls}${on?' on':''}" aria-pressed="${on}" ${attr}>${html}</button>`;
+const tick$=t=>`<li>${t}</li>`;
 function body(){
- if(step===0)return`<h2>Meet your trading crew</h2><p>Name your sandbox and pick how your robots look.</p>
-  <canvas id="obv" width="240" height="240" aria-hidden="true"></canvas>
-  <label>Sandbox name<input id="obn" maxlength="24" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label>
-  <div class="obg sk">${PICK.map(n=>card(A.skin===n,`data-skin="${n}"`,`<i style="background:${n==='Original'?'linear-gradient(135deg,#4da3ff,#f472b6,#4ade80)':skin(n).c}"></i>${n}`)).join('')}</div>`;
- if(step===1)return`<h2>How bold should it be?</h2><p>This sets the rules of your first sandbox. You can change them later.</p>
-  <div class="obg one">${RISKS.map(([id,t,tag,d,n])=>card(A.risk===id,`data-risk="${id}"`,`<span class="bars">${[1,2,3].map(i=>`<u class="${i<=n?'f':''}"></u>`).join('')}</span><b>${t}<small>${tag}</small></b><span>${d}</span>`)).join('')}</div>
-  <p class="obw">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
- return`<h2>How do you want to start?</h2><p>${info.practice?'Your plan includes both.':'Your free plan trades with real money. Practice is part of Plus and Max.'}</p>
-  <div class="obg one">${card(A.mode==='practice','data-mode="practice"',`<b>Practice account<small>${info.practice?'No money at risk':'Plus or Max'}</small></b><span>Real market prices, pretend money.</span>`)}
-  ${card(A.mode==='real','data-mode="real"',`<b>Real money<small>${info.realOpen?'Starts paused':'Not open yet'}</small></b><span>${info.realOpen?'Your own bot wallet. Nothing is bought until you press Resume.':'We will let you know when real trading opens for accounts.'}</span>`)}</div>`}
-function paint(){el.innerHTML=`<div class="obx"><div class="obp" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step+1}"><i style="width:${[33,66,100][step]}%"></i></div>
- <div class="obh"><span>Step ${step+1} of 3</span><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
- <div class="obs">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
- <div class="obf">${step?'<button type="button" data-back>Back</button>':'<span></span>'}<button type="button" class="go" data-next ${busy||(step===2&&!A.mode)?'disabled':''}>${step<2?'Continue':A.mode==='practice'&&!info.practice?'See plans':'Start'}</button></div></div>`}
-/* the chosen look, alive */
-function tick(t){if(!el)return;const c=g('obv');if(c){const k=A.skin==='Original'?{...BASE,m:'cyber',e:'visor',t:'antenna',c:'#4da3ff'}:skin(A.skin);NV.paint(c,k,k.c,'★',t/1000)}anim=requestAnimationFrame(tick)}
+ if(step===0)return`<header><h2>Pick your trading robot</h2><p>Your whole crew wears this look. Change it any time.</p></header>
+  <div class="ob-pick"><div class="ob-stage">${bot(A.skin,440,'ob-hero')}<strong>${A.skin}</strong>
+   <label>Name your sandbox<input id="obn" maxlength="24" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
+  <div class="ob-bots">${PICK.map(n=>card(A.skin===n,`data-skin="${n}" style="--c:${skin(n).c}"`,'ob-bot',bot(n,160)+`<span>${n}</span>`)).join('')}</div></div>`;
+ if(step===1)return`<header><h2>How bold should it be?</h2><p>This sets the rules of your first sandbox. You can change them later.</p></header>
+  <div class="ob-risk">${RISKS.map(([id,t,tag,c,buys,open,d,n])=>card(A.risk===id,`data-risk="${id}" style="--c:${c}"`,'ob-r',`<span class="ob-tag">${tag}</span><b>${t}</b><span class="bars">${[1,2,3].map(i=>`<u class="${i<=n?'f':''}"></u>`).join('')}</span><em>${buys}</em><small>buys a day, at most</small><span class="ob-line">${open} trades open at once</span><span class="ob-line">${d}</span>`)).join('')}</div>
+  <p class="ob-warn">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
+ if(info.practice)return`<header><h2>How do you want to start?</h2><p>Your plan includes both.</p></header>
+  <div class="ob-two">${card(A.mode==='practice','data-mode="practice" style="--c:#7dffc4"','ob-r',`<span class="ob-tag">No money at risk</span><b>Practice</b><span class="ob-line">Real market prices, pretend money</span>`)}
+  ${card(A.mode==='real','data-mode="real" style="--c:#f5bd4f"','ob-r',`<span class="ob-tag">${info.realOpen?'Starts paused':'Not open yet'}</span><b>Real money</b><span class="ob-line">${info.realOpen?'Your own bot wallet. Nothing is bought until you press Resume.':'Real trading for accounts is not open yet.'}</span>`)}</div>`;
+ const p=PLANS[A.plan];
+ return`<header><h2>Test it before you risk it</h2><p>Practice lets your robots trade real market prices with pretend money.</p></header>
+  <div class="ob-sell"><section class="ob-pro"><span class="ob-lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked on Free</span>
+   <h3>Practice account</h3><ul>${['Try your rules without losing money','See how low, medium and high risk behave',`Run ${p[2]} sandboxes side by side`,'Switch to real money when you choose'].map(tick$).join('')}</ul>
+   <div class="ob-plans">${Object.entries(PLANS).map(([id,[n,price,k]])=>card(A.plan===id,`data-plan="${id}"`,'ob-plan',`<span>${n}${id==='max'?'<i>Most sandboxes</i>':''}</span><b>${price}<small>/month</small></b><span>${k} sandboxes</span>`)).join('')}</div>
+   <button type="button" class="go" data-go="practice">Unlock practice with ${p[0]}</button><p class="ob-fine">Nothing is charged today. Practice results can differ from real trading.</p></section>
+  <section class="ob-free"><h3>Free</h3><ul>${['1 sandbox','Real money only','No practice account'].map(tick$).join('')}</ul>
+   <p class="ob-fine">${info.realOpen?'Your bot starts paused and buys nothing until you press Resume.':'Real trading for accounts is not open yet.'}</p>
+   <button type="button" data-go="real">Continue on Free</button></section></div>`}
+function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
+ const foot=step<2?`<button type="button" class="go" data-next ${busy?'disabled':''}>Continue</button>`:info.practice?`<button type="button" class="go" data-next ${busy||!A.mode?'disabled':''}>Start</button>`:'<span></span>';
+ el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step+1}">${['Robot','Risk','Start'].map((n,i)=>`<span class="${i<=step?'f':''}">${n}</span>`).join('')}</div><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
+ <div class="ob-body${fresh?' in':''}">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
+ <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':'<span></span>'}${foot}</div></div>`;
+ if(fresh)el.scrollTop=0;else if(key){const b=el.querySelector(`[${key.name}="${key.value}"]`);if(b)b.focus({preventScroll:true})}draw(performance.now())}
+/* the robots, alive */
+function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const k=skin(c.dataset.bot);NV.paint(c,k,k.c,'★',t)}}
+function tick(t){if(!el)return;draw(t);anim=requestAnimationFrame(tick)}
 function close(){cancelAnimationFrame(anim);el.remove();el=null;document.body.style.overflow=''}
-function wear(){if(A.skin==='Original')return;const k=skin(A.skin);for(const id of Object.keys(DEFLOOK))setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}
-async function finish(skipped){if(preview){if(!skipped&&A.mode==='practice'&&!info.practice)location.href='/upgrade';else close();return}
+function wear(){const k=skin(A.skin);for(const id of Object.keys(DEFLOOK))setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}
+const plans=()=>'/upgrade?plan='+A.plan;
+async function finish(skipped){const sell=!skipped&&A.mode==='practice'&&!info.practice;
+ if(preview){if(sell)location.href=plans();else close();return}
  busy=true;err='';paint();
  try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();
-  if(!skipped&&A.mode==='practice'&&!info.practice){location.href='/upgrade';return}
+  if(sell){location.href=plans();return}
   if(!skipped&&A.mode==='real'&&info.practice&&info.realOpen)await SERVER.call('/wallets',{to:'real'});
   location.reload()}
  catch(e){busy=false;err=e.message||'Something went wrong. Try again.';if(el)paint()}}
-function show(view,demo){info=view;preview=demo;step=0;A.name='';A.mode=view.practice?'practice':'';
+function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.mode=view.practice?'practice':'';
  el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Set up your account');document.body.appendChild(el);document.body.style.overflow='hidden';
  el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
-  if('skip'in d)return finish(true);if('back'in d){step--;err=''}else if('next'in d){if(step===2)return finish(false);step++}
-  else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else return;
+  if('skip'in d)return finish(true);if(d.go){A.mode=d.go;return finish(false)}
+  if('back'in d){step--;err=''}else if('next'in d){if(step===2)return finish(false);step++}
+  else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.plan)A.plan=d.plan;else return;
   paint()};
  paint();anim=requestAnimationFrame(tick)}
 async function check(){const demo=location.hash==='#welcome';let v=null;

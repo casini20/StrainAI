@@ -49,6 +49,8 @@ buttons.forEach(b=>b.onclick=async()=>{if(!sb){say('Could not load. Reload and t
  if(r.error&&r.error.code==='23505')r=await sb.from('upgrade_requests').update({plan:b.dataset.plan}).eq('user_id',user.id);
  buttons.forEach(x=>x.disabled=false);
  if(r.error)say('That did not work. Try again in a moment.');else asked(b.dataset.plan)});
+const want=new URLSearchParams(location.search).get('plan');
+if(want==='plus'||want==='max')document.querySelectorAll('.plan').forEach(c=>c.classList.toggle('top',c.querySelector('button').dataset.plan===want));
 (async()=>{if(!sb)return;const{data}=await sb.auth.getSession();user=data.session&&data.session.user;if(!user)return;
  const r=await sb.from('upgrade_requests').select('plan').maybeSingle();if(r.data)asked(r.data.plan)})();
 </script>
