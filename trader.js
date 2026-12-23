@@ -36,6 +36,8 @@ function settings(env){
   prio:num('MAX_PRIORITY_FEE_LAMPORTS',1000000,0,10000000),practiceFee:num('PRACTICE_FEE_LAMPORTS',500000,0,10000000),
   jupKey:env.JUPITER_API_KEY||'',quoteEvery:mode==='real'?num('QUOTE_EVERY_MS',8000,0,60000):num('PRACTICE_QUOTE_EVERY_MS',60000,0,60000),jupGap:num('JUPITER_MIN_MS',1100,0,60000),rpc:env.SOLANA_RPC_URL||'https://api.mainnet-beta.solana.com',
   tz:(env.JOURNAL_TZ||'UTC').trim(),appId:env.PRIVY_APP_ID||'',secret:env.PRIVY_APP_SECRET||'',walletId:env.PRIVY_WALLET_ID||'',wallet:env.WALLET_ADDRESS||'',
+  /* the fee on other accounts' real trades (runner.js leaves it out for the owner's sandboxes) */
+  feeAccount:(env.FEE_REFERRAL_ACCOUNT||'').trim(),feeBps:num('FEE_BPS',50,50,255),
   signer:null};
  /* a key of its own wallet takes the place of Privy. Kept out of sight, so printing the settings cannot show it. */
  if(!journal.validTz(c.tz))throw new Error('JOURNAL_TZ is not a known time zone (example: Europe/Amsterdam)');
@@ -65,15 +67,24 @@ function inLine(key,gap,first,job){let l=lines.get(key);if(!l)lines.set(key,l={q
 async function drain(l,gap){if(l.busy)return;l.busy=true;
  while(l.q[0].length||l.q[1].length){await sleep(Math.max(0,l.last+gap-Date.now()));l.last=Date.now();(l.q[0].shift()||l.q[1].shift())()}
  l.busy=false}
+/* A Solana RPC that answers 429 is left alone for a while: 1 s, then doubling up to 30 s. All sandboxes using the same
+   address wait together, and a call is tried three times before it fails. A 429 means the request was not taken. */
+const rests=new Map();
+async function patient(url,job){let r=rests.get(url);if(!r)rests.set(url,r={until:0,step:0});
+ for(let n=1;;n++){while(r.until>Date.now())await sleep(r.until-Date.now());
+  try{const out=await job();r.step=0;return out}
+  catch(e){if(e.status!==429)throw e;
+   if(r.until<=Date.now()){r.step=Math.min(30000,r.step*2||1000);r.until=Date.now()+r.step}
+   if(n>=3)throw e}}}
 function services(c,fetchFn){
  const call=async(url,opt={},what)=>{const r=await fetchFn(url,{...opt,signal:AbortSignal.timeout(opt.ms||20000)});let j;try{j=await r.json()}catch(e){}
-  if(!r.ok||!j)throw new Error(`${what} answered ${r.status}${j&&(j.error||j.message)?': '+String(j.error&&j.error.message||j.error||j.message).slice(0,200):''}`);return j};
- const rpc=async(method,params)=>{const j=await call(c.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},'Solana RPC');
+  if(!r.ok||!j)throw Object.assign(new Error(`${what} answered ${r.status}${j&&(j.error||j.message)?': '+String(j.error&&j.error.message||j.error||j.message).slice(0,200):''}`),{status:r.status});return j};
+ const rpc=async(method,params)=>{const j=await patient(c.rpc,()=>call(c.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},'Solana RPC'));
   if(j.error)throw new Error('Solana RPC: '+String(j.error.message).slice(0,200));return j.result};
  const jup=(url,opt={})=>inLine(c.jupKey,c.jupGap,c.real,()=>call('https://api.jup.ag/swap/v2'+url,{...opt,headers:{'x-api-key':c.jupKey,...opt.headers}},'Jupiter'));
  const privy=(url,body)=>call('https://api.privy.io/v1'+url,{method:body?'POST':'GET',headers:{'privy-app-id':c.appId,Authorization:'Basic '+Buffer.from(c.appId+':'+c.secret).toString('base64'),'content-type':'application/json'},body:body&&JSON.stringify(body)},'Privy');
  return{
-  order:q=>jup('/order?'+new URLSearchParams(q)),
+  order:q=>jup('/order?'+new URLSearchParams(c.real&&c.feeAccount?{...q,referralAccount:c.feeAccount,referralFee:String(c.feeBps)}:q)),
   execute:b=>call('https://api.jup.ag/swap/v2/execute',{method:'POST',ms:60000,headers:{'x-api-key':c.jupKey,'content-type':'application/json'},body:JSON.stringify(b)},'Jupiter'), /* its own rate limit, so it does not wait behind quotes */
   sign:async tx=>{if(c.signer)return c.signer.sign(tx).tx;const j=await privy(`/wallets/${c.walletId}/rpc`,{method:'signTransaction',params:{transaction:tx,encoding:'base64'}});const s=j.data&&j.data.signed_transaction;if(!s)throw new Error('Privy returned no signed transaction');return s},
   signAndSend:async tx=>{if(c.signer){const s=c.signer.sign(tx);await rpc('sendTransaction',[s.tx,{encoding:'base64',preflightCommitment:'confirmed'}]);return s.signature}
@@ -393,9 +404,12 @@ function createTrader({c,api,feeds,dir,store=null,shadow=null,now=Date.now,log=c
  function follow(t){try{const m=misses(t,skipped());if(!m)return;
   const cost=Math.floor((S.start+S.total)*rules.sizePct/100);if(!(cost>=1000000))return;
   shadow.watch({mint:t.addr,sym:t.sym,feat:m.feat,fails:m.fails,cost,fee:c.practiceFee,liqDrop:cfg.liqDrop||0,hold:rules.hold})}catch(e){}}
- let said='',short=false,savedSeen=0;
+ let said='',short=false,savedSeen=0,emptyUntil=0;
  async function scan(){if(busy)return;busy=true;try{
-   reload();await startDay();const why=blocked();if(why){if(why!==said)log('not buying: '+why);said=why;V.chip='NOT BUYING';V.vd='not buying: '+why;return}said='';
+   reload();if(now()<emptyUntil)return;await startDay();
+   /* nothing to trade with: look again in 30 seconds, not twice a second */
+   if(c.real&&!S.dayEq&&!S.pending){emptyUntil=now()+30000;V.chip='NOT BUYING';V.vd='not buying: the wallet is empty';if(said!=='empty')log('not buying: the wallet is empty, send SOL to it');said='empty';return}
+   const why=blocked();if(why){if(why!==said)log('not buying: '+why);said=why;V.chip='NOT BUYING';V.vd='not buying: '+why;return}said='';
    const list=await candidates();
    if(!list.length){if(!queue.length){V.chip='SCANNING';V.vd='waiting for new coins'}return}
    let dirty=false;

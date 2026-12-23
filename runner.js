@@ -49,7 +49,7 @@ const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]
 const realSlot=x=>x.user?'r'+x.id:'real',slotOf=x=>x.real?realSlot(x):x.id;
 /* the settings one sandbox's trader runs with */
 async function envFor(x,real){const env={...process.env,TRADER_MODE:real?'real':'practice',TRADER_SLOT:x.id,TRADER_REAL_SLOT:realSlot(x)};
- if(!x.user)return env;
+ if(!x.user){env.FEE_REFERRAL_ACCOUNT='';return env}
  env.PHANTOM_PRIVATE_KEY='';env.PRIVY_WALLET_ID='';env.WALLET_ADDRESS='';
  if(real){const w=await accounts.wallet(x.user,()=>T.services(T.settings({...env,TRADER_MODE:'practice'}),fetch).createWallet());env.PRIVY_WALLET_ID=w.walletId;env.WALLET_ADDRESS=w.address}
  return env}
@@ -123,7 +123,7 @@ async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf
  /* opening the wallet makes it, so there is an address to send SOL to straight away */
  if(w||userReal()&&p.real)try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c)}catch(e){console.error('wallet of account',x.user,e.message);real.note='Wallet unavailable right now.'}
  const o=mine(x.user).find(y=>y.real&&y.id!==x.id);
- return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
+ return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,fee:process.env.FEE_REFERRAL_ACCOUNT?T.settings(process.env).feeBps/100:0,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
 /* a user takes SOL out of their own wallet, only while their real sandbox is not buying and holds nothing */
 const withdrawing=new Set();
 async function withdraw(user,b){if(!user)throw{code:403,msg:'Use: node trader.js withdraw (see REAL_TRADING.md).'};
