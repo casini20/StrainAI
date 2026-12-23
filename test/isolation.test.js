@@ -73,3 +73,6 @@ test('first-run setup applies the chosen rules once, to the account\'s own sandb
  assert.equal((await call('cat','/onboard',{name:'Cat box',risk:'low'})).status,200);
  const s=(await call('cat','/state')).body;assert.equal(s.sb.name,'Cat box');assert.equal(s.cfg.maxBuys,5);assert.equal(s.cfg.maxPos,2);
  assert.equal((await call('cat','/onboard',{risk:'high'})).status,409);assert.equal((await call('key','/onboard',{risk:'high'})).status,409)});
+
+test('a trailing slash added by a proxy still reaches the journal',async()=>{
+ const a=await call('cat','/journal'),b=await call('cat','/journal/');assert.equal(b.status,a.status);assert.notEqual(b.status,404)});
