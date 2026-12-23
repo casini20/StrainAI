@@ -74,7 +74,7 @@ function meter(){const v=$('pw').value;
 function eyes(b,on){$(b.dataset.for).type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')}
 function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!recovering;
  $('title').textContent=recovering?'Choose a new password':done?'You are signed in':r?'Create your account':'Welcome back';
- $('sub').textContent=recovering?'At least 8 characters':done?user.email:r?'Free forever, no subscription':'Sign in to your account';
+ $('sub').textContent=recovering?'At least 8 characters':done?user.email:r?'Free to start':'Sign in to your account';
  $('social').hidden=done||recovering;$('f').hidden=done;$('in').hidden=!done;$('swap').hidden=done||recovering;
  $('mail').hidden=recovering;$('email').required=!recovering;
  $('pwl').textContent=recovering?'New password':'Password';

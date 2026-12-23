@@ -3,7 +3,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),crypto=require('crypto'),{spawn}=require('child_process');
 const KEY='owner-key-0123456789',PORT=18700+Math.floor(Math.random()*200),BASE='http://127.0.0.1:'+PORT;
-const tok=n=>`aaa.${n}.zzz`,USERS={[tok('owner')]:'id-owner',[tok('ann')]:'id-ann',[tok('bob')]:'id-bob'};
+const tok=n=>`aaa.${n}.zzz`,USERS={[tok('owner')]:'id-owner',[tok('ann')]:'id-ann',[tok('bob')]:'id-bob',[tok('cat')]:'id-cat'};
 let fake,child,dir;
 const call=async(who,p,body)=>{const r=await fetch(BASE+p,{method:body?'POST':'GET',headers:who?{Authorization:'Bearer '+(who==='key'?KEY:tok(who))}:{},body:body&&JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}};
 const sandboxes=async who=>(await call(who,'/state')).body.sbs.map(s=>s.id);
@@ -66,3 +66,10 @@ test('notification devices belong to one account',async()=>{
  assert.equal(await on('ann'),true);assert.equal(await on('bob'),false);assert.equal(await on('key'),false);
  await call('bob','/push',{action:'off',sub:s});assert.equal(await on('ann'),true);
  assert.equal((await call('bob','/push',{action:'test',sub:s})).status,409)});
+
+test('first-run setup applies the chosen rules once, to the account\'s own sandbox',async()=>{
+ assert.equal((await call('cat','/onboard')).body.needed,true);
+ assert.equal((await call('cat','/onboard',{name:'x',risk:'extreme'})).status,400);
+ assert.equal((await call('cat','/onboard',{name:'Cat box',risk:'low'})).status,200);
+ const s=(await call('cat','/state')).body;assert.equal(s.sb.name,'Cat box');assert.equal(s.cfg.maxBuys,5);assert.equal(s.cfg.maxPos,2);
+ assert.equal((await call('cat','/onboard',{risk:'high'})).status,409);assert.equal((await call('key','/onboard',{risk:'high'})).status,409)});

@@ -59,7 +59,7 @@ function persist(){try{fs.writeFileSync(FILE+'.tmp',JSON.stringify({v:4,sandboxe
 function restore(){if(!fs.existsSync(FILE))return;
  try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));
   if(Array.isArray(d.sandboxes)){
-   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set)}));
+   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set)}));
    if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){const seen=new Set();for(const x of ok){if(x.real&&seen.has(x.user))x.real=false;if(x.real)seen.add(x.user)}sbs=ok}}
   else{ /* settings from before there were several sandboxes: the old wallets become sandboxes, only the one that was in use keeps running */
    let cfg={...D};for(const k in T.RANGE){const v=(d.cfg||{})[k];if(num(v)&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])cfg[k]=v}
@@ -255,17 +255,26 @@ const body=req=>new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length
 /* who is asking: '' for the owner, an account id for anyone else signed in, null for nobody */
 async function userOf(req){const h=req.headers.authorization||'';if(same(h,'Bearer '+KEY))return'';
  if(!OWNER||!h.startsWith('Bearer '))return null;const id=await whoIs(h.slice(7));return id===null?null:id===OWNER?'':id}
+/* first-run setup: the rule sets a new account chooses from, applied to its first sandbox */
+const RISK={low:{...RS.PRESETS.find(p=>p.id==='careful').rules,sizePct:5,maxPos:2,maxBuys:5,dayLoss:10},
+ medium:{sizePct:5,maxPos:4,maxBuys:15,dayLoss:20},
+ high:{...RS.PRESETS.find(p=>p.id==='bold').rules,sizePct:8,maxPos:6,maxBuys:60,dayLoss:35}};
+function onboardView(user){const x=user?mine(user)[0]:null,p=user?accounts.planOf(user):null;
+ return{needed:!!(x&&x.fresh),plan:p?p.name:'owner',practice:p?p.practice:true,realOpen:userReal()&&!!(p&&p.real),name:x?x.name:''}}
+function onboard(user,b){const x=user&&mine(user)[0];if(!x||!x.fresh)throw{code:409,msg:'Your sandbox is already set up.'};
+ if(!Object.prototype.hasOwnProperty.call(RISK,b.risk))throw{code:400,msg:'Choose a risk level.'};
+ const name=cleanName(b.name);if(name)x.name=name;x.cfg={...D};setRules(x,{cfg:{...x.cfg,...RISK[b.risk]}});x.auto=false;delete x.fresh;persist();return{ok:true,...onboardView(user)}}
 /* a new account starts with one practice sandbox */
 function welcome(user){if(!user||mine(user).length)return;let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
  const real=!accounts.planOf(user).practice;
- const x={id,user,name:'Sandbox 1',real,start:propStart(),cfg:{...D},off:[],mode:real?'paused':'running',auto:!real,autoAt:0,autoN:0,set:''};sbs.push(x);shareRules(x,'you');persist();console.log('new account: sandbox',id);startTrader(x)}
+ const x={id,user,fresh:true,name:'Sandbox 1',real,start:propStart(),cfg:{...D},off:[],mode:real?'paused':'running',auto:!real,autoAt:0,autoN:0,set:''};sbs.push(x);shareRules(x,'you');persist();console.log('new account: sandbox',id);startTrader(x)}
 let page=null;
 const server=http.createServer(async(req,res)=>{try{
  const path=req.url.split('?')[0];
  if((path==='/'||path==='/dashboard')&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=page.gz=page.gz||zlib.gzipSync(page.raw);head['Content-Encoding']='gzip'}res.writeHead(200,head);return res.end(out)}
  /* the public landing page */
- if(/^\/(welcome|login)\/?$/.test(path)&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
+ if(/^\/(welcome|login|profile|upgrade)\/?$/.test(path)&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});return res.end(fs.readFileSync(f))}
  if(path==='/server'&&req.method==='GET')return send(res,200,{server:true,push:true,accounts:!!OWNER});
  if(FILES[path]&&req.method==='GET'){const f=here('public'+path);if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
@@ -276,6 +285,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(user&&!await accounts.ready())return send(res,503,{error:'Plans cannot be read right now. Try again in a minute.'});
  welcome(user);
  const q=new URLSearchParams(req.url.split('?')[1]||'');
+ if(path==='/onboard'&&req.method==='GET')return send(res,200,onboardView(user));
  if(path==='/state'&&req.method==='GET')return sendState(req,res,getSb(q.get('sb'),user));
  if(path==='/wallets'&&req.method==='GET')return send(res,200,await walletInfo(getSb(q.get('sb'),user)));
  /* the journal of one sandbox: day totals, and the trades of one day */
@@ -286,6 +296,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(req.method==='POST'){const b=await body(req);
   if(path==='/rulesets'){return send(res,200,await setsAction(b,user))}
   if(path==='/unlearn'){const t=R(getSb(b.sb,user).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
+  if(path==='/onboard')return send(res,200,onboard(user,b));
   if(path==='/settings'){setRules(getSb(b.sb,user),b);return send(res,200,{ok:true})}
   if(path==='/mode'){const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
   if(path==='/withdraw')return send(res,200,await withdraw(user,b));

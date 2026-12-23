@@ -64,3 +64,38 @@ create table if not exists public.trades (
 );
 create index if not exists trades_by_day on public.trades (sandbox, run, day);
 alter table public.trades enable row level security;
+
+-- profile pictures (/profile): anyone with the link can view one; only its owner can add, change or remove it
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 262144, array['image/jpeg'])
+on conflict (id) do nothing;
+drop policy if exists "own avatar: read" on storage.objects;
+drop policy if exists "own avatar: add" on storage.objects;
+drop policy if exists "own avatar: change" on storage.objects;
+drop policy if exists "own avatar: delete" on storage.objects;
+create policy "own avatar: read" on storage.objects for select to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "own avatar: add" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and name = (select auth.uid())::text || '/avatar.jpg');
+create policy "own avatar: change" on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'avatars' and name = (select auth.uid())::text || '/avatar.jpg');
+create policy "own avatar: delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- upgrade requests from /upgrade: no payments yet, you switch the plan on in user_plans
+create table if not exists public.upgrade_requests (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  email text default (auth.jwt() ->> 'email'),
+  plan text not null check (plan in ('plus','max')),
+  requested_at timestamptz not null default now()
+);
+alter table public.upgrade_requests enable row level security;
+revoke all on public.upgrade_requests from anon, authenticated;
+grant select, insert (plan), update (plan) on public.upgrade_requests to authenticated;
+drop policy if exists "own request: read" on public.upgrade_requests;
+drop policy if exists "own request: add" on public.upgrade_requests;
+drop policy if exists "own request: change" on public.upgrade_requests;
+create policy "own request: read" on public.upgrade_requests for select to authenticated using (user_id = (select auth.uid()));
+create policy "own request: add" on public.upgrade_requests for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "own request: change" on public.upgrade_requests for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
