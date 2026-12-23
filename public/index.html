@@ -275,6 +275,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .ob-plan span{font-size:12px;color:#b9c4bf}.ob-plan i{font-style:normal;font-size:10px;color:#05130d;background:#7dffc4;border-radius:8px;padding:1px 6px;margin-left:6px}.ob-plan b{font-size:24px}.ob-plan small{font-size:12px;font-weight:400;color:#9aa6a1}
 .ob-fine{font-size:12px;color:#8b9691;text-align:center;margin:10px 0 0}.ob-free .ob-fine{margin:auto 0 10px}
 .ob-free>button{border:1px solid #ffffff30;border-radius:12px;background:none;padding:13px}
+.ob-later{margin:16px auto 0;max-width:640px;text-align:center;font-size:13px;color:#b9c4bf;background:#7dffc40f;border:1px solid #7dffc433;border-radius:12px;padding:10px 14px}.ob-later b{color:#7dffc4}
 .obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px;text-align:center}
 .ob-foot{display:flex;justify-content:space-between;margin-top:6px}.ob-foot button{border:1px solid #ffffff22;border-radius:12px;background:none;padding:13px 26px}
 #onb button.go{border:0;border-radius:12px;background:linear-gradient(100deg,#35d39a,#7dffc4);color:#04120c;font-weight:700;padding:14px 30px}
@@ -1418,7 +1419,7 @@ function body(){
 function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
  const foot=step<2?`<button type="button" class="go" data-next ${busy?'disabled':''}>Continue</button>`:info.practice?`<button type="button" class="go" data-next ${busy||!A.mode?'disabled':''}>Start</button>`:'<span></span>';
  el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step+1}">${['Robot','Risk','Start'].map((n,i)=>`<span class="${i<=step?'f':''}">${n}</span>`).join('')}</div><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
- <div class="ob-body${fresh?' in':''}">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
+ <div class="ob-body${fresh?' in':''}">${body()}</div><p class="ob-later"><b>Nothing here is final.</b> After setup, click any robot in your sandbox to change its skin or its rules, as often as you like.</p><p class="obe" role="alert">${esc(err)}</p>
  <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':'<span></span>'}${foot}</div></div>`;
  if(fresh)el.scrollTop=0;else if(key){const b=el.querySelector(`[${key.name}="${key.value}"]`);if(b)b.focus({preventScroll:true})}draw(performance.now())}
 /* the robots, alive */
