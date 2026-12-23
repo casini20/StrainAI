@@ -42,6 +42,8 @@ insert into public.user_plans (user_id, email) select id, email from auth.users 
 alter table public.plans enable row level security;
 alter table public.user_plans enable row level security;
 revoke all on public.plans, public.user_plans from anon, authenticated;
+-- the server reads them with the secret key; some projects do not give this by themselves
+grant select on public.plans, public.user_plans to service_role;
 
 -- for saving closed trades, only used if SUPABASE_URL and SUPABASE_KEY point at this project (see README.md)
 create table if not exists public.trades (
@@ -64,6 +66,7 @@ create table if not exists public.trades (
 );
 create index if not exists trades_by_day on public.trades (sandbox, run, day);
 alter table public.trades enable row level security;
+grant select, insert, update on public.trades to service_role;
 
 -- profile pictures (/profile): anyone with the link can view one; only its owner can add, change or remove it
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

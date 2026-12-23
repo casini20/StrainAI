@@ -1096,7 +1096,7 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  if(first)shown=equity();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
  try{await session();if(!key&&!token){status(accounts?'sign in':'enter your key');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
- catch(e){if(e.status===401){status(key?'wrong key':'sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status('server not reachable')}finally{loading=false}}
+ catch(e){if(e.status===401){status(key?'wrong key':'sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
 async function post(path,body){if(!on)return false;ver++;try{await call(path,body);return true}catch(e){tell('Not done',e.message);return false}finally{ver++}}
 function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{const mine=dirty;const ok=await post('/settings',{cfg,off:V.off});if(mine===dirty||!ok){dirty=0;load()}},400)}
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */
