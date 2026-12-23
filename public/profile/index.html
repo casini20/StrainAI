@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile settings · StrainAI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
+main{max-width:520px;margin:0 auto;padding:24px 16px 48px}
+a{color:#7dffc4;text-decoration:none}
+h1{font-size:26px;margin:18px 0}h2{font-size:16px;margin:0 0 4px}
+section{border:1px solid #2e2e2e;border-radius:16px;padding:22px;margin-bottom:14px;background:#070908}
+label{display:block;font-size:13px;margin:14px 0 6px}
+input{width:100%;background:#0c0e0d;border:1px solid #2e2e2e;border-radius:9px;color:#f4f4f4;padding:12px 14px;font:inherit}input:focus{outline:0;border-color:#7dffc4}input[readonly]{color:#9a9a9a}
+button{border:1px solid #2e2e2e;border-radius:9px;padding:10px 18px;font:inherit;font-weight:600;background:#111412;color:#f4f4f4;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+button.p{margin-top:18px;border:0;color:#000;background:linear-gradient(100deg,#1fa97a,#7dffc4)}
+.pic{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#pic{width:88px;height:88px;border-radius:50%;background:#3ddc97;color:#000;display:grid;place-items:center;font-size:34px;font-weight:700;overflow:hidden;flex:none}#pic img{width:100%;height:100%;object-fit:cover}
+.mu{color:#9a9a9a;font-size:13px;margin:6px 0 0}
+#msg{position:sticky;bottom:12px;text-align:center;color:#f5cf4f;min-height:22px}
+</style>
+</head>
+<body>
+<main>
+ <a href="/dashboard">← Dashboard</a>
+ <h1>Profile settings</h1>
+ <div id="all" hidden>
+  <section><h2>Profile picture</h2>
+   <div class="pic"><div id="pic" aria-hidden="true"></div>
+    <div><button type="button" id="pick">Upload picture</button> <button type="button" id="drop">Remove</button><input type="file" id="file" accept="image/*" hidden><p class="mu">It is cropped to a square. Anyone who has its link can view it.</p></div></div></section>
+  <section><h2>Your details</h2>
+   <form id="fn"><label for="name">Name</label><input id="name" maxlength="40" autocomplete="name">
+    <label for="email">Email</label><input id="email" readonly>
+    <p class="mu" id="plan" hidden></p>
+    <button class="p">Save</button></form></section>
+  <section><h2 id="pwh">Change password</h2>
+   <form id="fp"><label for="pw">New password</label><input id="pw" type="password" minlength="8" required autocomplete="new-password">
+    <label for="pw2">Repeat new password</label><input id="pw2" type="password" minlength="8" required autocomplete="new-password">
+    <button class="p">Save password</button></form></section>
+  <button type="button" id="out">Log out</button>
+ </div>
+ <p id="msg" role="status">Loading…</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* the publishable key is meant to be public; never put a secret key here. Name and picture are kept in the account's own
+   user_metadata under keys of our own, because signing in with Google overwrites full_name and avatar_url. */
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
+let user=null;
+const meta=()=>user.user_metadata||{};
+const nameOf=()=>meta().display_name??meta().full_name??'';
+const picOf=()=>{const u=meta().picture??meta().avatar_url??'';return/^https:\/\//.test(u)?u:''};
+function paint(){const u=picOf(),p=$('pic');p.textContent='';
+ if(u){const i=new Image();i.src=u;i.alt='';i.referrerPolicy='no-referrer';p.appendChild(i)}else p.textContent=(nameOf()||user.email||'?')[0].toUpperCase();
+ $('drop').hidden=!u}
+async function save(data,done){const r=await sb.auth.updateUser(data);if(r.error)throw r.error;user=r.data.user;paint();say(done)}
+async function run(job){const b=document.querySelectorAll('button');b.forEach(x=>x.disabled=true);say('');
+ try{await job()}catch(e){say(e.message||'Something went wrong. Try again.')}b.forEach(x=>x.disabled=false)}
+/* crop to a square and shrink in the browser; redrawing also drops the photo's location data */
+async function shrink(file){const img=await createImageBitmap(file).catch(()=>{throw new Error('That file is not a picture.')});
+ const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=256;
+ c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+ return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)run(async()=>{
+ const path=user.id+'/avatar.jpg',box=sb.storage.from('avatars');
+ const up=await box.upload(path,await shrink(f),{upsert:true,contentType:'image/jpeg'});if(up.error)throw up.error;
+ await save({data:{picture:box.getPublicUrl(path).data.publicUrl+'?v='+Date.now()}},'Picture saved.')})};
+$('drop').onclick=()=>run(async()=>{const r=await sb.storage.from('avatars').remove([user.id+'/avatar.jpg']);if(r.error)throw r.error;await save({data:{picture:''}},'Picture removed.')});
+$('fn').onsubmit=e=>{e.preventDefault();run(()=>save({data:{display_name:$('name').value.trim()}},'Saved.'))};
+$('fp').onsubmit=e=>{e.preventDefault();if($('pw').value!==$('pw2').value){say('The passwords are not the same.');return}
+ run(async()=>{await save({password:$('pw').value},'Password saved.');$('fp').reset()})};
+$('out').onclick=()=>{location.href='/dashboard#logout'};
+(async()=>{if(!sb){say('Could not load. Check your connection and reload.');return}
+ const{data}=await sb.auth.getSession();if(!data.session){location.replace('/login');return}
+ user=data.session.user;$('name').value=nameOf();$('email').value=user.email||'';paint();$('all').hidden=false;say('');
+ if((user.app_metadata&&user.app_metadata.providers||[]).every(p=>p!=='email'))$('pwh').textContent='Set a password';
+ /* the plan comes from the server, when it has accounts */
+ fetch('/wallets',{headers:{Authorization:'Bearer '+data.session.access_token,'ngrok-skip-browser-warning':'1'}}).then(r=>r.ok?r.json():null).then(w=>{
+  if(!w)return;$('plan').textContent=w.account?'Plan: '+w.plan[0].toUpperCase()+w.plan.slice(1):'Owner account';$('plan').hidden=false}).catch(()=>{})})();
+</script>
+</body>
+</html>
