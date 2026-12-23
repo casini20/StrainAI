@@ -267,7 +267,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
 <nav><div class="wrap">
  <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
  <div class="links"><a href="#demo">Sandbox</a><a href="#learn">AI learning</a><a href="#features">Features</a><a href="#free">Pricing</a><a href="#trust">FAQ</a></div>
- <div class="auth"><a href="/login">Log in</a><a class="btn" href="/login#register">Register for free</a></div>
+ <div class="auth"><a href="/login">Log in</a><a class="btn" href="/start">Register for free</a></div>
 </div></nav>
 
 <header id="top">
@@ -276,7 +276,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
   <div class="freetag">Free Forever. No credit card required</div>
   <h1>Trade new Solana coins with <span>rules you control.</span></h1>
   <p>StrainAI screens fresh coins around the clock and trades them through Jupiter. Start in practice mode and go live only when you decide to.</p>
-  <div class="cta"><a class="btn" href="/login#register">Register for free</a><a class="ghost" href="#demo">See the sandbox</a></div>
+  <div class="cta"><a class="btn" href="/start">Register for free</a><a class="ghost" href="#demo">See the sandbox</a></div>
  </div>
 </header>
 
@@ -298,7 +298,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
  <div class="czcard">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
   <div><h3>Make this sandbox yours</h3><p>Set the rules, style your robots and arrange the layout.</p></div>
-  <a class="btn" href="/login#register">Customize sandbox <i>→</i></a></div>
+  <a class="btn" href="/start">Customize sandbox <i>→</i></a></div>
  <div class="app"><div class="line top"><b>Sandbox <small class="in"><span id="tag"></span></small></b></div><div class="board"><div><div class="stage"><canvas id="nv" aria-label="Demo of eight trading robots around a decision maker"></canvas></div><div id="chips"></div></div><aside><div class="bal"><span>Balance</span><b id="bal"></b><em id="pl"></em><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline id="spark"/></svg></div>
  <div class="kp"><div>Open trades<b id="op"></b></div><div>Win rate<b id="wl2"></b></div></div>
  <b class="sh">Open positions</b><div id="pos"></div><b class="sh">Live feed</b><div id="feed"></div></aside></div></div>
@@ -327,7 +327,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
   <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><h3>Always on</h3><p>Runs 24/7. You do not need your own server.</p></div>
  </div>
  <h3 class="ph">Pick a rule preset</h3>
- <div class="pre"><a class="p c" href="/login"><b>Careful</b><span>Fewer trades, quicker exits.</span><div class="m">Take profit <em class="up">+30%</em><i><u style="width:50%"></u></i></div><div class="m">Stop loss <em class="dn">−10%</em><i class="r"><u style="width:50%"></u></i></div><div class="m">Coin checks <em>Stricter</em><i class="d"><s class="on"></s><s class="on"></s><s class="on"></s></i></div><span class="go">Choose Careful</span></a><a class="p n" href="/login"><b>Default</b><span>The standard starting rules.</span><div class="m">Take profit <em class="up">+40%</em><i><u style="width:67%"></u></i></div><div class="m">Stop loss <em class="dn">−15%</em><i class="r"><u style="width:75%"></u></i></div><div class="m">Coin checks <em>Standard</em><i class="d"><s class="on"></s><s class="on"></s><s class=""></s></i></div><span class="go">Choose Default</span></a><a class="p o" href="/login"><b>Bold</b><span>More trades, bigger targets.</span><div class="m">Take profit <em class="up">+60%</em><i><u style="width:100%"></u></i></div><div class="m">Stop loss <em class="dn">−20%</em><i class="r"><u style="width:100%"></u></i></div><div class="m">Coin checks <em>Looser</em><i class="d"><s class="on"></s><s class=""></s><s class=""></s></i></div><span class="go">Choose Bold</span></a></div>
+ <div class="pre"><a class="p c" href="/start?risk=low"><b>Careful</b><span>Fewer trades, quicker exits.</span><div class="m">Take profit <em class="up">+30%</em><i><u style="width:50%"></u></i></div><div class="m">Stop loss <em class="dn">−10%</em><i class="r"><u style="width:50%"></u></i></div><div class="m">Coin checks <em>Stricter</em><i class="d"><s class="on"></s><s class="on"></s><s class="on"></s></i></div><span class="go">Choose Careful</span></a><a class="p n" href="/start?risk=medium"><b>Default</b><span>The standard starting rules.</span><div class="m">Take profit <em class="up">+40%</em><i><u style="width:67%"></u></i></div><div class="m">Stop loss <em class="dn">−15%</em><i class="r"><u style="width:75%"></u></i></div><div class="m">Coin checks <em>Standard</em><i class="d"><s class="on"></s><s class="on"></s><s class=""></s></i></div><span class="go">Choose Default</span></a><a class="p o" href="/start?risk=high"><b>Bold</b><span>More trades, bigger targets.</span><div class="m">Take profit <em class="up">+60%</em><i><u style="width:100%"></u></i></div><div class="m">Stop loss <em class="dn">−20%</em><i class="r"><u style="width:100%"></u></i></div><div class="m">Coin checks <em>Looser</em><i class="d"><s class="on"></s><s class=""></s><s class=""></s></i></div><span class="go">Choose Bold</span></a></div>
  <small>The AI works from past trades. It cannot predict the next coin or guarantee a profit.</small>
 </div></section>
 
@@ -355,7 +355,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
 </div></section>
 
 <section id="free"><div class="wrap">
- <div class="freebox"><div><h2>Free <span>to start</span></h2><p>No credit card required. When you trade with real money, a small fee applies to each trade.</p><a class="btn" href="/login#register">Register for free</a></div>
+ <div class="freebox"><div><h2>Free <span>to start</span></h2><p>No credit card required. When you trade with real money, a small fee applies to each trade.</p><a class="btn" href="/start">Register for free</a></div>
  <ul><li>Automatic trading around the clock</li><li>Your own trading rules and presets</li><li>Trading journal</li><li>Real trading when you choose</li></ul></div>
 </div></section>
 

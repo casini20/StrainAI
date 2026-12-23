@@ -31,6 +31,17 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 .pw{position:relative}.pw input{padding-right:48px}
 .pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;background:none;color:#9a9a9a}.eye:hover,.eye[aria-pressed=true]{color:#7dffc4}.eye[aria-pressed=true] .slash{display:none}
 #meter{margin-top:8px;font-size:12px;color:#9a9a9a}.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}.bars i{height:4px;border-radius:4px;background:#232825}
+#verify{text-align:center}
+.mailicon{width:68px;height:68px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;color:#7dffc4;background:#1fa97a1f;border:1px solid #1fa97a66;box-shadow:0 0 32px #1fa97a40;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.to{display:inline-block;max-width:100%;margin:0 0 20px;padding:6px 14px;border:1px solid #2e2e2e;border-radius:99px;background:#0c0e0d;font-weight:600;overflow-wrap:anywhere}
+.code{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.code i{display:grid;place-items:center;height:54px;border:1px solid #2e2e2e;border-radius:9px;background:#0c0e0d;font-style:normal;font-size:24px;font-weight:700}
+.code i.full{border-color:#1fa97a}.code input:focus~i.now{border-color:#7dffc4;box-shadow:0 0 0 3px #7dffc426}
+.code input{position:absolute;inset:0;z-index:1;height:100%;opacity:0;cursor:text}
+.code.bad i{border-color:#ff6b6b;animation:shake .3s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hint{color:#9a9a9a;font-size:13px;margin:14px 0 0}
+.text{width:auto;margin:0;padding:4px;background:none;color:#7dffc4;font-weight:600}.text:disabled{color:#777;cursor:default;opacity:1}
 @media(max-width:900px){body{grid-template-columns:1fr}.show{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -48,6 +59,17 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
   <div id="again" hidden><label for="pw2">Repeat password</label><div class="pw"><input id="pw2" type="password" minlength="8" placeholder="••••••••"><button type="button" class="eye" data-for="pw2" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
   <button id="go">Sign in</button>
  </form>
+ <div id="verify" hidden>
+  <div class="mailicon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></div>
+  <span class="to" id="to"></span>
+  <form id="vf">
+   <div class="code" id="boxes"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code"></div>
+   <button id="check">Verify</button>
+  </form>
+  <p class="hint">Can't find it? Check your spam folder. If the email has a link instead of a code, open the link.</p>
+  <p class="hint">No email? <button type="button" class="text" id="resend">Send again</button></p>
+  <a class="back" href="#" id="change">Use a different email</a>
+ </div>
  <div id="in" hidden><button type="button" id="out">Sign out</button><a class="back" href="/dashboard">Open the dashboard</a></div>
  <p id="msg" role="status"></p><p class="swap" id="swap"><span id="ask">Don't have an account?</span> <a href="#register" id="other">Sign up</a></p>
 </div></main>
@@ -63,6 +85,9 @@ const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t,back=locatio
 /* read the address before the library clears it */
 const first=new URLSearchParams(location.hash.slice(1)||location.search);
 let user=null,recovering=first.get('type')==='recovery';
+/* must match Supabase: Authentication > Sign In / Providers > Email > Email OTP length */
+const CODE_LENGTH=6,WAIT=60;
+let pending=null,left=0,timer=0; /* pending: {email,type} while we wait for the emailed code */
 const sb=window.supabase&&window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function meter(){const v=$('pw').value;
@@ -72,7 +97,17 @@ function meter(){const v=$('pw').value;
  document.querySelectorAll('.bars i').forEach((b,i)=>b.style.background=i<n?['#ff6b6b','#f5a04f','#f5cf4f','#7dffc4'][n-1]:'');
  $('strength').textContent=!v?'Use 12+ characters with letters, numbers and symbols':v.length<8?'Too short: at least 8 characters':['Weak','Fair','Good','Strong'][n-1]+' password'}
 function eyes(b,on){$(b.dataset.for).type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')}
-function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!recovering;
+function boxes(){const v=$('code').value=$('code').value.replace(/\D/g,'').slice(0,CODE_LENGTH);
+ document.querySelectorAll('#boxes i').forEach((b,i)=>{b.textContent=v[i]||'';b.className=(v[i]?'full':'')+(i===Math.min(v.length,CODE_LENGTH-1)?' now':'')})}
+function cooldown(){clearInterval(timer);left=WAIT;
+ const tick=()=>{$('resend').disabled=left>0;$('resend').textContent=left>0?'Send again in '+left+'s':'Send again';if(left--<=0)clearInterval(timer)};
+ tick();timer=setInterval(tick,1000)}
+function ask(email,type){pending={email,type};$('f').reset();$('code').value='';$('boxes').classList.remove('bad');boxes();cooldown();show();$('code').focus()}
+function show(){if(pending){
+  $('title').textContent='Check your email';$('sub').textContent=pending.type==='recovery'?'Enter the code to reset your password':'Enter the code to finish signing up';
+  $('to').textContent=pending.email;$('verify').hidden=false;$('social').hidden=$('f').hidden=$('in').hidden=$('swap').hidden=true;
+  document.title='Check your email · StrainAI';return}
+ $('verify').hidden=true;const r=!recovering&&location.hash==='#register',done=!!user&&!recovering;
  $('title').textContent=recovering?'Choose a new password':done?'You are signed in':r?'Create your account':'Welcome back';
  $('sub').textContent=recovering?'At least 8 characters':done?user.email:r?'Free to start':'Sign in to your account';
  $('social').hidden=done||recovering;$('f').hidden=done;$('in').hidden=!done;$('swap').hidden=done||recovering;
@@ -85,32 +120,52 @@ function show(){const r=!recovering&&location.hash==='#register',done=!!user&&!r
 $('pw').oninput=meter;
 document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>eyes(b,$(b.dataset.for).type==='password'));
 $('f').onreset=()=>setTimeout(()=>{document.querySelectorAll('.eye').forEach(b=>eyes(b,false));meter()});
-addEventListener('hashchange',()=>{if(location.hash)say('');show()});show();
+addEventListener('hashchange',()=>{pending=null;if(location.hash)say('');show()});show();
 
 async function run(job){if(!sb){say('Could not load sign-in. Check your connection and reload.');return}
- $('go').disabled=$('google').disabled=true;say('');
+ $('go').disabled=$('google').disabled=$('check').disabled=true;say('');
  try{const{error}=await job();if(error)say(error.message)}catch(e){say('Something went wrong. Try again.')}
- $('go').disabled=$('google').disabled=false}
+ $('go').disabled=$('google').disabled=$('check').disabled=false}
 
 /* signed in and the server has accounts: on to the dashboard. /login#account stays here, to sign out. */
 let accounts=null;
 async function go(){if(!user||recovering||location.hash==='#account')return;
  accounts=accounts||fetch('/server',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(s=>!!s.accounts).catch(()=>false);
  if(await accounts&&user&&!recovering&&location.hash!=='#account')location.replace('/dashboard')}
-if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;show();go()});
+if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;if(user)pending=null;show();go()});
 if(first.get('error_description'))say(first.get('error_description'));
 
 $('google').onclick=()=>run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}));
 $('forgot').onclick=e=>{e.preventDefault();const email=$('email').value.trim();
  if(!email||!$('email').checkValidity()){say('Type your email first, then press Forgot password.');return}
- run(async()=>{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(!r.error)say('If that account exists, a reset link is on its way.');return r})};
+ run(async()=>{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(!r.error)ask(email,'recovery');return r})};
 $('out').onclick=()=>run(async()=>{const r=await sb.auth.signOut();if(!r.error)$('f').reset();return r});
 $('f').onsubmit=e=>{e.preventDefault();const email=$('email').value.trim(),password=$('pw').value,r=location.hash==='#register';
  if((r||recovering)&&password!==$('pw2').value){say('The passwords are not the same.');return}
  run(async()=>{
   if(recovering){const x=await sb.auth.updateUser({password});if(!x.error){recovering=false;$('f').reset();show();say('Password saved.');go()}return x}
-  if(r){const x=await sb.auth.signUp({email,password,options:{emailRedirectTo:back}});if(!x.error&&!x.data.session){$('f').reset();say('Check your email and open the link to finish.')}return x}
-  const x=await sb.auth.signInWithPassword({email,password});if(!x.error)$('f').reset();return x})};
+  if(r){const x=await sb.auth.signUp({email,password,options:{emailRedirectTo:back}});if(!x.error&&!x.data.session)ask(email,'signup');return x}
+  const x=await sb.auth.signInWithPassword({email,password});if(!x.error)$('f').reset();
+  /* signed up earlier but never confirmed: send a new code */
+  else if(x.error.code==='email_not_confirmed'||/not confirmed/i.test(x.error.message)){const y=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:back}});ask(email,'signup');return y}
+  return x})};
+
+for(let i=0;i<CODE_LENGTH;i++)$('boxes').appendChild(document.createElement('i'));
+$('boxes').style.setProperty('--n',CODE_LENGTH);$('code').maxLength=20; /* room for pasted spaces; boxes() trims */
+$('code').oninput=()=>{$('boxes').classList.remove('bad');say('');boxes();if($('code').value.length===CODE_LENGTH&&!$('check').disabled)$('vf').requestSubmit()};
+$('vf').onsubmit=e=>{e.preventDefault();if(!pending)return;const{email,type}=pending,token=$('code').value;
+ if(token.length<CODE_LENGTH){say('Enter all '+CODE_LENGTH+' digits.');return}
+ run(async()=>{
+  /* set before the call: signing in fires onAuthStateChange, which would otherwise go to the dashboard */
+  if(type==='recovery')recovering=true;
+  let ok=false;
+  try{const x=await sb.auth.verifyOtp({email,token,type});ok=!x.error;
+   if(ok){pending=null;show();go()}else $('boxes').classList.add('bad');return x}
+  finally{if(!ok&&type==='recovery')recovering=false}})};
+$('resend').onclick=()=>{if(!pending)return;const{email,type}=pending;
+ run(async()=>{const r=type==='recovery'?await sb.auth.resetPasswordForEmail(email,{redirectTo:back}):await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:back}});
+  if(!r.error){cooldown();say('Sent. Use the newest email.')}return r})};
+$('change').onclick=e=>{e.preventDefault();pending=null;say('');show();$('email').focus()};
 </script>
 </body>
 </html>

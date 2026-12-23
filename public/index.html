@@ -1431,12 +1431,14 @@ const plans=()=>'/upgrade?plan='+A.plan;
 async function finish(skipped){const sell=!skipped&&A.mode==='practice'&&!info.practice;
  if(preview){if(sell)location.href=plans();else close();return}
  busy=true;err='';paint();
- try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();
+ try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();try{localStorage.removeItem('strainai:start')}catch(e){}
   if(sell){location.href=plans();return}
   if(!skipped&&A.mode==='real'&&info.practice&&info.realOpen)await SERVER.call('/wallets',{to:'real'});
   location.reload()}
  catch(e){busy=false;err=e.message||'Something went wrong. Try again.';if(el)paint()}}
 function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.mode=view.practice?'practice':'';
+ /* robot and risk already chosen on /start, before signing up: go straight to the last step */
+ if(!demo)try{const s=JSON.parse(localStorage.getItem('strainai:start'));if(s&&PICK.includes(s.skin)&&RISKS.some(r=>r[0]===s.risk)){A.name=String(s.name||'').slice(0,24);A.skin=s.skin;A.risk=s.risk;step=2}}catch(e){}
  el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Set up your account');document.body.appendChild(el);document.body.style.overflow='hidden';
  el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
