@@ -1,6 +1,6 @@
 {
   "outputDirectory": "public",
-  "buildCommand": "cp public/index.html public/dashboard.html && cp public/welcome/index.html public/index.html",
+  "buildCommand": "cp public/index.html public/dashboard.html && cp public/welcome/index.html public/index.html && sed -i 's#</body>#<script src=/livefeed.js></script></body>#' public/dashboard.html",
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/server", "destination": "https://dental-finch-pouring.ngrok-free.dev/server" },
