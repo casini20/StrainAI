@@ -50,7 +50,7 @@ function need(c,keys){if(!c.signer&&keys.includes('appId')&&!c.appId&&!c.secret)
  const miss=keys.filter(k=>!c[k]).map(k=>names[k]);if(miss.length)throw new Error('Missing in .env: '+miss.join(', '))}
 
 /* trading rules, same names and ranges as the dashboard sliders; 0 switches a daily limit off */
-const RANGE={sizePct:[1,50],maxPos:[1,12],maxBuys:[0,200],dayLoss:[0,90],tp:[5,200],sl:[3,50],trail:[3,40],hold:[1,120],minLiq:[5000,100000],maxTop10:[10,80],minVol:[1,10],minScore:[20,95],maxDev:[0,30],minLp:[0,100],maxInsPct:[0,60],minDevAge:[0,30],
+const RANGE={sizePct:[1,50],maxPos:[1,12],maxBuys:[0,200],dayLoss:[0,90],tp:[5,200],sl:[3,50],trail:[3,40],hold:[1,120],maxMc:[50000,10000000],minLiq:[5000,100000],maxTop10:[10,80],minVol:[1,10],minScore:[20,95],maxDev:[0,30],minLp:[0,100],maxInsPct:[0,60],minDevAge:[0,30],
  maxTop1:[1,50],minHolders:[0,1000],maxWarns:[0,6],maxInsiders:[0,200],liqDrop:[0,80],learn:[0,1]};
 function readRules(dir,D,name='trader-settings.json'){let given={};const f=path.join(dir,name);
  if(fs.existsSync(f)){try{given=JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){throw new Error(name+' is not valid JSON')}if(!given||typeof given!=='object')throw new Error(name+' is not valid')}
@@ -383,7 +383,7 @@ function createTrader({c,api,feeds,dir,store=null,shadow=null,now=Date.now,log=c
    if(r.status>=400&&/\b429\b/.test(r.body.error||'')){slowUntil=now()+30000;queue.push(p);return null}
    if(r.status>=400){seen(p.addr);return null}
    const sf=r.body;
-   return{pool:p,sym:String(p.sym).replace(/[^A-Za-z0-9_.$-]/g,'').slice(0,11),addr:p.addr,age:Math.round((now()/1000-p.created)/60),liq:p.liq,vol:p.vol,smart:Math.min(4,Math.floor(p.buyers/8)),sent:p.buys+p.sells?p.buys/(p.buys+p.sells):.5,top1:sf.top1||0,holders:sf.holders,warns:sf.warns||0,ins:sf.ins||0,creator:sf.creator,badDev:!!(cfg.learn&&sf.creator&&LN.creators.includes(sf.creator)),devAge:sf.devAge==null?99:sf.devAge,mint:sf.mint,honey:sf.honey,devPct:sf.devPct,top10:sf.top10,dng:sf.dng||[],lp:sf.lp,insPct:sf.insPct||0,risks:sf.risks||[],buys:p.buys,sells:p.sells}}))).filter(Boolean)}
+   return{pool:p,sym:String(p.sym).replace(/[^A-Za-z0-9_.$-]/g,'').slice(0,11),addr:p.addr,age:Math.round((now()/1000-p.created)/60),mc:p.mc,liq:p.liq,vol:p.vol,smart:Math.min(4,Math.floor(p.buyers/8)),sent:p.buys+p.sells?p.buys/(p.buys+p.sells):.5,top1:sf.top1||0,holders:sf.holders,warns:sf.warns||0,ins:sf.ins||0,creator:sf.creator,badDev:!!(cfg.learn&&sf.creator&&LN.creators.includes(sf.creator)),devAge:sf.devAge==null?99:sf.devAge,mint:sf.mint,honey:sf.honey,devPct:sf.devPct,top10:sf.top10,dng:sf.dng||[],lp:sf.lp,insPct:sf.insPct||0,risks:sf.risks||[],buys:p.buys,sells:p.sells}}))).filter(Boolean)}
  function seen(a){S.seen.push(a);if(S.seen.length>5000)S.seen.splice(0,1000)}
  /* run the agents in order and remember every verdict for the dashboard; returns the index of the one that said no, or -1 */
  const gate=AGENTS.findIndex(a=>a.k==='K'),skipped=()=>c.real?[]:rules.off; /* with real money every check always runs */

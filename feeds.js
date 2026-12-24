@@ -28,7 +28,7 @@ const PAGES=[1,2,1,3];let turn=0;
 async function pools(){const j=await get(`${GT}/networks/solana/new_pools?page=${PAGES[turn++%PAGES.length]}`,14000);
  return(j.data||[]).map(p=>{const a=p.attributes,v=a.volume_usd||{},tx=(a.transactions||{}).m5||{},id=p.relationships.base_token.data.id;
   return{id:p.id,sym:symbol(a.name.split(' / ')[0]),addr:id.slice(id.indexOf('_')+1),created:Date.parse(a.pool_created_at)/1000,
-   liq:f(a.reserve_in_usd),vol:spike(v),buys:f(tx.buys),sells:f(tx.sells),buyers:f(tx.buyers)}})}
+   mc:f(a.market_cap_usd||a.fdv_usd),liq:f(a.reserve_in_usd),vol:spike(v),buys:f(tx.buys),sells:f(tx.sells),buyers:f(tx.buyers)}})}
 
 /* like api/fresh.py, with more DexScreener lists */
 /* DexScreener lists of coins, with how long each answer is reused */
@@ -47,7 +47,7 @@ async function fresh(){const got=await Promise.allSettled(LISTS.map(([path,ttl])
  const out=[],now=Date.now()/1000;
  for(const[a,p]of best){const created=f(p.pairCreatedAt)/1000;if(!created||now-created>7200)continue;
   const tx=(p.txns||{}).m5||{};
-  out.push({id:'ds_'+a,sym:symbol((p.baseToken||{}).symbol),addr:a,created,liq:liqOf(p),vol:spike(p.volume),buys:f(tx.buys),sells:f(tx.sells),
+  out.push({id:'ds_'+a,sym:symbol((p.baseToken||{}).symbol),addr:a,created,mc:f(p.marketCap||p.fdv),liq:liqOf(p),vol:spike(p.volume),buys:f(tx.buys),sells:f(tx.sells),
    buyers:f(tx.buys)})} /* DexScreener has no unique-buyer count, so buy count stands in */
  return out}
 

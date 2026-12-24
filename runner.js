@@ -15,6 +15,13 @@
 const http=require('http'),fs=require('fs'),crypto=require('crypto'),path_=require('path'),zlib=require('zlib');
 const here=f=>path_.join(__dirname,f);
 const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js'),RS=require('./rulesets.js');
+/* For the RPC address the .env file wins over a variable left behind in the system or the host's panel, and its last line
+   wins over earlier ones: a replaced key must take effect. */
+const rpcFrom=(()=>{const outside=process.env.SOLANA_RPC_URL;let lines=[];
+ try{lines=require('fs').readFileSync(here('.env'),'utf8').replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.match(/^\s*SOLANA_RPC_URL\s*=\s*(.*?)\s*$/)).filter(Boolean).map(m=>m[1].replace(/^(["'])(.*)\1$/,'$2')).filter(Boolean)}catch(e){}
+ if(!lines.length)return outside?'a variable set outside .env (system or host panel), there is no line for it in '+here('.env'):'';
+ const v=lines[lines.length-1];process.env.SOLANA_RPC_URL=v;
+ return here('.env')+(lines.length>1?' (the last of '+lines.length+' lines, delete the others)':'')+(outside&&outside!==v?' (a different value set outside .env is ignored)':'')})();
 T.loadEnv(__dirname);
 const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
@@ -337,6 +344,7 @@ async function rpcTest(){try{const u=new URL((process.env.SOLANA_RPC_URL||'').tr
 server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);
  /* only the host name: the address may hold a key */
  try{const u=(process.env.SOLANA_RPC_URL||'').trim();console.log('Solana RPC:',u?new URL(u).host:'the free public one (SOLANA_RPC_URL is not set), expect "answered 429"')}catch(e){console.log('Solana RPC: SOLANA_RPC_URL is not a valid address')}
+ if(rpcFrom)console.log('Solana RPC address read from:',rpcFrom);
  rpcTest();for(const x of[...sbs].sort((a,b)=>b.real-a.real))startTrader(x);
  const tunnel=(process.env.TUNNEL||'').trim().toLowerCase();
  if(tunnel==='cloudflare')require('./tunnel.js').start(PORT);else if(tunnel==='ngrok')require('./tunnel.js').startNgrok(PORT)});

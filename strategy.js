@@ -8,13 +8,14 @@ const scoreOf=t=>Math.min(100,Math.round(Math.min(t.smart,4)*10+Math.min(t.vol,6
 /* the coin details a trade is judged on later (rule sets, learning) */
 const featOf=t=>({liq:t.liq,lp:t.lp,top10:t.top10,top1:t.top1,devPct:t.devPct,insPct:t.insPct,ins:t.ins,holders:t.holders,warns:t.warns,devAge:t.devAge>=99?null:t.devAge,age:t.age,score:t.score!==undefined?t.score:scoreOf(t),creator:t.creator});
 /* which agent checks each rule that can be tuned (learn.js TUNE) */
-const OWNER={minLp:'R',maxWarns:'R',maxDev:'D',maxInsPct:'D',maxInsiders:'D',minDevAge:'D',minLiq:'L',maxTop10:'H',maxTop1:'H',minHolders:'H',minScore:'A'};
+const OWNER={maxMc:'S',minLp:'R',maxWarns:'R',maxDev:'D',maxInsPct:'D',maxInsiders:'D',minDevAge:'D',minLiq:'L',maxTop10:'H',maxTop1:'H',minHolders:'H',minScore:'A'};
 module.exports=function strategy(){
-const D={minLiq:20000,maxTop10:30,minVol:2,minScore:55,tp:40,sl:15,trail:10,maxPos:4,sizePct:5,hold:30,maxDev:5,minLp:90,maxInsPct:10,minDevAge:3,maxBuys:0,dayLoss:0,
+const D={maxMc:500000,minLiq:20000,maxTop10:30,minVol:2,minScore:55,tp:40,sl:15,trail:10,maxPos:4,sizePct:5,hold:30,maxDev:5,minLp:90,maxInsPct:10,minDevAge:3,maxBuys:0,dayLoss:0,
  maxTop1:10,minHolders:100,maxWarns:2,maxInsiders:20,liqDrop:30,learn:1};
 const cfg={...D};
 const AGENTS=[
- {k:'S',name:'SCOUT',desc:'fresh pairs only',run:t=>({ok:t.age<=30,note:`pair age ${t.age} min`})},
+ {k:'S',name:'SCOUT',desc:'fresh pairs, small caps',run:t=>!(t.age<=30)?{ok:false,note:`pair age ${t.age} min`}:!(t.mc>0)?{ok:false,note:'market cap unknown'}:
+  {ok:t.mc<=cfg.maxMc,note:`market cap $${fm(t.mc)}${t.mc>cfg.maxMc?` (max $${fm(cfg.maxMc)})`:`, pair age ${t.age} min`}`}},
  {k:'R',name:'RUG CHECK',desc:'authorities, LP lock, honeypot',run:t=>{const bad=!t.mint?'mint/freeze authority still active':t.honey?'RugCheck says it already rugged':t.buys>15&&t.sells===0?`${t.buys} buys but no sells (honeypot?)`:t.dng&&t.dng.length?'RugCheck danger: '+t.dng.join(', '):t.lp!=null&&t.lp<cfg.minLp?`only ${t.lp.toFixed(0)}% of LP locked or burned`:t.warns>cfg.maxWarns?`${t.warns} RugCheck warnings (max ${cfg.maxWarns})`:null;return{ok:!bad,note:bad||'authorities renounced'+(t.lp!=null?', LP '+t.lp.toFixed(0)+'% locked':'')}}},
  {k:'D',name:'DEV CHECK',desc:'dev bag, insiders, wallet age',run:t=>{const known=t.devAge!=null&&t.devAge<99,bad=t.badDev?'this creator made a coin that rugged the bot before':t.devPct>cfg.maxDev?`dev holds ${t.devPct.toFixed(1)}% (max ${cfg.maxDev}%)`:t.insPct>cfg.maxInsPct?`insiders hold ${t.insPct.toFixed(0)}% of supply`:t.ins>cfg.maxInsiders?`${t.ins} linked insider wallets (max ${cfg.maxInsiders})`:known&&t.devAge<cfg.minDevAge?`dev wallet only ${t.devAge}d old`:null;return{ok:!bad,note:bad||`dev ${t.devPct.toFixed(1)}%, insiders ${(t.insPct||0).toFixed(0)}%, wallet age ${known?t.devAge+'d':'unknown'}`}}},
  {k:'L',name:'LIQ HUNTER',desc:'enough liquidity to exit',run:t=>({ok:t.liq>=cfg.minLiq,note:`$${fm(t.liq)} liquidity`})},
@@ -27,7 +28,7 @@ const AGENTS=[
    which ones and the coin's details. A coin that fails anything else (authorities, honeypot, danger flags, a known bad creator,
    age, volume flow) returns null: no looser number would have made it a buy. Agents switched off (off) check nothing. */
 function misses(t,off=[]){const on=k=>!off.includes(k);
- if((on('S')&&!(t.age<=30))||(on('R')&&(!t.mint||t.honey||(t.buys>15&&t.sells===0)||(t.dng&&t.dng.length)))||(on('D')&&t.badDev)||(on('V')&&!(t.vol>=cfg.minVol)))return null;
+ if((on('S')&&!(t.age<=30&&t.mc>0&&t.mc<=cfg.maxMc))||(on('R')&&(!t.mint||t.honey||(t.buys>15&&t.sells===0)||(t.dng&&t.dng.length)))||(on('D')&&t.badDev)||(on('V')&&!(t.vol>=cfg.minVol)))return null;
  const feat=featOf(t),fails=[];
  for(const[k,r]of Object.entries(learn.TUNE)){if(!on(OWNER[k]))continue;const v=feat[r.f];if(has(v)&&has(cfg[k])&&(r.min?v<cfg[k]:v>cfg[k]))fails.push(k)}
  return fails.length?{fails,feat}:null}
