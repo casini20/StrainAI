@@ -5,7 +5,8 @@ const css=document.createElement('style');
 css.textContent=`
 .trader pre{display:none}
 .lfh{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
-.lf{flex:1 1 0;min-height:240px;overflow:auto}
+.lf{flex:1 1 0;min-height:240px;overflow:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.lf::-webkit-scrollbar{display:none}
 @media(max-width:1100px){.lf{flex:none;height:320px}}
 .lf .fl{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}
 .lf i{font-style:normal;font-size:10px;font-weight:700;width:44px;flex:none;text-align:center;border-radius:5px;padding:2px 0;background:#8883;color:var(--mu)}
