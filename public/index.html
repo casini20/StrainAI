@@ -1027,7 +1027,7 @@ g('run').onclick=()=>SERVER.toggle();
 g('stp').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><span>Stop</span>';
 g('stp').onclick=()=>dlg('Stop the bot?','<p class="mu">All open positions are sold and nothing new is bought until you press Resume.</p>','Stop',()=>SERVER.mode('stopped'));
 g('cust').onclick=openCustomize;g('shuf').onclick=()=>NV.resetLayout();setRun();
-const setStudio=o=>{g('studio').hidden=!o;if(o)fillSb();g('stb').classList.toggle('on',o);g('stb').setAttribute('aria-expanded',o)};
+const setStudio=o=>{g('studio').hidden=!o;if(o)setTimeout(fillSb);g('stb').classList.toggle('on',o);g('stb').setAttribute('aria-expanded',o)};
 const setMax=o=>{g('sbx').classList.toggle('max',o);document.body.style.overflow=o?'hidden':'';g('max').innerHTML=IC.full+'<span>'+(o?'Close':'Expand')+'</span>'};
 g('stb').innerHTML=IC.grid+'<span>Sandbox settings</span>';setStudio(V.open===true);g('stb').onclick=()=>{V.open=g('studio').hidden;setStudio(V.open);saveV()};
 setMax(false);g('max').onclick=()=>setMax(!g('sbx').classList.contains('max'));
