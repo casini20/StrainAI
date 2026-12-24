@@ -1092,9 +1092,9 @@ load();setInterval(()=>{if(!(NGROK&&document.hidden))load()},NGROK?300000:60000)
 /* ---- the connection to your server ---- */
 const SERVER=(()=>{
 const SK='agentdesk:runner';let SB={list:[],max:6},key='',loading=false,dirty=0,sendT=0,lastCoin=null,lastTrade=null,mode='',asked=false,ver=0,on=false;
-try{key=(JSON.parse(localStorage.getItem(SK))||{}).key||''}catch(e){}
+try{localStorage.removeItem(SK)}catch(e){} /* the server key of earlier versions */
 let ET={},calm=0; /* ETag of the last state shown, per sandbox: the server answers 304 (a few bytes) when nothing changed */
-/* signed in on /login (same browser): used when no server key was entered */
+/* signed in on /login (same browser) */
 const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
 let token='',accounts=false;
 async function session(){if(!sb||key||!accounts){token='';return}try{const{data}=await sb.auth.getSession();token=data.session?data.session.access_token:''}catch(e){token=''}}
@@ -1104,7 +1104,8 @@ async function call(path,body){await session();if(body&&body.sb===undefined)body
 const status=(t,live)=>{g('st').textContent=t;g('lv').style.animationPlayState=live?'running':'paused'};
 const tell=(title,text)=>dlg(title,'<p class="mu">'+esc(text)+'</p>','OK',()=>{});
 const enable=v=>['run','stp','rst','cust'].forEach(i=>g(i).disabled=!v);
-function ask(){asked=true;dlg('Connect to your server',(accounts?'<p class="mu"><a href="/login" style="color:var(--tx)">Sign in with your account</a></p>':'')+'<p class="mu">Enter the key from your server (RUNNER_KEY in .env). It is remembered in this browser.</p><label>Key<input id="sk" type="password" autocomplete="off"></label>','Connect',()=>{key=g('sk').value.trim();try{localStorage.setItem(SK,JSON.stringify({key}))}catch(e){}asked=false;ver++;load()})}
+function ask(){asked=true;if(accounts)dlg('Sign in','<p class="mu">Sign in with your account to see your sandboxes.</p>','Sign in',()=>{location.href='/login'});
+ else tell('Sign in not available','The server has no accounts set up yet. Add OWNER_USER_ID to its .env and restart it.')}
 /* the card beside the sandbox (under it on narrow screens): problems and the bot's own log */
 function card(b){const el=g('trader');el.hidden=false;const old=el.querySelector('pre'),top=old?old.scrollTop:0;
  el.innerHTML=`<h2>Bot · ${b.mode==='real'?'<span class="dn">REAL MONEY</span>':'practice, no money'}</h2>`+(b.error?`<p class="dn">Not running: ${esc(b.error)}</p>`:`<p class="mu">${b.pending?'Confirming '+esc(b.pending):b.waiting?'Not buying: '+esc(b.waiting):'Looking for coins'}</p>`)+(b.wallet?'<p class="mu" style="overflow-wrap:anywhere">Bot wallet: '+esc(b.wallet)+'</p>':'')+(b.log.length?`<pre>${b.log.slice().reverse().map(l=>'<span>'+esc(l)+'</span>').join('')}</pre>`:'');
@@ -1151,8 +1152,8 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
  if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
- try{await session();if(!key&&!token){status(accounts?'sign in':'enter your key');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
- catch(e){if(e.status===401){status(key?'wrong key':'sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
+ try{await session();if(!key&&!token){status('sign in');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
+ catch(e){if(e.status===401){status('sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
 async function post(path,body){if(!on)return false;ver++;try{await call(path,body);return true}catch(e){tell('Not done',e.message);return false}finally{ver++}}
 function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{const mine=dirty;const ok=await post('/settings',{cfg,off:V.off});if(mine===dirty||!ok){dirty=0;load()}},400)}
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */

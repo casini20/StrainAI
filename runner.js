@@ -2,7 +2,7 @@
 /* StrainAI server: runs the bot (trader.js) all the time, with or without a browser open, and serves the
    dashboard that shows and controls it: practice or real money, pause, stop, reset, trading rules. Needs Node 18+. No packages (TUNNEL=ngrok uses one, see package.json).
    Settings (environment variables, or a file named .env next to this file, one NAME=value per line):
-     RUNNER_KEY       a long secret; the dashboard asks for it once
+     OWNER_USER_ID    your own User UID in Supabase: the account that sees the owner's sandboxes
      JUPITER_API_KEY  the bot needs it to get prices (practice) and to trade (real). Other settings: REAL_TRADING.md
      PORT             default 8787 (SERVER_PORT, set by game-style panels such as Pterodactyl, also works)
      TUNNEL           optional https address for the dashboard: ngrok (fixed, needs NGROK_AUTHTOKEN and NGROK_DOMAIN)
@@ -26,7 +26,7 @@ T.loadEnv(__dirname);
 const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
-   for the owner, otherwise the account id. The owner signs in with that account or with RUNNER_KEY. */
+   for the owner, otherwise the account id. The owner signs in with that account. */
 const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname),USER_MAXS=20;
 /* other accounts trade real money only when you switch it on, each with its own Privy wallet, never yours */
 const userReal=()=>process.env.USER_REAL_TRADING==='1'&&!!(process.env.PRIVY_APP_ID&&process.env.PRIVY_APP_SECRET);
@@ -34,7 +34,9 @@ const NOT_OPEN='Real money is not open yet for accounts.';
 /* skipped coins, followed to see what a buy would have made (shadow.js); SHADOW=0 turns it off */
 const shadow=process.env.SHADOW==='0'?null:require('./shadow.js')({feeds,store:data,dir:__dirname,max:Number(process.env.SHADOW_MAX)||25,costPct:process.env.SHADOW_COST_PCT!==undefined&&isFinite(Number(process.env.SHADOW_COST_PCT))?Math.min(20,Math.max(0,Number(process.env.SHADOW_COST_PCT))):3}); /* every closed trade with the details of its coin: what the rule sets are judged on */
 const KEY=process.env.RUNNER_KEY||'',PORT=+(process.env.SERVER_PORT||process.env.PORT)||8787,FILE=process.env.STATE_FILE||here('runner-state.json'),PAGE=here('public/index.html');
-if(KEY.length<16){console.error('Set RUNNER_KEY to a secret of at least 16 characters.');process.exit(1)}
+/* RUNNER_KEY is optional: the owner signs in with the account named in OWNER_USER_ID */
+if(KEY&&KEY.length<16){console.error('RUNNER_KEY must be at least 16 characters, or remove it.');process.exit(1)}
+if(!KEY&&!OWNER){console.error('Set OWNER_USER_ID in .env to your own User UID (Supabase: Authentication, Users), or nobody can sign in as the owner.');process.exit(1)}
 
 const{D,AGENTS}=strategy();
 /* Sandboxes: each is its own bot with its own wallet (prop money or the real Phantom wallet), trading rules, lessons and results.
@@ -273,7 +275,7 @@ const send=(res,code,obj,req)=>{let b=obj?JSON.stringify(obj):'';const head={'Co
  if(req&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){b=zlib.gzipSync(b,{level:1});head['Content-Encoding']='gzip'}res.writeHead(code,head);res.end(b)};
 const body=req=>new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>1e5){no({code:413,msg:'Too much data.'});req.destroy()}else s+=c});req.on('end',()=>{try{ok(JSON.parse(s||'{}'))}catch(e){no({code:400,msg:'Invalid request.'})}});req.on('error',no)});
 /* who is asking: '' for the owner, an account id for anyone else signed in, null for nobody */
-async function userOf(req){const h=req.headers.authorization||'';if(same(h,'Bearer '+KEY))return'';
+async function userOf(req){const h=req.headers.authorization||'';if(KEY&&same(h,'Bearer '+KEY))return'';
  if(!OWNER||!h.startsWith('Bearer '))return null;const id=await whoIs(h.slice(7));return id===null?null:id===OWNER?'':id}
 /* first-run setup: the rule sets a new account chooses from, applied to its first sandbox */
 const RISK={low:{...RS.PRESETS.find(p=>p.id==='careful').rules,sizePct:5,maxPos:2,maxBuys:5,dayLoss:10},

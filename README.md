@@ -11,16 +11,16 @@ The bot runs on your own server, all the time. The dashboard (served by that ser
 2. Get a Jupiter API key at https://developers.jup.ag/portal
 3. Next to `runner.js`, create a file named `.env`:
 
-       RUNNER_KEY=put-a-long-secret-of-at-least-16-characters-here
+       OWNER_USER_ID=your-own-user-uid   (Supabase: Authentication, Users)
        JUPITER_API_KEY=your-jupiter-key
 
 4. Set the startup file (`JS_FILE`) to `runner.js` and press **Start**.
-5. Open `http://IP:PORT` (your server's address) and enter the `RUNNER_KEY` once.
+5. Open `http://IP:PORT` (your server's address) and sign in with that account.
 
 ## Accounts for other people (optional)
-Add `OWNER_USER_ID=...` to `.env` and restart. It is your own User UID (Supabase: **Authentication → Users**). Without it, only `RUNNER_KEY` gets in.
+`OWNER_USER_ID` decides which account is yours.
 
-- Sign in with your account or `RUNNER_KEY` to see your own sandboxes, as before.
+- Sign in with your account to see your own sandboxes, as before.
 - Anyone else who signs in on `/login` gets sandboxes by plan, with their own rules, trades, journal, lessons, rule sets and notifications. The server checks this on every request.
 
 | Plan | Sandboxes | Money |
