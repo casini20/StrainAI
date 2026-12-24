@@ -360,23 +360,46 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
 </div></section>
 
 <section id="trust"><div class="wrap">
- <h2>Questions <span>and answers</span></h2>
- <div class="qg"><h3>Getting started</h3><div>
-  <details><summary>What is StrainAI?</summary><p>A trading bot for new Solana coins. Eight robots check each coin, and it only buys when all of them agree.</p></details>
-  <details><summary>Can I practise first?</summary><p>Yes. Practice mode trades with pretend SOL, not your money.</p></details>
-  <details><summary>Is it really free?</summary><p>The free plan has no subscription; Plus and Max are monthly. Real-money trades carry a small fee each, and network costs apply.</p></details>
- </div></div>
- <div class="qg"><h3>Rules and learning</h3><div>
-  <details><summary>Do I set the rules?</summary><p>Yes. Pick a preset or set your own numbers.</p></details>
-  <details><summary>How does it learn from losses?</summary><p>After a loss it studies the coin again. If it was a rug pull, it can tighten the rule that let the coin in.</p></details>
-  <details><summary>Can it change rules by itself?</summary><p>Yes. It can switch to rules that tested better on past trades. With real money this is off unless you turn it on.</p></details>
- </div></div>
- <div class="qg"><h3>Risk and safety</h3><div>
-  <details><summary>Can I lose money?</summary><p>Yes, if you trade with real money. You can lose everything you put in.</p></details>
-  <details><summary>Are practice results the same as real ones?</summary><p>They are close. Practice uses market quotes, including price impact, and charges an assumed network fee. It cannot copy failed transactions or a price moving between quote and trade, so real results can be worse.</p></details>
-  <details><summary>Can rug checks catch every scam?</summary><p>No. A scam can look like a good coin.</p></details>
- </div></div>
- <p class="risk"><b>Risk warning.</b> Meme coins are extremely volatile and many go to zero. You can lose all the money you put in. Rug checks cannot catch every scam. StrainAI is software, not financial advice. Only trade with money you can afford to lose.</p>
+<style>
+.fq{display:grid;grid-template-columns:300px 1fr;gap:64px;align-items:start}
+.fq-side{position:sticky;top:96px}
+.fq-side h2{margin-bottom:16px}
+.fq-side p{margin:0 0 22px;color:var(--mu);font-size:15px}
+.fq h3{margin:40px 0 8px;font-size:14px;font-weight:600;color:var(--ac)}
+.fq h3:first-child{margin-top:0}
+.fq details{padding:0;border-top:1px solid var(--ln2)}
+.fq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;list-style:none;font-size:20px;line-height:1.35;color:#c9c9c9;transition:color .2s}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary:hover,.fq [open] summary{color:var(--tx)}
+.fq summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.fq summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--ln2);display:grid;place-items:center;font-weight:400;color:var(--ac);transition:.2s}
+.fq [open] summary::after{content:"−";background:var(--ac);border-color:var(--ac);color:#000}
+.fq details p{margin:-4px 0 22px;max-width:560px;font-size:15px;color:var(--mu)}
+.fq-risk{margin:56px 0 0}
+@media(max-width:820px){.fq{grid-template-columns:1fr;gap:32px}.fq-side{position:static}.fq summary{font-size:17px;padding:16px 0}}
+</style>
+<div class="fq">
+ <div class="fq-side">
+  <h2>Questions and answers</h2>
+  <p>The quickest way to get a feel for it is to try your rules in practice mode, with no real money.</p>
+  <a class="btn" href="/start">Register for free</a>
+ </div>
+ <div>
+  <h3>Money and risk</h3>
+  <details name="faq"><summary>Can I lose money?</summary><p>Yes, if you trade with real money. You can lose everything you put in.</p></details>
+  <details name="faq"><summary>Is it really free?</summary><p>The free plan has no subscription. Plus and Max are monthly. Real-money trades carry a small fee each, and network costs apply.</p></details>
+  <details name="faq"><summary>Can rug checks catch every scam?</summary><p>No. A scam can look like a good coin.</p></details>
+  <h3>Getting started</h3>
+  <details name="faq"><summary>What is StrainAI?</summary><p>A trading bot for new Solana coins. Eight robots check each coin, and it only buys when all of them agree.</p></details>
+  <details name="faq"><summary>Can I practise first?</summary><p>Yes. Practice mode trades with pretend SOL, not your money.</p></details>
+  <details name="faq"><summary>Are practice results the same as real ones?</summary><p>They are close. Practice uses market quotes, including price impact, and charges an assumed network fee. It cannot copy failed transactions or a price moving between quote and trade, so real results can be worse.</p></details>
+  <h3>Rules and learning</h3>
+  <details name="faq"><summary>Do I set the rules?</summary><p>Yes. Pick a preset or set your own numbers.</p></details>
+  <details name="faq"><summary>How does it learn from losses?</summary><p>After a loss it studies the coin again. If it was a rug pull, it can tighten the rule that let the coin in.</p></details>
+  <details name="faq"><summary>Can it change rules by itself?</summary><p>Yes. It can switch to rules that tested better on past trades. With real money this is off unless you turn it on.</p></details>
+ </div>
+</div>
+<p class="risk fq-risk"><b>Risk warning.</b> Meme coins are extremely volatile and many go to zero. You can lose all the money you put in. Rug checks cannot catch every scam. StrainAI is software, not financial advice. Only trade with money you can afford to lose.</p>
 </div></section>
 
 <footer><div class="wrap">
