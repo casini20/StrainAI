@@ -119,9 +119,11 @@ async function realWallet(){if(Date.now()-realInfo.at<15000&&realInfo.v)return r
  catch(e){r.note='Real money is not set up: '+e.message}
  realInfo={at:Date.now(),v:r};return r}
 const balanceOf=async c=>(await Promise.race([T.services(c,fetch).balance(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000).unref())]))/1e9;
+const lastBal=new Map(); /* per wallet: shown when the RPC cannot be asked right now */
 async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf(x.user),real={type:'real',address:w?w.address:'',bal:null,ready:userReal()&&p.real,note:userReal()?'':NOT_OPEN};
  /* opening the wallet makes it, so there is an address to send SOL to straight away */
- if(w||userReal()&&p.real)try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c)}catch(e){console.error('wallet of account',x.user,e.message);real.note='Wallet unavailable right now.'}
+ if(w||userReal()&&p.real)try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c);lastBal.set(c.wallet,real.bal)}catch(e){console.error('wallet of account',x.user,e.message);const old=lastBal.get(real.address);if(old!==undefined)real.bal=old;
+   real.note=!real.address?'Wallet unavailable right now.':old!==undefined?'Solana is busy, this is the last balance read.':'Solana is busy, the balance cannot be read right now.'}
  const o=mine(x.user).find(y=>y.real&&y.id!==x.id);
  return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,fee:process.env.FEE_REFERRAL_ACCOUNT?T.settings(process.env).feeBps/100:0,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
 /* a deposit: the unsigned transfer from the user's own wallet to their bot wallet. The user's wallet app signs and sends
@@ -327,6 +329,8 @@ persist();
 {const n=data.backfill();if(n)console.log('rule sets: collected',n,'earlier trades from the state files, now',data.count(),'in trader-data.json')}
 setInterval(autoPickAll,300000).unref();setTimeout(autoPickAll,120000).unref();
 for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader){r.trader.save();r.trader.saveView(true)}if(shadow)shadow.close();data.save();process.exit(0)});
-server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);for(const x of[...sbs].sort((a,b)=>b.real-a.real))startTrader(x);
+server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);
+ /* only the host name: the address may hold a key */
+ try{const u=(process.env.SOLANA_RPC_URL||'').trim();console.log('Solana RPC:',u?new URL(u).host:'the free public one (SOLANA_RPC_URL is not set), expect "answered 429"')}catch(e){console.log('Solana RPC: SOLANA_RPC_URL is not a valid address')}for(const x of[...sbs].sort((a,b)=>b.real-a.real))startTrader(x);
  const tunnel=(process.env.TUNNEL||'').trim().toLowerCase();
  if(tunnel==='cloudflare')require('./tunnel.js').start(PORT);else if(tunnel==='ngrok')require('./tunnel.js').startNgrok(PORT)});

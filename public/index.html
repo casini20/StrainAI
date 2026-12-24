@@ -346,6 +346,7 @@ header #chip,header .bd{display:none}
 .madr{display:flex;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:12px;padding:8px 8px 8px 12px}.madr code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:11.5px}
 #mny .madr input{flex:1;min-width:0;border:0;background:none;margin:0;padding:6px 0}
 .mbal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}.mbal b{font-size:16px}
+#mny .mwal button.on{border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx)}
 #mny .mgo{background:var(--tx);color:var(--sf);font-weight:600;padding:13px;font-size:14px}
 .mmsg{margin:0;font-size:13px}.mload{display:flex;align-items:center;gap:10px;padding:34px 0;justify-content:center;opacity:.7}
 .mload i{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mspin .7s linear infinite}@keyframes mspin{to{transform:rotate(360deg)}}
@@ -1214,7 +1215,7 @@ const DEPOSIT=(()=>{
  return{list:usable,send,last}})();
 /* ---- one window for money in and out. It opens at once; the balance fills in when the server answers. ---- */
 const CASH=(()=>{
- let tab='dep',info=null,of=null,at=0,waiting=null,amt='',all=false,to='',edit=false,msg='',good=false,busy=false;
+ let tab='dep',info=null,of=null,at=0,waiting=null,amt='',all=false,sel=0,to='',edit=false,msg='',good=false,busy=false;
  const floor=n=>Math.floor(n*1e6)/1e6,have=()=>info&&info.real&&info.real.bal!=null?info.real.bal:null,free=()=>have()==null?null:Math.max(0,floor(have()-0.000005));
  function fetchInfo(force){const id=SBID;if(!force&&of===id&&Date.now()-at<15000)return;if(waiting===id)return;waiting=id;
   call('/wallets').then(w=>{if(id!==SBID)return;info=w;of=id;at=Date.now()},e=>{msg=e.message;good=false}).finally(()=>{waiting=null;paint()})}
@@ -1223,12 +1224,12 @@ const CASH=(()=>{
  const field=()=>`<div class="mamt"><input id="mam" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount in SOL" value="${esc(amt)}"><span>SOL</span></div>`;
  function depositView(){const r=info.real,list=DEPOSIT.list();
   return field()+chips([['0.05','0.05'],['0.1','0.1'],['0.5','0.5'],['1','1']],'data-q')
-   +`<p class="mlab">Pay with a wallet app</p>`+(list.length?`<div class="mwal">${list.map((w,i)=>`<button type="button" data-pay="${i}" ${busy?'disabled':''}>${/^data:image\//.test(w.icon||'')?`<img src="${esc(w.icon)}" alt="">`:''}${esc(w.name)}</button>`).join('')}</div>`:'<p class="mu">No wallet app found in this browser. Use the address below.</p>')
+   +`<p class="mlab">Pay with a wallet app</p>`+(list.length?`<div class="mwal">${list.map((w,i)=>`<button type="button" data-sel="${i}" class="${i===sel?'on':''}" aria-pressed="${i===sel}">${/^data:image\//.test(w.icon||'')?`<img src="${esc(w.icon)}" alt="">`:''}${esc(w.name)}</button>`).join('')}</div><button type="button" class="mgo" data-pay="1" ${busy?'disabled':''}>${busy?'Waiting for your wallet…':'Send'}</button>`:'<p class="mu">No wallet app found in this browser. Use the address below.</p>')
    +`<p class="mlab">Or send from any wallet or exchange</p><div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div><p class="mhint">Send only SOL, on the Solana network.</p>`}
  function withdrawView(){const known=DEPOSIT.last();if(!to&&!edit)to=known;
-  return`<div class="mbal"><span>Available to withdraw</span><b>${free()==null?'loading…':esc(solf(free()))}</b></div>`+field()+chips([[10,'10%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']],'data-pc')
+  return`<div class="mbal"><span>Available to withdraw</span><b>${free()==null?'unavailable':esc(solf(free()))}</b></div>`+field()+chips([[10,'10%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']],'data-pc')
    +`<p class="mlab">To</p>`+(!edit&&known&&to===known?`<div class="madr"><code>${esc(known)}</code><button type="button" data-edit="1">Change</button></div><p class="mhint">The wallet you last deposited from.</p>`:`<div class="madr"><input id="mto" type="text" autocomplete="off" placeholder="Solana address" value="${esc(to)}">${known?'<button type="button" data-last="1">Use last</button>':''}</div>`)
-   +`<button type="button" class="mgo" data-send="1" ${busy?'disabled':''}>${busy?'Sending…':'Withdraw'}</button><p class="mhint">The bot must be stopped first.</p>${mode==='running'?'<button type="button" class="mstop" data-stop="1">Stop the bot and sell all positions</button>':''}`}
+   +`<button type="button" class="mgo" data-send="1" ${busy?'disabled':''}>${busy?'Sending…':'Send'}</button><p class="mhint">The bot must be stopped first.</p>${mode==='running'?'<button type="button" class="mstop" data-stop="1">Stop the bot and sell all positions</button>':''}`}
  function body(){if(!(SB.cur&&SB.cur.real))return'<p class="mu">This sandbox is in practice mode and holds no real SOL.</p><button type="button" class="mgo" data-live="1">Go live</button>';
   if(!info||of!==SBID)return'<div class="mload"><i></i> Loading your wallet…</div>';
   const r=info.real;if(!r||!r.address)return`<p class="mu">${esc((r&&r.note)||'No wallet yet.')}</p>`;
@@ -1240,7 +1241,7 @@ const CASH=(()=>{
   if(keep&&g(keep))g(keep).focus()}
  const say=(t,ok)=>{msg=t;good=!!ok;paint()};
  function open(t){if(!key&&!token)return ask();tab=t||'dep';amt='';all=false;to='';edit=false;msg='';g('dlgb').innerHTML='<div id="mny"></div>';showDlg();paint();fetchInfo(true)}
- async function pay(i){const w=DEPOSIT.list()[i],n=Number(amt.replace(',','.'));if(!(n>=0.01))return say('Enter at least 0.01 SOL.');
+ async function pay(i){const list=DEPOSIT.list(),w=list[i]||list[0],n=Number(amt.replace(',','.'));if(!(n>=0.01))return say('Enter at least 0.01 SOL.');
   busy=true;say('Approve the transfer in '+w.name+'…',true);
   try{await DEPOSIT.send(w,n);busy=false;amt='';at=0;say('Deposit sent. It shows once Solana confirms it.',true);setTimeout(()=>fetchInfo(true),5000)}
   catch(e){busy=false;say(e.message||'The wallet did not send it.')}}
@@ -1256,7 +1257,8 @@ const CASH=(()=>{
   if(d.edit){edit=true;to='';paint();return g('mto').focus()}
   if(d.last){edit=false;to=DEPOSIT.last();return paint()}
   if(d.copy)return navigator.clipboard&&navigator.clipboard.writeText(info.real.address).then(()=>{b.textContent='Copied'},()=>{});
-  if(d.pay)return pay(+d.pay);if(d.send)return withdraw();
+  if(d.sel){sel=+d.sel;return paint()}
+  if(d.pay)return pay(sel);if(d.send)return withdraw();
   if(d.stop){setMode('stopped');return say('Stopping. Withdraw once all positions are sold.',true)}
   if(d.live)return openWallets()});
  g('dlgb').addEventListener('input',e=>{if(e.target.id==='mam'){amt=e.target.value;all=false}if(e.target.id==='mto')to=e.target.value});
