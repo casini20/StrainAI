@@ -124,6 +124,17 @@ async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf
  if(w||userReal()&&p.real)try{const c=T.settings(await envFor(x,true));real.address=c.wallet;real.bal=await balanceOf(c)}catch(e){console.error('wallet of account',x.user,e.message);real.note='Wallet unavailable right now.'}
  const o=mine(x.user).find(y=>y.real&&y.id!==x.id);
  return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,fee:process.env.FEE_REFERRAL_ACCOUNT?T.settings(process.env).feeBps/100:0,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
+/* a deposit: the unsigned transfer from the user's own wallet to their bot wallet. The user's wallet app signs and sends
+   it, so the server never gets a key of theirs. */
+async function deposit(user,b){if(!user)throw{code:403,msg:'Send SOL to your bot wallet from Phantom.'};
+ if(!userReal()||!accounts.planOf(user).real)throw{code:403,msg:NOT_OPEN};
+ const from=String(b.from||''),l=Math.round(Number(b.amount)*1e9);
+ if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(from))throw{code:400,msg:'That is not a Solana address.'};
+ if(!(l>=1e7&&l<=1e12))throw{code:400,msg:'Deposit from 0.01 to 1000 SOL.'};
+ try{const c=T.settings(await envFor(mine(user)[0],true)),api=T.services(c,fetch);await T.checkAccess(c,api);
+  if(from===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Choose your own wallet.'};
+  return{to:c.wallet,transaction:T.transferTx(from,c.wallet,l,await api.blockhash())}}
+ catch(e){if(e.code&&e.msg)throw e;console.error('deposit failed for account',user,e.message);throw{code:502,msg:'Could not prepare the deposit. Try again in a minute.'}}}
 /* a user takes SOL out of their own wallet, only while their real sandbox is not buying and holds nothing */
 const withdrawing=new Set();
 async function withdraw(user,b){if(!user)throw{code:403,msg:'Use: node trader.js withdraw (see REAL_TRADING.md).'};
@@ -299,6 +310,7 @@ const server=http.createServer(async(req,res)=>{try{
   if(path==='/onboard')return send(res,200,onboard(user,b));
   if(path==='/settings'){setRules(getSb(b.sb,user),b);return send(res,200,{ok:true})}
   if(path==='/mode'){const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
+  if(path==='/deposit')return send(res,200,await deposit(user,b));
   if(path==='/withdraw')return send(res,200,await withdraw(user,b));
   if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
   if(path==='/sandboxes'){return send(res,200,await sandboxAction(b,user))}

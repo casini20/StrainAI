@@ -44,6 +44,7 @@ With `USER_REAL_TRADING=1`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET` in `.env`, eac
 
 - One real-money sandbox per account. It starts paused.
 - Optional fee for you: `FEE_REFERRAL_ACCOUNT=<your Jupiter referral account>` charges other accounts `FEE_BPS` (default 50 = 0.5%) on each real buy and sell. Jupiter keeps 20% of it. Create the account and its SOL token account at https://referral.jup.ag with your personal wallet. Without the token account, trades still go through but no fee is paid.
+- Users deposit in the wallet menu: their own wallet (Phantom, Solflare, Backpack) asks them to approve the transfer.
 - Users withdraw in the wallet menu, after pressing Stop.
 - `accounts.json` records which wallet belongs to whom. Back it up.
 - There is no limit on the number of accounts. Watch the ngrok request quota and your server's memory.

@@ -61,6 +61,14 @@ test('withdrawals come from the caller\'s own wallet, and only while stopped',as
  assert.deepEqual(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n'),[accounts['id-fay'].walletId]);
  assert.equal((await call('key','/withdraw',{to:ADDRS[1],amount:'all'})).status,403)});
 
+test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
+ const from='So11111111111111111111111111111111111111112',r=await call('fay','/deposit',{from,amount:0.5});assert.equal(r.status,200);
+ assert.equal(r.body.to,(await call('fay','/wallets')).body.real.address);
+ const tx=Buffer.from(r.body.transaction,'base64');assert.ok(tx.subarray(1,65).every(b=>b===0));assert.equal(tx.readBigUInt64LE(tx.length-8),500000000n);
+ assert.equal((await call('fay','/deposit',{from:'nonsense',amount:1})).status,400);
+ assert.equal((await call('fay','/deposit',{from,amount:0})).status,400);
+ assert.equal((await call('key','/deposit',{from,amount:1})).status,403)});
+
 test('a lower plan stops the extra sandboxes from buying',async()=>{
  const ids=(await call('max','/state')).body.sbs.map(s=>s.id);
  await wait(20);fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify({'id-pia':'plus'}));
