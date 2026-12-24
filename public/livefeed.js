@@ -1,27 +1,51 @@
-/* Shows the bot log in the dashboard card as a live feed, like the one on the landing page. */
+/* Live feed in the dashboard's bot card, like the landing page: every skipped coin with the reason, buys and sells. */
 (()=>{
 const card=document.getElementById('trader');if(!card)return;
 const css=document.createElement('style');
 css.textContent=`
-.trader pre.lf{white-space:normal;overflow:auto;font-family:inherit}
-.trader pre.lf .fl{display:flex;align-items:flex-start;gap:8px;padding:6px 0;text-indent:0;border-top:1px solid var(--ln);font-size:12px;line-height:1.5}
-.lf i{font-style:normal;font-size:10px;font-weight:700;width:44px;flex:none;text-align:center;border-radius:5px;padding:1px 0;background:#8883;color:var(--mu)}
-.lf .fl.up i{background:#3ddc9722;color:var(--up)}.lf .fl.dn i{background:#ff6b8122;color:var(--dn)}.lf .fl.buy i{background:#4da3ff22;color:#4da3ff}
-.lf .fl .tx{display:block;flex:1;min-width:0;padding:0;border:0;text-indent:0;overflow-wrap:anywhere}
-.lf time{flex:none;color:var(--mu);font-size:11px}`;
+.trader pre{display:none}
+.lfh{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.lf{flex:1 1 0;min-height:240px;overflow:auto}
+@media(max-width:1100px){.lf{flex:none;height:320px}}
+.lf .fl{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}
+.lf i{font-style:normal;font-size:10px;font-weight:700;width:44px;flex:none;text-align:center;border-radius:5px;padding:2px 0;background:#8883;color:var(--mu)}
+.lf .up i{background:#3ddc9722;color:var(--up)}.lf .dn i{background:#ff6b8122;color:var(--dn)}.lf .buy i{background:#4da3ff22;color:#4da3ff}
+.lf div div{flex:1;min-width:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.lf small{display:block;font-size:11px;color:var(--mu)}
+.lf time{flex:none;font-size:11px;color:var(--mu)}`;
 document.head.append(css);
+let sandbox=null,events=new Map(),box=null;
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-/* the server writes each line as "HH:MM:SS message", in UTC */
-const clock=s=>new Date(new Date().toISOString().slice(0,10)+'T'+s+'Z').toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-function kind(m){let x;
- if(x=m.match(/^BOUGHT (.*)/))return['BUY','buy',x[1]];
- if(x=m.match(/^SOLD (.*)/))return['SOLD',/result -/.test(m)?'dn':'up',x[1]];
- if(x=m.match(/^skipped (.*)/))return['SKIP','',x[1]];
- if(/^(WARNING|error|could not|no price|no clear)/.test(m))return['ALERT','dn',m.replace(/^WARNING: /,'')];
- return['BOT','',m]}
-function paint(){const pre=card.querySelector('pre:not(.lf)');if(!pre)return;
- const rows=[...pre.children].map(s=>{const t=s.textContent,p=t.match(/^(\d\d:\d\d:\d\d) ([\s\S]*)$/),[tag,cls,text]=kind(p?p[2]:t);
-  const row=el('span','fl '+cls);row.append(el('i','',tag),el('span','tx',text),el('time','',p?clock(p[1]):''));return row});
- pre.classList.add('lf');pre.replaceChildren(...rows)}
-new MutationObserver(paint).observe(card,{childList:true});paint();
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const amount=v=>+v.toFixed(4)+' SOL';
+const held=ms=>ms<60000?Math.round(ms/1000)+'s':Math.round(ms/60000)+' min';
+const robot=i=>{try{return AGENTS[i].name}catch(e){return'a check'}};
+const add=(key,e)=>{if(!events.has(key))events.set(key,e)};
+function take(j){const s=j.s,b=j.bot||{};
+ if(j.sb&&j.sb.id!==sandbox){sandbox=j.sb.id;events=new Map()}
+ if(s){
+  for(const c of s.recent||[])if(c.stop>=0)add('skip'+c.id,{at:j.now,tag:'SKIP',cls:'',title:'$'+c.sym+': '+robot(c.stop).toLowerCase(),sub:c.why});
+  for(const p of s.pos||[])add('buy'+p.t.id+p.t0,{at:p.t0,tag:'BUY',cls:'buy',title:'$'+p.t.sym+', '+amount(p.cost),sub:'passed every check'});
+  for(const x of s.closed||[]){const t0=x.at-x.dur;
+   /* the buy of a closed trade, unless it was already listed while open */
+   if(![...events.keys()].some(k=>k.startsWith('buy'+x.id)&&Math.abs(k.slice(3+x.id.length)-t0)<5000))add('buy'+x.id+t0,{at:t0,tag:'BUY',cls:'buy',title:'$'+x.sym,sub:'passed every check'});
+   add('sell'+x.id+x.at,{at:x.at,tag:'SOLD',cls:x.pnl>=0?'up':'dn',title:'$'+x.sym+' '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%',sub:x.why+' · '+(x.pnl>=0?'+':'')+amount(x.pnl)+' · held '+held(x.dur)})}}
+ if(b.error)add('err'+b.error,{at:j.now,tag:'ALERT',cls:'dn',title:'Bot not running',sub:b.error});
+ for(const line of b.log||[]){const m=line.match(/^(\d\d:\d\d:\d\d) (WARNING|error|could not|no price|LESSON)(.*)$/);if(!m)continue;
+  add('log'+line,{at:Date.parse(new Date(j.now).toISOString().slice(0,10)+'T'+m[1]+'Z'),tag:m[2]==='LESSON'?'LEARN':'ALERT',cls:m[2]==='LESSON'?'':'dn',title:(m[2]+m[3]).replace(/^(WARNING: |LESSON )/,''),sub:''})}
+ const newest=[...events].sort((a,b)=>b[1].at-a[1].at);if(newest.length>300)for(const[k]of newest.slice(300))events.delete(k);
+ paint()}
+function rows(){return[...events.values()].sort((a,b)=>b.at-a.at).slice(0,60).map(e=>{const row=el('div','fl '+e.cls),mid=el('div','',e.title);
+ if(e.sub)mid.append(el('small','',e.sub));row.append(el('i','',e.tag),mid,el('time','',hm(e.at)));return row})}
+let top=0;
+function mount(){if(card.hidden||!card.firstChild||(box&&box.parentNode===card))return;
+ box=el('div','lf');box.addEventListener('scroll',()=>{top=box.scrollTop});card.append(el('div','lfh','Live feed'),box);paint()}
+function paint(){if(!box)return;const keep=top;box.replaceChildren(...rows());box.scrollTop=keep}
+new MutationObserver(mount).observe(card,{childList:true});
+/* read a copy of every state answer the dashboard already asks for */
+const real=window.fetch;
+window.fetch=async(...args)=>{const r=await real(...args);
+ if(String(args[0]).startsWith('/state?')&&r.status===200)r.clone().json().then(j=>{take(j);mount()}).catch(()=>{});
+ return r};
+mount();
 })();
