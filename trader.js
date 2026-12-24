@@ -79,7 +79,7 @@ async function patient(url,job){let r=rests.get(url);if(!r)rests.set(url,r={unti
 function services(c,fetchFn){
  const call=async(url,opt={},what)=>{const r=await fetchFn(url,{...opt,signal:AbortSignal.timeout(opt.ms||20000)});let j;try{j=await r.json()}catch(e){}
   if(!r.ok||!j)throw Object.assign(new Error(`${what} answered ${r.status}${j&&(j.error||j.message)?': '+String(j.error&&j.error.message||j.error||j.message).slice(0,200):''}`),{status:r.status});return j};
- const rpc=async(method,params)=>{const j=await patient(c.rpc,()=>call(c.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},'Solana RPC'));
+ const rpc=async(method,params)=>{const j=await patient(c.rpc,()=>call(c.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},`Solana RPC (${method})`));
   if(j.error)throw new Error('Solana RPC: '+String(j.error.message).slice(0,200));return j.result};
  const jup=(url,opt={})=>inLine(c.jupKey,c.jupGap,c.real,()=>call('https://api.jup.ag/swap/v2'+url,{...opt,headers:{'x-api-key':c.jupKey,...opt.headers}},'Jupiter'));
  const privy=(url,body)=>call('https://api.privy.io/v1'+url,{method:body?'POST':'GET',headers:{'privy-app-id':c.appId,Authorization:'Basic '+Buffer.from(c.appId+':'+c.secret).toString('base64'),'content-type':'application/json'},body:body&&JSON.stringify(body)},'Privy');

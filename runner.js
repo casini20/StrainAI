@@ -329,8 +329,14 @@ persist();
 {const n=data.backfill();if(n)console.log('rule sets: collected',n,'earlier trades from the state files, now',data.count(),'in trader-data.json')}
 setInterval(autoPickAll,300000).unref();setTimeout(autoPickAll,120000).unref();
 for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader){r.trader.save();r.trader.saveView(true)}if(shadow)shadow.close();data.save();process.exit(0)});
+/* one request at startup: says which key is in use (its first 8 characters only) and what the RPC answers to it */
+async function rpcTest(){try{const u=new URL((process.env.SOLANA_RPC_URL||'').trim()),k=u.searchParams.get('api-key');
+  const r=await fetch(u,{method:'POST',signal:AbortSignal.timeout(8000),headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:['11111111111111111111111111111111']})});
+  console.log('Solana RPC test:',k?'key starts with '+k.slice(0,8)+',':'no api-key in the address,','answer',r.status,r.ok?'(works)':(await r.text()).split(u.href).join('').split(k||u.href).join('***').slice(0,200))}
+ catch(e){if((process.env.SOLANA_RPC_URL||'').trim())console.log('Solana RPC test failed:',e.name)}}
 server.listen(PORT,'0.0.0.0',()=>{console.log('server listening on port',PORT);
  /* only the host name: the address may hold a key */
- try{const u=(process.env.SOLANA_RPC_URL||'').trim();console.log('Solana RPC:',u?new URL(u).host:'the free public one (SOLANA_RPC_URL is not set), expect "answered 429"')}catch(e){console.log('Solana RPC: SOLANA_RPC_URL is not a valid address')}for(const x of[...sbs].sort((a,b)=>b.real-a.real))startTrader(x);
+ try{const u=(process.env.SOLANA_RPC_URL||'').trim();console.log('Solana RPC:',u?new URL(u).host:'the free public one (SOLANA_RPC_URL is not set), expect "answered 429"')}catch(e){console.log('Solana RPC: SOLANA_RPC_URL is not a valid address')}
+ rpcTest();for(const x of[...sbs].sort((a,b)=>b.real-a.real))startTrader(x);
  const tunnel=(process.env.TUNNEL||'').trim().toLowerCase();
  if(tunnel==='cloudflare')require('./tunnel.js').start(PORT);else if(tunnel==='ngrok')require('./tunnel.js').startNgrok(PORT)});
