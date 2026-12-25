@@ -25,28 +25,30 @@ const add=(key,e)=>{if(!events.has(key))events.set(key,e)};
 function take(j){const s=j.s,b=j.bot||{};
  if(j.sb&&j.sb.id!==sandbox){sandbox=j.sb.id;events=new Map()}
  if(s){
-  for(const c of s.recent||[])if(c.stop>=0)add('skip'+c.id,{at:j.now,tag:'SKIP',cls:'',title:'$'+c.sym+': '+robot(c.stop).toLowerCase(),sub:c.why});
-  for(const p of s.pos||[])add('buy'+p.t.id+p.t0,{at:p.t0,tag:'BUY',cls:'buy',title:'$'+p.t.sym+', '+amount(p.cost),sub:'passed every check'});
+  for(const c of s.recent||[])if(c.stop>=0)add('skip'+c.n+c.id,{at:j.now,coin:c.id,skip:true,tag:'SKIP',cls:'',title:'$'+c.sym+': '+robot(c.stop).toLowerCase(),sub:c.why});
+  for(const p of s.pos||[])add('buy'+p.t.id+p.t0,{at:p.t0,coin:p.t.id,tag:'BUY',cls:'buy',title:'$'+p.t.sym+', '+amount(p.cost),sub:'passed every check'});
   for(const x of s.closed||[]){const t0=x.at-x.dur;
    /* the buy of a closed trade, unless it was already listed while open */
-   if(![...events.keys()].some(k=>k.startsWith('buy'+x.id)&&Math.abs(k.slice(3+x.id.length)-t0)<5000))add('buy'+x.id+t0,{at:t0,tag:'BUY',cls:'buy',title:'$'+x.sym,sub:'passed every check'});
-   add('sell'+x.id+x.at,{at:x.at,tag:'SOLD',cls:x.pnl>=0?'up':'dn',title:'$'+x.sym+' '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%',sub:x.why+' · '+(x.pnl>=0?'+':'')+amount(x.pnl)+' · held '+held(x.dur)})}}
+   if(![...events.keys()].some(k=>k.startsWith('buy'+x.id)&&Math.abs(k.slice(3+x.id.length)-t0)<5000))add('buy'+x.id+t0,{at:t0,coin:x.id,tag:'BUY',cls:'buy',title:'$'+x.sym,sub:'passed every check'});
+   add('sell'+x.id+x.at,{at:x.at,coin:x.id,tag:'SOLD',cls:x.pnl>=0?'up':'dn',title:'$'+x.sym+' '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%',sub:x.why+' · '+(x.pnl>=0?'+':'')+amount(x.pnl)+' · held '+held(x.dur)})}}
  if(b.error)add('err'+b.error,{at:j.now,tag:'ALERT',cls:'dn',title:'Bot not running',sub:b.error});
  for(const line of b.log||[]){const m=line.match(/^(\d\d:\d\d:\d\d) (WARNING|error|could not|no price|LESSON)(.*)$/);if(!m)continue;
   add('log'+line,{at:Date.parse(new Date(j.now).toISOString().slice(0,10)+'T'+m[1]+'Z'),tag:m[2]==='LESSON'?'LEARN':'ALERT',cls:m[2]==='LESSON'?'':'dn',title:(m[2]+m[3]).replace(/^(WARNING: |LESSON )/,''),sub:''})}
  const newest=[...events].sort((a,b)=>b[1].at-a[1].at);if(newest.length>300)for(const[k]of newest.slice(300))events.delete(k);
  paint()}
-function rows(){return[...events.values()].sort((a,b)=>b.at-a.at).slice(0,60).map(e=>{const row=el('div','fl '+e.cls),mid=el('div','',e.title);
+/* an entry waits until the sandbox shows that coin's verdict; a skip is then stamped with that moment, so it lands on top */
+function shown(){const wait=undecided();return[...events.values()].filter(e=>{
+ if(e.coin&&wait.has(e.coin)&&(e.skip?wait.get(e.coin)>=0:wait.get(e.coin)<0)){e.held=true;return false}
+ if(e.held){e.held=false;if(e.skip)e.at=Date.now()}return true})}
+function rows(){return shown().sort((a,b)=>b.at-a.at).slice(0,60).map(e=>{const row=el('div','fl '+e.cls),mid=el('div','',e.title);
  if(e.sub)mid.append(el('small','',e.sub));row.append(el('i','',e.tag),mid,el('time','',hm(e.at)));return row})}
 let top=0;
 function mount(){if(card.hidden||!card.firstChild||(box&&box.parentNode===card))return;
  box=el('div','lf');box.addEventListener('scroll',()=>{top=box.scrollTop});card.append(el('div','lfh','Live feed'),box);paint()}
 function paint(){if(!box)return;const keep=top;box.replaceChildren(...rows());box.scrollTop=keep}
 new MutationObserver(mount).observe(card,{childList:true});
-/* read a copy of every state answer the dashboard already asks for */
-const real=window.fetch;
-window.fetch=async(...args)=>{const r=await real(...args);
- if(String(args[0]).startsWith('/state?')&&r.status===200)r.clone().json().then(j=>{take(j);mount()}).catch(()=>{});
- return r};
+/* the dashboard hands over every new state after it has sent the coins into the sandbox, and says when one is decided */
+addEventListener('strain:state',e=>{take(e.detail);mount()});
+addEventListener('strain:feed',paint);
 mount();
 })();

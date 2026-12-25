@@ -525,18 +525,56 @@ dialog{z-index:50}
 .sk{display:block;border-radius:8px;background:linear-gradient(100deg,var(--sf2) 35%,var(--ln2) 50%,var(--sf2) 65%) 0 0/300% 100%;animation:shim 1.4s linear infinite;animation-delay:var(--d,0s)}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
 .pby{font-size:11.5px;color:var(--mu);font-weight:500;margin-top:-6px}#rl .rld p.pby{margin:2px 0 0}
+
+/* sidebar and pages */
+#side{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:14;display:flex;flex-direction:column;gap:18px;padding:18px 12px;border-right:1px solid var(--ln);background:var(--bg);overflow:auto}
+.sdh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.02em;padding:2px 10px}.sdh .lg{width:24px;height:24px;flex:none;fill:var(--tx)}.sdh .lg .g{fill:var(--up)}
+#side .vw{display:flex;flex-direction:column;flex:none;width:100%;gap:2px;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:visible}
+#side .vw button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0!important;border-radius:8px!important;padding:9px 10px;font-size:13.5px;color:var(--mu);background:transparent}
+#side .vw button:hover{background:var(--sf2);color:var(--tx)}#side .vw button.on{background:var(--sf2);color:var(--tx)}
+#side .vw svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sds{border-top:1px solid var(--ln);padding-top:14px;min-width:0}.sds>.lbl{display:block;padding:0 10px 8px}
+#side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}
+body{padding-left:232px}
+header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+body:not(.sv) #mini,body:not(.sv) main>.stage{display:none!important}
+body:not(.dv) main>.stats,body:not(.dv) #jump,body:not(.dv) main>.perf,body:not(.dv) #adv,body:not(.dv) main>.duo,body:not(.dv) #lsn{display:none!important}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mini button{display:block;text-align:left;padding:14px 18px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);min-width:0}.mini button:hover{border-color:var(--ln2);background:var(--sf2)}
+.mini small,.facts small{display:block;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.mini b{display:block;font-weight:400;font-size:clamp(18px,2vw,26px);margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini span{font-size:11.5px;color:var(--mu)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}.jump button{font-size:12.5px;padding:7px 14px;border-color:var(--ln)}
+.adv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.adv>.sec{border-radius:20px}.adw{grid-column:1/-1}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.facts b{display:block;font-weight:400;font-size:21px;margin-top:4px}
+.bd-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--ln);font-size:12.5px}
+.bd-r>b{font-weight:500;text-align:right}.bd-r>span.mu{font-size:11.5px}.bd-r>i{grid-row:3;grid-column:1/-1;height:3px;background:var(--sf2);border-radius:9px;overflow:hidden}.bd-r>i em{display:block;height:100%}
+.bd-r>span:first-child{grid-row:1}.bd-r>b{grid-row:1;grid-column:2}.bd-r>span.mu{grid-row:2;grid-column:1/-1}
+main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.pfg b{font-size:clamp(15px,1.4vw,21px)}
+@media(max-width:1200px){.adv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){body{padding-left:0}
+ #side{position:static;width:auto;border:0;padding:10px 10px 0;overflow:visible;gap:0;background:none}.sdh,.sds>.lbl{display:none}.sds{border:0;padding:0}
+ #side .sbt{flex-direction:row;overflow-x:auto}#side .sbt button{width:auto;border-color:var(--ln)}
+ #side .vw{position:fixed;left:0;right:0;bottom:0;z-index:14;flex-direction:row;background:var(--bg);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ #side .vw button{flex:1;flex-direction:column;gap:3px;text-align:center;justify-content:center;font-size:11px;padding:6px 2px}
+ body{padding-bottom:70px}header.top h1{display:flex}#pgt{display:none}
+ .mini,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.mini{gap:8px}}
 </style>
 </head>
 <body>
 <header class="sec top">
+  <h2 id="pgt">Sandbox</h2>
   <h1><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</h1>
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
   <div class="ct"><button id="wlt" class="ib" title="Wallet" aria-haspopup="true"></button><span class="ctsep"></span><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
   <div id="mew"><button id="me" title="Account" aria-label="Account menu" aria-haspopup="true" aria-expanded="false"></button><div id="mem" hidden></div></div>
 </header>
+<aside id="side">
+  <div class="sdh"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</div>
+  <nav class="vw" id="vw" role="tablist" aria-label="Pages"><button data-v="sandbox" role="tab" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="1.3"/><path d="M12 4.8V8"/><rect x="4.5" y="8" width="15" height="12" rx="4"/><path d="M9.5 12.5v2M14.5 12.5v2M2 13v3M22 13v3"/></svg><span>Sandbox</span></button><button data-v="dash" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></button><button data-v="rules" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Rules</span></button><button data-v="journal" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Journal</span></button></nav>
+  <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav></div>
+</aside>
 <main>
-<div class="tabs"><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><div class="seg vw" id="vw" role="tablist" aria-label="View"><button data-v="dash" role="tab" class="on" aria-selected="true">Dashboard</button><button data-v="rules" role="tab" aria-selected="false">Rules</button><button data-v="journal" role="tab" aria-selected="false">Journal</button></div></div>
 <section class="sec stats" aria-label="Account overview">
   <div class="hero"><span class="lbl">Balance</span><b id="bal">0.0000 SOL</b>
     <div class="seg cur" role="group" aria-label="Show balance in" id="cur"><button data-c="sol">SOL</button><button data-c="eur">€ EUR</button><button data-c="usd">$ USD</button></div>
@@ -546,6 +584,12 @@ dialog{z-index:50}
   <div class="counts"><div class="kp"><span class="lbl">Trades</span><b id="nt">0</b></div><div class="kp"><span class="lbl">Wins</span><b id="nw">0</b></div><div class="kp"><span class="lbl">Losses</span><b id="nl">0</b></div></div>
   <div class="pnl" id="pnl"></div>
 </section>
+<div class="mini" id="mini">
+  <button type="button" data-to="wallet"><small>Balance</small><b id="mbal">–</b><span>Deposit and withdraw →</span></button>
+  <button type="button" data-to="dash"><small>Total P&amp;L</small><b id="mpnl">–</b><span>Detailed stats →</span></button>
+  <button type="button" data-to="dash"><small>Today</small><b id="mday">–</b><span id="mopen">0 open</span></button>
+  <button type="button" data-to="journal"><small>Win rate</small><b id="mwin">–</b><span id="mtr">Day by day →</span></button>
+</div>
 <div class="stage">
 <section class="sec sbx" id="sbx" aria-label="Sandboxes">
   <div class="sbh">
@@ -559,6 +603,7 @@ dialog{z-index:50}
 </section>
 <section class="sec trader" id="trader" hidden></section>
 </div>
+<div class="jump" id="jump"><button type="button" data-to="sandbox">← Watch the sandbox</button><button type="button" data-to="journal">Day by day in the journal</button><button type="button" data-to="rules">Improve the rules</button></div>
 <section class="sec perf" aria-label="Performance">
   <div class="pfh">
     <div><h2>Performance</h2><div class="pfv"><b id="pfv">$0</b><span class="pfd mu" id="pfd"></span></div><span class="pfs" id="pfs"></span></div>
@@ -572,6 +617,7 @@ dialog{z-index:50}
   <div class="pfg" id="pfg"></div>
   <div class="pfx" id="pfx"></div>
 </section>
+<div class="adv" id="adv"></div>
 <div class="duo">
 <section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
 <section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt"></span></p><div id="log" class="rtl"></div></section>
@@ -619,6 +665,29 @@ function balSpark(){const el=g('bsp');if(!el||!S)return;const all=(S.hist||[]).m
  const ln=pts.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
  el.innerHTML=`<defs><linearGradient id="bsg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="400" y1="${Y(S.start)}" y2="${Y(S.start)}" stroke="var(--ln2)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="${ln}L400 46L0 46Z" fill="url(#bsg)"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}
 function tween(to){const id=++twId,from=shown,t0=performance.now();(function f(t){if(id!==twId)return;const k=Math.min(1,(t-t0)/500);shown=from+(to-from)*k;g('bal').textContent=$(shown);if(k<1)requestAnimationFrame(f)})(t0)}
+/* the few figures shown beside the sandbox */
+function mini(){const unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0),tot=S.real+unr,put=(id,t,v)=>{const el=g(id);el.textContent=t;el.className=v>0?'up':v<0?'dn':''};
+ put('mbal',$(equity()),0);put('mpnl',sg(tot),tot);put('mday',sg(S.today),S.today);put('mwin',S.exits?Math.round(S.wins/S.exits*100)+'%':'–',0);
+ g('mopen').textContent=S.pos.length+' open position'+(S.pos.length===1?'':'s');g('mtr').textContent=S.exits+' closed trade'+(S.exits===1?'':'s')+' →'}
+/* deeper figures for the dashboard page, from the closed trades the server sends (the newest 200) */
+function advanced(){const c=S.closed,el=g('adv'),n=c.length,add=l=>l.reduce((a,x)=>a+x.pnl,0),tone=v=>v>0?'up':v<0?'dn':'mu';
+ const rate=l=>l.length?Math.round(l.filter(x=>x.pnl>0).length/l.length*100)+'%':'–';
+ const time=ms=>!ms?'–':ms<6e4?Math.round(ms/1e3)+'s':ms<36e5?Math.round(ms/6e4)+'m':(ms/36e5).toFixed(1)+'h';
+ const mean=(l,k)=>l.length?l.reduce((a,x)=>a+x[k],0)/l.length:0,W=c.filter(x=>x.pnl>0),L=c.filter(x=>x.pnl<=0);
+ const run=win=>{let best=0,now=0;for(const x of c){now=(x.pnl>0)===win?now+1:0;best=Math.max(best,now)}return best};
+ const sorted=c.map(x=>x.pct).sort((a,b)=>a-b),median=n?(sorted[(n-1)>>1]+sorted[n>>1])/2:0;
+ const row=(name,l,max)=>`<div class="bd-r"><span>${name}</span><i><em style="width:${max?Math.abs(add(l))/max*100:0}%;background:var(--${add(l)>=0?'up':'dn'})"></em></i><span class="mu">${l.length} · ${rate(l)}</span><b class="${tone(add(l))}">${l.length?sg(add(l)):'–'}</b></div>`;
+ const table=(title,note,groups)=>{const max=Math.max(0,...groups.map(x=>Math.abs(add(x[1]))));return`<section class="sec"><p class="ey"><span>${title}</span><span>${note}</span></p>${groups.map(x=>row(x[0],x[1],max)).join('')}</section>`};
+ const by=(list,test)=>list.map(x=>[x[0],c.filter(t=>test(t,x))]),hour=t=>new Date(t.at).getHours();
+ const fact=(l,v,cls='')=>`<div><small>${l}</small><b class="${cls}">${v}</b></div>`;
+ const h=!n?'<section class="sec adw"><p class="ey"><span>Deeper statistics</span></p><p class="mu">These fill in after the first closed trade.</p></section>':
+  `<section class="sec adw"><p class="ey"><span>Deeper statistics</span><span>${S.exits>n?'last '+n+' trades':n+' closed trade'+(n===1?'':'s')}</span></p><div class="facts">${
+   fact('Median return',(median>=0?'+':'')+median.toFixed(1)+'%',tone(median))+fact('Longest win streak',run(true),'up')+fact('Longest loss streak',run(false),'dn')+
+   fact('Winners held',time(mean(W,'dur')))+fact('Losers held',time(mean(L,'dur')))+fact('Average winner',W.length?'+'+mean(W,'pct').toFixed(1)+'%':'–','up')+fact('Average loser',L.length?mean(L,'pct').toFixed(1)+'%':'–','dn')+fact('Net result',sg(add(c)),tone(add(c)))}</div></section>`+
+  table('Return per trade','trades · won',by([['Above +40%',40,1e9],['+15% to +40%',15,40],['0% to +15%',0,15],['-15% to 0%',-15,0],['Below -15%',-1e9,-15]],(t,x)=>t.pct>x[1]&&t.pct<=x[2]))+
+  table('How long it was held','trades · won',by([['Under 1 min',0,6e4],['1 to 5 min',6e4,3e5],['5 to 15 min',3e5,9e5],['15 to 60 min',9e5,36e5],['Over an hour',36e5,1e15]],(t,x)=>t.dur>=x[1]&&t.dur<x[2]))+
+  table('Time of day','your local time',by([['00:00 – 06:00',0],['06:00 – 12:00',6],['12:00 – 18:00',12],['18:00 – 24:00',18]],(t,x)=>hour(t)>=x[1]&&hour(t)<x[1]+6));
+ if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 function render(){
  const e=equity();tween(e);balSpark();
  g('nt').textContent=S.ent;g('nw').textContent=S.wins;g('nl').textContent=S.exits-S.wins;g('chip').textContent=S.chip;
@@ -631,7 +700,7 @@ function render(){
  S.pos.forEach(p=>{const row=[...box.children].find(x=>x.dataset.id===p.t.id);if(!row)return;const r=(p.t.price/p.entry-1)*100,pp=row.querySelector('.pp'),txt=(r>=0?'+':'')+r.toFixed(2)+'%';
   row.querySelector('.ps').textContent=$(p.cost)+' · '+sg(p.sh*p.t.price-p.cost)+(p.nop?' · last price, none for '+Math.max(1,Math.round((Date.now()-p.nop)/60000))+'m':'');
   if(pp.textContent!==txt){pp.textContent=txt;pp.className='pp '+(r>=0?'up':'dn')}});
- PERF.draw();
+ PERF.draw();mini();advanced();
  const inv=S.pos.reduce((a,p)=>a+p.cost,0),unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0),tot=S.real+unr;
  const tile=(l,v,sub,plain)=>`<div class="pt"><small>${l}</small><b class="${plain?'':v>=0?'up':'dn'}">${plain?$(v):sg(v)}</b><span>${sub}</span></div>`;
  g('pnl').innerHTML=tile('Total P&amp;L',tot,cfg.start?(tot>=0?'+':'')+(tot/cfg.start*100).toFixed(2)+'% of the start':'no trades yet')+tile('Realised',S.real,S.exits+' closed trades')+tile('Unrealised',unr,S.pos.length+' open · '+$(inv)+' in')+tile('Cash',S.cash,'free to trade',1)+tile('Today',S.today,'closed trades · UTC day');
@@ -648,6 +717,11 @@ let V={...VD,off:[]};try{let s=JSON.parse(localStorage.getItem(VK));if(!s&&SBID)
 const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V))}catch(e){}};
 /* checked coins waiting to be animated. The counters leave out whatever has not arrived on screen yet. */
 const LINE=[];
+/* coins whose verdict is not on screen yet (waiting in line, or still on the way to the robot that decides),
+   so the live feed can show each one at the same moment as the sandbox does */
+function undecided(){const m=new Map(LINE.map(c=>[c.id,c.stop]));
+ for(const f of NV.flying())if(f.k<(f.stop<0?f.P.length-1:f.stop+1))m.set(f.c.id,f.stop);return m}
+const feedTick=()=>window.dispatchEvent(new Event('strain:feed'));
 function onScreen(){const st=S.st.map(s=>({p:s.p,f:s.f}));let seen=S.n,bought=S.ent;
  const hold=(c,at)=>{st.forEach((s,i)=>{if(at<i+1&&(c.stop<0||i<=c.stop)){const k=c.stop===i?'f':'p';s[k]=Math.max(0,s[k]-1)}});
   if(c.stop<0&&at<st.length+1)bought=Math.max(0,bought-1)};
@@ -801,6 +875,7 @@ function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
  if(top==='halo'){const hy=-1.72+(still?0:Math.sin(t/500+ph)*.05);c.beginPath();c.ellipse(0,hy*R,.62*R,.16*R,0,0,6.283);c.lineWidth=R*.09;c.strokeStyle=eye;glow(.9);c.stroke();dim()}
  c.restore()}
 function arrive(f,n){n.fl=1;
+ if(f.stop<0?n.id==='core':n.ag&&f.stop===n.i)queueMicrotask(feedTick);
  if(n.ag){const i=n.i;if(f.stop===i){n.st=-1;n.stT=T+1800;ripple(n.x,n.y,R0*2.4,1.5);if(V.bubbles)say={n,s:short(f.sym+' · '+f.why),t:T}}else{n.st=1;n.stT=T+1100}}
  else if(n.id==='core'){n.st=1;n.stT=T+1800;ripple(n.x,n.y,R0*4,2);say=null;text(n.x,n.y-R0*3.7,'BUY '+f.sym);if(RAW){S=veil();render()}}}
 let say=null;
@@ -1250,7 +1325,8 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  const quiet=!!j.q;
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
- if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);{const c=g('rulechip');c.hidden=!j.sb;const h=`Rules: <b>${esc(j.set||'your own')}</b><em>Change</em>`;if(c.innerHTML!==h)c.innerHTML=h}render();if(DR)renderDr()}
+ if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);{const c=g('rulechip');c.hidden=!j.sb;const h=`Rules: <b>${esc(j.set||'your own')}</b><em>Change</em>`;if(c.innerHTML!==h)c.innerHTML=h}render();if(DR)renderDr();
+ window.dispatchEvent(new CustomEvent('strain:state',{detail:j}))}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
  try{await session();if(!key&&!token){status('sign in');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
  catch(e){if(e.status===401){status('sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
@@ -1587,7 +1663,13 @@ return{rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async 
   document.querySelector('.note').textContent='This address only shows the dashboard. A connected wallet is view only.'}}})();
 /* ---- journal: a calendar with the result of every day, from the day totals the bot keeps ---- */
 const JOURNAL=(()=>{
-const VWK='agentdesk:view';let view='dash';try{const v=localStorage.getItem(VWK);if(v==='journal'||v==='wallet'||v==='rules')view=v}catch(e){}
+const VWK='agentdesk:view';let view='sandbox';
+/* each page has its own address (#/rules and so on), so links, reload and the back button work */
+const PAGES={sandbox:['sandbox','Sandbox','sv'],dash:['dashboard','Dashboard','dv'],rules:['rules','Rules','rl'],journal:['journal','Journal','jv'],wallet:['wallet','Wallet','wv']};
+const fromHash=()=>Object.keys(PAGES).find(k=>location.hash==='#/'+PAGES[k][0]);
+try{const v=fromHash()||localStorage.getItem(VWK);if(PAGES[v])view=v}catch(e){}
+function mark(){for(const k in PAGES)document.body.classList.toggle(PAGES[k][2],k===view);g('pgt').textContent=PAGES[view][1];
+ g('vw').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
 let J=null,scope='month',month='',sel='',day=null,dayKey='',loadedSb=null,busy=false,err='',checked=false,last=0;
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const tn=n=>n>1e-9?'up':n<-1e-9?'dn':'mu',sgd=(n,d)=>(n>=0?'+':'')+$(n,d),dash='–';
@@ -1598,9 +1680,14 @@ const ymd=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0'
 const nice=(k,o)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...o});
 const box=(l,v,sub,cls='')=>`<div><small>${l}</small><b class="${cls}">${v}</b><span>${sub}</span></div>`;
 const rate=(a,b)=>b?Math.round(a/b*100)+'%':dash;
-function show(v){view=v;document.body.classList.toggle('jv',v==='journal');document.body.classList.toggle('wv',v==='wallet');SERVER.walletView(v==='wallet');SERVER.rulesView(v==='rules');
- g('vw').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
- try{localStorage.setItem(VWK,v)}catch(e){}if(v==='journal'){window.scrollTo(0,0);paint();load()}}
+function show(v,back){const moved=v!==view;view=v;mark();SERVER.walletView(v==='wallet');SERVER.rulesView(v==='rules');
+ try{localStorage.setItem(VWK,v)}catch(e){}
+ if(!back&&moved)history.pushState(null,'','#/'+PAGES[v][0]);
+ if(moved)window.scrollTo(0,0);
+ if(v==='dash'||v==='sandbox')render(); /* charts need drawing once their page is visible */
+ if(v==='journal'){paint();load()}}
+addEventListener('popstate',()=>{const v=fromHash()||'sandbox';if(v!==view)show(v,true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)show(b.dataset.to)});
 g('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v)show(b.dataset.v)});
 async function load(){if(view!=='journal'||busy||!checked||!SERVER.online())return paint();busy=true;last=Date.now();const sb=SBID;
  try{const j=await SERVER.call('/journal');if(sb!==SBID)return;
@@ -1711,7 +1798,7 @@ function paintDay(){const el=g('jrd');if(!el||!J)return;const k=sel,d=J.days[k];
 /* follow the money switch under Balance, the chosen sandbox, and refresh now and then */
 g('cur').addEventListener('click',()=>setTimeout(()=>{if(J){paint()}},0));
 setInterval(()=>{if(view!=='journal'||!J||busy)return;if(SBID!==loadedSb)return load();if(!document.hidden&&Date.now()-last>(NGROK?120000:60000))load()},1000);
-document.body.classList.toggle('jv',view==='journal');document.body.classList.toggle('rl',view==='rules');
+mark();
 return{show,ready(){checked=true;show(view)}}})();
 /* ---- phone notifications: the server sends one when a bot buys or sells, also while this page is closed ---- */
 const PUSH=(()=>{
