@@ -538,7 +538,7 @@ dialog{z-index:50}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 body:not(.sv) #mini,body:not(.sv) main>.stage{display:none!important}
-body:not(.dv) main>.stats,body:not(.dv) #jump,body:not(.dv) main>.perf,body:not(.dv) #adv,body:not(.dv) main>.duo,body:not(.dv) #lsn{display:none!important}
+body:not(.dv) #hud{display:none!important}
 .mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mini button{display:block;text-align:left;padding:14px 18px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);min-width:0}.mini button:hover{border-color:var(--ln2);background:var(--sf2)}
 .mini small,.facts small{display:block;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
@@ -558,6 +558,38 @@ main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.
  #side .vw button{flex:1;flex-direction:column;gap:3px;text-align:center;justify-content:center;font-size:11px;padding:6px 2px}
  body{padding-bottom:70px}header.top h1{display:flex}#pgt{display:none}
  .mini,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.mini{gap:8px}}
+
+/* dashboard */
+.dsh{display:flex;flex-direction:column;gap:16px;width:100%;max-width:1180px;margin:0 auto}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.dhead h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}.dhead .cur{margin:0}
+.dcard,.dsh .duo>.sec{border:1px solid var(--ln);border-radius:12px;background:var(--bg);box-shadow:none;min-width:0;margin:0}
+.dsh .duo>.sec{padding:18px 20px;border-radius:12px}
+.dsh .ey span:first-child,.dcard h3{margin:0;font:600 14px/1.4 "Inter Tight",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--tx)}
+.dcard>header{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}.two>.dcard{padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln)}.kpis>div{padding:18px 20px;min-width:0}.kpis>div+div{border-left:1px solid var(--ln)}
+.kpis small{display:block;font-size:13px;color:var(--mu)}.kpis b{display:block;font-weight:600;font-size:clamp(18px,2.1vw,28px);letter-spacing:-.03em;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpis span{display:block;font-size:12px;color:var(--mu)}
+.dsh .perf{padding:0;border:0;background:none;border-radius:0}.dsh .perf .pfh{padding:16px 20px 0;align-items:center}.dsh .perf .pfv,.dsh .perf .pfs{display:none}.dsh .perf .pfw{margin:14px 20px 16px;height:300px}
+.utabs{display:flex;gap:2px}.utabs button{border:0;border-radius:6px;padding:5px 10px;font-size:12.5px;color:var(--mu)}.utabs button.on{background:var(--sf2);color:var(--tx)}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 46px 46px 108px;gap:10px;align-items:center;padding:3px 0;font-size:13px}.brow em{font-style:normal;text-align:right;color:var(--mu)}.brow b{font-weight:500;text-align:right;white-space:nowrap;font-size:12.5px}
+.brow>span{position:relative;padding:6px 10px}.brow>span i{position:absolute;left:0;top:0;bottom:0;background:var(--sf2);border-radius:5px;z-index:-1}.brow>span{isolation:isolate}.bh{font-size:11.5px}
+.dlist>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13px}.dlist span{color:var(--mu)}.dlist b{font-weight:500;text-align:right}.dlist b small{color:var(--mu);font-weight:400}
+.hconv{margin-top:12px}.hconv summary,.lhist summary{cursor:pointer;font-size:13px;color:var(--mu)}.hconv .calc{margin:10px 0 4px}.dsh .rulechip{margin-top:12px}
+.lrn{padding:20px}.lrn>header{align-items:flex-start;flex-wrap:nowrap}.lrn>header p{margin:4px 0 0;font-size:13px;max-width:640px}
+.sw{flex:none;display:flex;align-items:center;gap:8px;border:0;padding:0;font-size:13px}.sw i{width:36px;height:20px;border-radius:99px;background:var(--ln2);position:relative}.sw i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:left .15s}.sw.on i{background:var(--up)}.sw.on i:after{left:18px}
+.lnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);border-radius:8px;margin:6px 0 4px}.lnums>div{padding:12px 14px}.lnums>div+div{border-left:1px solid var(--ln)}.lnums b{display:block;font-size:22px;font-weight:600}.lnums span{font-size:12px;color:var(--mu)}
+.lrn h4{margin:20px 0 8px;font-size:13px;font-weight:600}.lnone{margin:0;font-size:13px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);font-size:13px}.lrow small{display:block;color:var(--mu)}.lrow b{font-weight:600}.lrow button,.lrn footer button,#lmore{font-size:12.5px;padding:5px 12px;border-radius:6px;border-color:var(--ln2)}
+.lcase{border:1px solid var(--ln);border-radius:8px;margin-bottom:8px}.lc-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--ln);cursor:pointer}.lc-h time{margin-left:auto;font-size:12px;color:var(--mu)}
+.tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--sf2);border:1px solid var(--ln2)}.tag.bad{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 35%,transparent);background:color-mix(in srgb,var(--dn) 10%,transparent)}
+.lc-b{display:grid;grid-template-columns:1fr 1.3fr}.lc-b>div{padding:10px 14px 12px;min-width:0;overflow-wrap:anywhere}.lc-b>div+div{border-left:1px solid var(--ln)}.lc-b small{color:var(--mu);font-size:12px}.lc-b ul{margin:4px 0 0;padding-left:16px;font-size:13px}.lc-b li{margin:3px 0}.lc-b li small{display:block}
+#lmore{margin-top:4px}.lhist{margin-top:18px}
+.hv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:14px;padding:10px 0;border-top:1px solid var(--ln);font-size:13px;margin-top:8px}.hv small{display:block;color:var(--mu)}.hv b{font-weight:500}.hv p{margin:0}.hv s{color:var(--mu)}
+.lrn footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);font-size:12.5px}.lrn footer #lfg{margin-left:auto}
+.dsh .lbl,.dsh .ey span:last-child{font:400 12px "Inter Tight",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mu)}
+.dsh .rt{padding:10px 0;font-size:13px}.dsh .rt b.big{font-size:13.5px;font-weight:500}.dsh .rt .pill{border:0;font-family:inherit;letter-spacing:0;font-size:12px}
+@media(max-width:900px){div.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.kpis,.lnums{grid-template-columns:1fr 1fr}.kpis>div:nth-child(3),.lnums>div:nth-child(3){border-left:0}.kpis>div:nth-child(n+3),.lnums>div:nth-child(n+3){border-top:1px solid var(--ln)}.lc-b,.hv{grid-template-columns:minmax(0,1fr)}.lc-b>div+div{border-left:0;border-top:1px solid var(--ln)}.dsh .perf .pfw{height:230px;margin:12px}.brow{grid-template-columns:minmax(0,1fr) 34px 38px 96px;gap:6px}}
 </style>
 </head>
 <body>
@@ -575,15 +607,6 @@ main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.
   <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav></div>
 </aside>
 <main>
-<section class="sec stats" aria-label="Account overview">
-  <div class="hero"><span class="lbl">Balance</span><b id="bal">0.0000 SOL</b>
-    <div class="seg cur" role="group" aria-label="Show balance in" id="cur"><button data-c="sol">SOL</button><button data-c="eur">€ EUR</button><button data-c="usd">$ USD</button></div>
-    <div class="calc"><label><input id="cvs" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in SOL"><span>SOL</span></label><i aria-hidden="true">⇄</i><label><input id="cvm" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in money"><span id="cvc">EUR</span></label></div>
-    <button class="rulechip" id="rulechip" hidden></button>
-    <small class="mu" id="cvr">loading the SOL price…</small><svg class="bsp" id="bsp" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-  <div class="counts"><div class="kp"><span class="lbl">Trades</span><b id="nt">0</b></div><div class="kp"><span class="lbl">Wins</span><b id="nw">0</b></div><div class="kp"><span class="lbl">Losses</span><b id="nl">0</b></div></div>
-  <div class="pnl" id="pnl"></div>
-</section>
 <div class="mini" id="mini">
   <button type="button" data-to="wallet"><small>Balance</small><b id="mbal">–</b><span>Deposit and withdraw →</span></button>
   <button type="button" data-to="dash"><small>Total P&amp;L</small><b id="mpnl">–</b><span>Detailed stats →</span></button>
@@ -603,10 +626,18 @@ main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.
 </section>
 <section class="sec trader" id="trader" hidden></section>
 </div>
-<div class="jump" id="jump"><button type="button" data-to="sandbox">← Watch the sandbox</button><button type="button" data-to="journal">Day by day in the journal</button><button type="button" data-to="rules">Improve the rules</button></div>
-<section class="sec perf" aria-label="Performance">
+<div class="dsh" id="hud">
+<div class="dhead"><h2>Overview</h2><div class="seg cur" role="group" aria-label="Show balance in" id="cur"><button data-c="sol">SOL</button><button data-c="eur">€ EUR</button><button data-c="usd">$ USD</button></div></div>
+<section class="dcard">
+ <div class="kpis">
+  <div><small>Balance</small><b id="bal">0.0000 SOL</b><span id="kbal"></span></div>
+  <div><small>Profit / loss</small><b id="kpnl">–</b><span id="kpct"></span></div>
+  <div><small>Win rate</small><b id="kwin">–</b><span id="kwl"></span></div>
+  <div><small>Profit factor</small><b id="kpf">–</b><span>money won ÷ lost</span></div>
+ </div>
+<section class="perf" aria-label="Performance">
   <div class="pfh">
-    <div><h2>Performance</h2><div class="pfv"><b id="pfv">$0</b><span class="pfd mu" id="pfd"></span></div><span class="pfs" id="pfs"></span></div>
+    <div><h3>Balance over time</h3><div class="pfv"><b id="pfv">$0</b><span class="pfd mu" id="pfd"></span></div><span class="pfs" id="pfs"></span></div>
     <div class="pfc">
       <div class="seg" role="group" aria-label="Chart type" id="pfm"><button data-m="eq">Balance</button><button data-m="tr">Per trade</button><button data-m="dd">Drawdown</button></div>
       <div class="seg" role="group" aria-label="Time range" id="pfr"><button data-r="900000">15M</button><button data-r="3600000">1H</button><button data-r="86400000">24H</button><button data-r="0">All</button></div>
@@ -614,15 +645,20 @@ main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.
     </div>
   </div>
   <div class="pfw" id="pfw"><svg id="ch" role="img" aria-label="Performance chart"></svg><div class="pft" id="pft" hidden></div><div class="pfe" id="pfe" hidden></div></div>
-  <div class="pfg" id="pfg"></div>
-  <div class="pfx" id="pfx"></div>
+    </section>
 </section>
-<div class="adv" id="adv"></div>
 <div class="duo">
 <section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
 <section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt"></span></p><div id="log" class="rtl"></div></section>
 </div>
-<section class="sec lsn" id="lsn" hidden></section>
+<div class="two">
+<section class="dcard"><header><h3>Breakdown</h3><div class="utabs" role="group" aria-label="Breakdown" id="hbt"><button data-b="end" class="on">Exit reason</button><button data-b="hold">Hold time</button><button data-b="ret">Return</button></div></header><div id="hbreak"></div></section>
+<section class="dcard"><header><h3>Details</h3></header><div class="dlist" id="hacct"></div>
+ <details class="hconv"><summary>Currency converter</summary><div class="calc"><label><input id="cvs" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in SOL"><span>SOL</span></label><i aria-hidden="true">⇄</i><label><input id="cvm" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in money"><span id="cvc">EUR</span></label></div><small class="mu" id="cvr">loading the SOL price…</small></details>
+ <button class="rulechip" id="rulechip" hidden></button></section>
+</div>
+<section class="dcard lrn" id="lsn" hidden></section>
+</div>
 <section class="jr" id="jr" aria-label="Journal"></section>
 <section class="wv" id="wv" aria-label="Wallet"></section>
 <section id="rl" aria-label="Rule presets"></section>
@@ -669,28 +705,28 @@ function tween(to){const id=++twId,from=shown,t0=performance.now();(function f(t
 function mini(){const unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0),tot=S.real+unr,put=(id,t,v)=>{const el=g(id);el.textContent=t;el.className=v>0?'up':v<0?'dn':''};
  put('mbal',$(equity()),0);put('mpnl',sg(tot),tot);put('mday',sg(S.today),S.today);put('mwin',S.exits?Math.round(S.wins/S.exits*100)+'%':'–',0);
  g('mopen').textContent=S.pos.length+' open position'+(S.pos.length===1?'':'s');g('mtr').textContent=S.exits+' closed trade'+(S.exits===1?'':'s')+' →'}
-/* deeper figures for the dashboard page, from the closed trades the server sends (the newest 200) */
-function advanced(){const c=S.closed,el=g('adv'),n=c.length,add=l=>l.reduce((a,x)=>a+x.pnl,0),tone=v=>v>0?'up':v<0?'dn':'mu';
- const rate=l=>l.length?Math.round(l.filter(x=>x.pnl>0).length/l.length*100)+'%':'–';
- const time=ms=>!ms?'–':ms<6e4?Math.round(ms/1e3)+'s':ms<36e5?Math.round(ms/6e4)+'m':(ms/36e5).toFixed(1)+'h';
- const mean=(l,k)=>l.length?l.reduce((a,x)=>a+x[k],0)/l.length:0,W=c.filter(x=>x.pnl>0),L=c.filter(x=>x.pnl<=0);
- const run=win=>{let best=0,now=0;for(const x of c){now=(x.pnl>0)===win?now+1:0;best=Math.max(best,now)}return best};
- const sorted=c.map(x=>x.pct).sort((a,b)=>a-b),median=n?(sorted[(n-1)>>1]+sorted[n>>1])/2:0;
- const row=(name,l,max)=>`<div class="bd-r"><span>${name}</span><i><em style="width:${max?Math.abs(add(l))/max*100:0}%;background:var(--${add(l)>=0?'up':'dn'})"></em></i><span class="mu">${l.length} · ${rate(l)}</span><b class="${tone(add(l))}">${l.length?sg(add(l)):'–'}</b></div>`;
- const table=(title,note,groups)=>{const max=Math.max(0,...groups.map(x=>Math.abs(add(x[1]))));return`<section class="sec"><p class="ey"><span>${title}</span><span>${note}</span></p>${groups.map(x=>row(x[0],x[1],max)).join('')}</section>`};
- const by=(list,test)=>list.map(x=>[x[0],c.filter(t=>test(t,x))]),hour=t=>new Date(t.at).getHours();
- const fact=(l,v,cls='')=>`<div><small>${l}</small><b class="${cls}">${v}</b></div>`;
- const h=!n?'<section class="sec adw"><p class="ey"><span>Deeper statistics</span></p><p class="mu">These fill in after the first closed trade.</p></section>':
-  `<section class="sec adw"><p class="ey"><span>Deeper statistics</span><span>${S.exits>n?'last '+n+' trades':n+' closed trade'+(n===1?'':'s')}</span></p><div class="facts">${
-   fact('Median return',(median>=0?'+':'')+median.toFixed(1)+'%',tone(median))+fact('Longest win streak',run(true),'up')+fact('Longest loss streak',run(false),'dn')+
-   fact('Winners held',time(mean(W,'dur')))+fact('Losers held',time(mean(L,'dur')))+fact('Average winner',W.length?'+'+mean(W,'pct').toFixed(1)+'%':'–','up')+fact('Average loser',L.length?mean(L,'pct').toFixed(1)+'%':'–','dn')+fact('Net result',sg(add(c)),tone(add(c)))}</div></section>`+
-  table('Return per trade','trades · won',by([['Above +40%',40,1e9],['+15% to +40%',15,40],['0% to +15%',0,15],['-15% to 0%',-15,0],['Below -15%',-1e9,-15]],(t,x)=>t.pct>x[1]&&t.pct<=x[2]))+
-  table('How long it was held','trades · won',by([['Under 1 min',0,6e4],['1 to 5 min',6e4,3e5],['5 to 15 min',3e5,9e5],['15 to 60 min',9e5,36e5],['Over an hour',36e5,1e15]],(t,x)=>t.dur>=x[1]&&t.dur<x[2]))+
-  table('Time of day','your local time',by([['00:00 – 06:00',0],['06:00 – 12:00',6],['12:00 – 18:00',12],['18:00 – 24:00',18]],(t,x)=>hour(t)>=x[1]&&hour(t)<x[1]+6));
- if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
+/* ---- the dashboard's figures, from the closed trades the server sends (the newest 200) ---- */
+let brk='end';
+function hud(){const c=S.closed,n=c.length,sum=l=>l.reduce((a,x)=>a+x.pnl,0),tone=v=>v>0?'up':v<0?'dn':'',put=(id,h)=>{const el=g(id);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
+ const W=c.filter(x=>x.pnl>0),L=c.filter(x=>x.pnl<=0),gw=sum(W),gl=-sum(L);
+ const inv=S.pos.reduce((a,p)=>a+p.cost,0),unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0),tot=S.real+unr;
+ const set=(id,t,cls='')=>{const el=g(id);el.textContent=t;el.className=cls};
+ set('kbal',S.pos.length?S.pos.length+' open position'+(S.pos.length>1?'s':''):'no open positions');
+ set('kpnl',sg(tot),tone(tot));set('kpct',cfg.start?(tot>=0?'+':'')+(tot/cfg.start*100).toFixed(2)+'% since the start':'no trades yet');
+ set('kwin',S.exits?Math.round(S.wins/S.exits*100)+'%':'–');set('kwl',S.wins+' won · '+(S.exits-S.wins)+' lost');
+ set('kpf',gl>0?(gw/gl).toFixed(2):gw>0?'∞':'–',gl>0?(gw>=gl?'up':'dn'):'');
+ const best=c.reduce((m,x)=>!m||x.pnl>m.pnl?x:m,null),worst=c.reduce((m,x)=>!m||x.pnl<m.pnl?x:m,null);
+ const line=(l,v,cls='')=>`<div><span>${l}</span><b class="${cls}">${v}</b></div>`,coin=x=>x?`<small>${esc(x.sym)}</small> ${sg(x.pnl)}`:'–';
+ put('hacct',line('Today',sg(S.today),tone(S.today))+line('Cash',$(S.cash))+line('In open trades',$(inv))+line('Average per trade',n?sg((gw-gl)/n):'–',n?tone(gw-gl):'')+line('Average win',W.length?$(gw/W.length):'–','up')+line('Average loss',L.length?$(gl/L.length):'–','dn')+line('Best trade',coin(best),best?tone(best.pnl):'')+line('Worst trade',coin(worst),worst?tone(worst.pnl):'')+line('Biggest drop from a peak',(S.dd||0)>0?'-'+(S.dd*100).toFixed(2)+'%':'0%'));
+ const groups=brk==='end'?[['Take profit',/take profit/],['Trailing stop',/trailing/],['Stop loss',/stop loss/],['Time limit',/time limit/],['Sold with Stop',/with Stop/],['Left the wallet',/no longer/]].map(k=>[k[0],c.filter(x=>k[1].test(x.why))]).filter(k=>k[1].length)
+  :brk==='hold'?[['Under 1 min',0,6e4],['1 to 5 min',6e4,3e5],['5 to 15 min',3e5,9e5],['15 to 60 min',9e5,36e5],['Over an hour',36e5,1e15]].map(b=>[b[0],c.filter(x=>x.dur>=b[1]&&x.dur<b[2])])
+  :[['Above +40%',40,1e9],['+15% to +40%',15,40],['0% to +15%',0,15],['-15% to 0%',-15,0],['Below -15%',-1e9,-15]].map(b=>[b[0],c.filter(x=>x.pct>b[1]&&x.pct<=b[2])]);
+ const most=Math.max(1,...groups.map(x=>x[1].length));
+ put('hbreak',n?`<div class="brow bh"><span></span><em>Trades</em><em>Won</em><em>Result</em></div>`+groups.map(([name,l])=>`<div class="brow"><span><i style="width:${l.length/most*100}%"></i>${name}</span><em>${l.length}</em><em>${l.length?Math.round(l.filter(x=>x.pnl>0).length/l.length*100)+'%':'–'}</em><b class="${tone(sum(l))}">${l.length?sg(sum(l)):'–'}</b></div>`).join(''):'<p class="mu">Fills in after the first closed trade.</p>')}
+g('hbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brk=b.dataset.b;g('hbt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));hud()});
 function render(){
  const e=equity();tween(e);balSpark();
- g('nt').textContent=S.ent;g('nw').textContent=S.wins;g('nl').textContent=S.exits-S.wins;g('chip').textContent=S.chip;
+ g('chip').textContent=S.chip;
  g('ck').textContent='checked '+onScreen().seen;
  g('chips').innerHTML=S.chips.map((c,i)=>`<div class="cp${c.ok?' ok':''}${i?'':' nw'}" data-id="${esc(c.id)}"><i></i><b>${esc(c.sym)}</b><small>${esc(c.txt)}</small></div>`).join('')||'<div class="cp"><i></i><small>Waiting for the first coin…</small></div>';
  g('vd').textContent=S.vd;
@@ -700,10 +736,7 @@ function render(){
  S.pos.forEach(p=>{const row=[...box.children].find(x=>x.dataset.id===p.t.id);if(!row)return;const r=(p.t.price/p.entry-1)*100,pp=row.querySelector('.pp'),txt=(r>=0?'+':'')+r.toFixed(2)+'%';
   row.querySelector('.ps').textContent=$(p.cost)+' · '+sg(p.sh*p.t.price-p.cost)+(p.nop?' · last price, none for '+Math.max(1,Math.round((Date.now()-p.nop)/60000))+'m':'');
   if(pp.textContent!==txt){pp.textContent=txt;pp.className='pp '+(r>=0?'up':'dn')}});
- PERF.draw();mini();advanced();
- const inv=S.pos.reduce((a,p)=>a+p.cost,0),unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0),tot=S.real+unr;
- const tile=(l,v,sub,plain)=>`<div class="pt"><small>${l}</small><b class="${plain?'':v>=0?'up':'dn'}">${plain?$(v):sg(v)}</b><span>${sub}</span></div>`;
- g('pnl').innerHTML=tile('Total P&amp;L',tot,cfg.start?(tot>=0?'+':'')+(tot/cfg.start*100).toFixed(2)+'% of the start':'no trades yet')+tile('Realised',S.real,S.exits+' closed trades')+tile('Unrealised',unr,S.pos.length+' open · '+$(inv)+' in')+tile('Cash',S.cash,'free to trade',1)+tile('Today',S.today,'closed trades · UTC day');
+ PERF.draw();mini();hud();
  g('rt').textContent=S.exits+' closed';
  g('log').innerHTML=S.closed.length?S.closed.slice(0,14).map(x=>`<div class="rt" data-id="${esc(x.id)}"><span><b>${esc(x.sym)}</b><small class="mu">${esc(x.why)} · held ${dur(x.dur)}</small></span><span class="pill ${x.pnl>=0?'out':'ls'}">${x.pct>=0?'+':''}${x.pct.toFixed(1)}%</span><b class="big ${x.pnl>=0?'up':'dn'}">${sg(x.pnl)}</b></div>`).join(''):'<div class="empty">No closed trades yet. Results show here with their P&amp;L.</div>';
 }
@@ -1023,28 +1056,12 @@ function cursor(){const tip=el('pft'),g_=el('pfcur');if(!G||!g_)return;if(hx==nu
  const i=Math.max(0,Math.min(G.n-1,G.find(hx))),x=G.x(i);
  g_.innerHTML=`<line x1="${x}" x2="${x}" y1="0" y2="${G.h}" stroke="var(--mu)" stroke-dasharray="2 3" pointer-events="none"/><circle cx="${x}" cy="${G.y(i)}" r="4.5" fill="none" stroke="var(--tx)" stroke-width="1.5" pointer-events="none"/>`;
  tip.innerHTML=G.tip(i);tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(0,x+14+tw>G.w?x-14-tw:x+14)+'px'}
-function stats(){const c=S.closed,W=c.filter(x=>x.pnl>0),Lo=c.filter(x=>x.pnl<=0),gw=sum(W.map(x=>x.pnl)),gl=-sum(Lo.map(x=>x.pnl)),n=c.length;
- const best=c.reduce((m,x)=>!m||x.pnl>m.pnl?x:m,null),worst=c.reduce((m,x)=>!m||x.pnl<m.pnl?x:m,null);
- let streak=0;if(n){const first=c[0].pnl>0;while(streak<n&&(c[streak].pnl>0)===first)streak++}
- const box=(l,v,sub,cls='',id='')=>`<div${id?` data-id="${esc(id)}"`:''}><small>${l}</small><b class="${cls}">${v}</b><span>${sub}</span></div>`,dash='–';
- el('pfg').innerHTML=
-  box('Win rate',n?Math.round(W.length/n*100)+'%':dash,`${W.length} won · ${Lo.length} lost`)+
-  box('Profit factor',gl>0?(gw/gl).toFixed(2):gw>0?'∞':dash,'money won ÷ money lost',gl>0?(gw>=gl?'up':'dn'):gw>0?'up':'')+
-  box('Average per trade',n?sg((gw-gl)/n):dash,n?'expected result so far':'no closed trades',n?tone(gw-gl):'')+
-  box('Max drawdown',(S.dd||0)>0?'-'+(S.dd*100).toFixed(2)+'%':'0%','biggest drop from a peak',(S.dd||0)>0.00005?'dn':'')+
-  box('Average win / loss',`<span class="up">${W.length?$(gw/W.length):dash}</span> / <span class="dn">${Lo.length?$(gl/Lo.length):dash}</span>`,'per closed trade')+
-  box('Best trade',best?sg(best.pnl):dash,best?esc(best.sym)+' · '+pc(best.pct):'no closed trades',best?tone(best.pnl):'',best&&best.id)+
-  box('Worst trade',worst?sg(worst.pnl):dash,worst?esc(worst.sym)+' · '+pc(worst.pct):'no closed trades',worst?tone(worst.pnl):'',worst&&worst.id)+
-  box('Streak · avg hold',n?`${streak} ${c[0].pnl>0?'W':'L'} · ${long(sum(c.map(x=>x.dur))/n)}`:dash,n?'current run of results':'no closed trades');
- const kinds=[['Take profit',/take profit/,'var(--up)'],['Trailing stop',/trailing/,'#4da3ff'],['Stop loss',/stop loss/,'var(--am)'],['Time limit',/time limit/,'var(--mu)'],['Sold with Stop',/with Stop/,'var(--tx)'],['Left the wallet',/no longer/,'var(--dn)']]
-  .map(k=>{const l=c.filter(x=>k[1].test(x.why));return{name:k[0],col:k[2],n:l.length,pnl:sum(l.map(x=>x.pnl))}}).filter(k=>k.n);
- el('pfx').innerHTML='<span class="lbl">How trades ended'+(S.exits>n?' · last '+n:'')+'</span>'+(n?`<div class="pfbar">${kinds.map(k=>`<i style="flex:${k.n};background:${k.col}"></i>`).join('')}</div>${kinds.map(k=>`<div class="pfr"><i style="background:${k.col}"></i><b style="font-weight:500">${k.name}</b><span class="mu">${k.n} × </span><span class="${tone(k.pnl)}">${sg(k.pnl)}</span></div>`).join('')}`:'<div class="pfbar"></div><span class="mu">Fills in after the first closed trade.</span>')}
 function head(){const e=equity(),pts=series(),from=O.r?pts[0][1]:cfg.start,d=e-from;
  el('pfv').textContent=$(e);const b=el('pfd');b.textContent=sg(d)+' · '+pc(from?d/from*100:0);b.className='pfd '+tone(d);
  el('pfs').textContent=(O.r?'change in the last '+({900000:'15 minutes',3600000:'hour',86400000:'24 hours'})[O.r]:'since start at '+$(cfg.start))+' · '+S.pos.length+' open';
  el('pfcsv').disabled=!S.closed.length}
 function buttons(){[['pfm','m'],['pfr','r']].forEach(([id,k])=>[...el(id).children].forEach(b=>{const on=String(O[k])===b.dataset[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}))}
-function draw(){head();chart();stats()}
+function draw(){head();chart()}
 ['pfm','pfr'].forEach(id=>el(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)O.m=b.dataset.m;else O.r=+b.dataset.r;try{localStorage.setItem(PK,JSON.stringify(O))}catch(_){}buttons();hx=null;if(S)draw()}));
 const move=e=>{hx=e.clientX-el('pfw').getBoundingClientRect().left;cursor()};
 el('pfw').addEventListener('pointermove',move);el('pfw').addEventListener('pointerdown',move);
@@ -1288,23 +1305,37 @@ function card(b){const el=g('trader');el.hidden=false;const old=el.querySelector
 /* what the bot learned from rug pulls */
 const srcLabel=v=>{const x=v.src||'';return x==='start'?'Rules at the start':x==='you'?'You changed the rules':x==='learning'?'Learning'+(v.note?': '+v.note:''):x.startsWith('rule set: ')?'Rule set "'+x.slice(10)+'"':x.startsWith('auto-pick: ')?'Auto-pick '+x.slice(11).replace(/^([^·]*)·/,'→ $1 ·'):x==='you undid a lesson'?'You undid a lesson'+(v.note?': '+v.note:''):x};
 const unitv=(c,v)=>c.unit==='$'?'$'+Math.round(v).toLocaleString('en-US'):v+c.unit;
-function rulesBlock(rv,j){if(!rv||!j)return'';const vs=rv.versions||[];
- const top=`<div class="rs"><button class="ib" id="rsb">Rule presets</button><span class="mu">Using: <b>${esc(j.set||'your own rules')}</b> · auto-pick ${j.auto?'<b class="up">on</b>':'off'}</span></div>`;
- const rows=vs.map((v,i)=>{const p=vs[i+1],avg=v.n?v.pnl/v.n:0,pa=p&&p.n?p.pnl/p.n:0;
-  const res=v.n?`${v.n} trade${v.n>1?'s':''} · ${Math.round(v.w/v.n*100)}% won · result <b class="${v.pnl>=0?'up':'dn'}">${sg(v.pnl)}</b> · ${sg(avg)} per trade`:'no trades yet';
-  const cmp=v.n>=5&&p&&p.n>=5?` · <b class="${avg>=pa?'up':'dn'}">${avg>=pa?'better':'worse'} than the version before</b> (${sg(pa)} per trade)`:v.n&&v.n<5?' · too early to tell':'';
-  return`<div class="rv${v.v===rv.cur?' cur':''}"><div class="rh"><b>${esc(srcLabel(v))}</b><small class="mu">${esc(new Date(v.at).toLocaleString())}${v.v===rv.cur?' · in use now':''}</small></div>${v.changes.length?`<div class="ch">${v.changes.map(c=>`<span>${esc(c.name)}: ${esc(unitv(c,c.from))} → <b>${esc(unitv(c,c.to))}</b></span>`).join('')}</div>`:''}<div class="rr mu">${res}${cmp}</div></div>`}).join('');
- return top+(vs.length>1?'<h4>RULE CHANGES AND WHAT THEY DID</h4>'+rows:'')}
-function lessons(l,rv,jj){const el=g('lsn');if(!l&&rv)l={lessons:[],active:[],creators:0,waiting:0};el.hidden=!l;if(!l)return;
+function ruleHistory(rv){const vs=rv&&rv.versions||[];if(vs.length<2)return'';
+ return vs.map((v,i)=>{const p=vs[i+1],avg=v.n?v.pnl/v.n:0,pa=p&&p.n?p.pnl/p.n:0;
+  const verdict=v.n>=5&&p&&p.n>=5?`<b class="${avg>=pa?'up':'dn'}">${avg>=pa?'Better':'Worse'} than before</b>`:'<span class="mu">Too early to tell</span>';
+  return`<div class="hv"><div><b>${esc(srcLabel(v))}${v.v===rv.cur?' <span class="tag">In use</span>':''}</b><small>${esc(when(v.at))}</small></div>
+   ${v.changes.length?`<p>${v.changes.map(c=>`${esc(c.name)} <s>${esc(unitv(c,c.from))}</s> ${esc(unitv(c,c.to))}`).join('<br>')}</p>`:''}
+   <div><small>${v.n?`${v.n} trade${v.n>1?'s':''} · ${Math.round(v.w/v.n*100)}% won · <span class="${v.pnl>=0?'up':'dn'}">${sg(v.pnl)}</span>`:'No trades yet'}</small><small>${v.n?verdict:''}</small></div></div>`}).join('')}
+const when=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const CAUSE={'liquidity pulled':'The money was pulled from the pool','dev dumped':'The creator sold his coins','holders dumped':'The biggest holders sold','price collapse':'The price collapsed'};
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+/* "what changed (why; more why)" as a clear line with the reasons under it */
+const change=t=>{const m=/^(.*?) \((.*)\)$/.exec(t);return m?`<li>${esc(cap(m[1]))}<small>${m[2].split('; ').map(x=>esc(cap(x))).join('<br>')}</small></li>`:`<li>${esc(cap(t))}</li>`};
+let allLessons=false,historyOpen=false,lastLearned=null;
+function lessons(l,rv,jj){const el=g('lsn');lastLearned=[l,rv,jj];if(!l&&rv)l={lessons:[],active:[],creators:0,waiting:0};el.hidden=!l;if(!l)return;
  const val=(a,v)=>a.unit==='$'?'$'+Math.round(v).toLocaleString('en-US'):v+a.unit,on=!!cfg.learn;
- const html=`<p class="ey"><span>Lessons from rug pulls</span><span>${l.lessons.length?l.lessons.length+' shown':''}${l.waiting?' · '+l.waiting+' loss'+(l.waiting>1?'es':'')+' waiting for a second look':''}</span></p>
- <div class="tgs"><button class="tg${on?' on':''}" id="lon" aria-pressed="${on}">Learning ${on?'on':'off'}</button>${l.lessons.length||l.creators?'<button class="ib" id="lfg">Forget lessons</button>':''}</div>
- ${rulesBlock(rv,jj)}
- ${l.active.length?'<h4>STRICTER THAN YOUR SETTINGS (BY LEARNING)</h4>'+l.active.map(a=>`<div class="ls"><b>${esc(a.name)}</b><span>${esc(val(a,a.now))} <small class="mu">yours: ${esc(val(a,a.yours))}</small> <button class="ib" data-undo="${esc(a.k)}" data-n="${esc(a.name)}">Undo</button></span></div>`).join(''):''}
- ${l.creators?`<p class="mu">${l.creators} creator wallet${l.creators>1?'s':''} blocked${on?'':' (not while learning is off)'}</p>`:''}
- ${l.lessons.length?'<h4>WHAT HAPPENED</h4>'+l.lessons.map(x=>`<div class="le" data-id="${esc(x.mint)}"><b>${esc(x.sym)} <span class="dn">${esc(x.cause)}</span></b><small class="mu">${esc(new Date(x.at).toLocaleString())}</small><p>${x.facts.map(esc).join(' · ')}</p><p class="mu">${x.changes.map(esc).join(' · ')}</p></div>`).join(''):'<p class="mu">No rug pulls studied yet. After a losing trade the bot looks at the coin again a few minutes later.</p>'}`;
+ const num=(n,t)=>`<div><b>${n}</b><span>${t}</span></div>`;
+ const list=allLessons?l.lessons:l.lessons.slice(0,3),hist=ruleHistory(rv);
+ const html=`<header><div><h3>Learning from rug pulls</h3><p class="mu">After a losing trade the bot checks the coin again. If it was a scam, it can make one of its checks stricter so a coin like that is refused next time.</p></div>
+  <button type="button" class="sw${on?' on':''}" id="lon" role="switch" aria-checked="${on}"><i></i>${on?'On':'Off'}</button></header>
+ <div class="lnums">${num(l.lessons.length,'rug pulls studied')}${num(l.active.length,'checks made stricter')}${num(l.creators,'creator wallets blocked')}${num(l.waiting,'losses still to check')}</div>
+ <h4>Changes to your rules</h4>
+ ${l.active.length?l.active.map(a=>`<div class="lrow"><span>${esc(a.name)}<small>You set ${esc(val(a,a.yours))}</small></span><b>Now ${esc(val(a,a.now))}</b><button type="button" data-undo="${esc(a.k)}" data-n="${esc(a.name)}">Undo</button></div>`).join(''):'<p class="mu lnone">None. The bot is using your own rules.</p>'}
+ <h4>Rug pulls</h4>
+ ${list.length?list.map(x=>`<article class="lcase"><div class="lc-h" data-id="${esc(x.mint)}"><b>${esc(x.sym)}</b><span class="tag bad">${esc(CAUSE[x.cause]||cap(x.cause))}</span><time>${esc(when(x.at))}</time></div>
+   <div class="lc-b"><div><small>What happened</small><ul>${x.facts.map(f=>`<li>${esc(cap(f))}</li>`).join('')}</ul></div><div><small>What the bot did</small><ul>${x.changes.map(change).join('')||'<li>Nothing was changed</li>'}</ul></div></div></article>`).join(''):'<p class="mu lnone">No rug pulls so far.</p>'}
+ ${l.lessons.length>3?`<button type="button" id="lmore">${allLessons?'Show less':'Show all '+l.lessons.length}</button>`:''}
+ ${hist?`<details class="lhist"${historyOpen?' open':''}><summary>Rule history: did the changes help?</summary>${hist}</details>`:''}
+ <footer>${jj&&rv?`<button type="button" id="rsb">Rule presets</button><span class="mu">Using ${esc(jj.set||'your own rules')} · auto-pick ${jj.auto?'on':'off'}</span>`:''}${l.lessons.length||l.creators?'<button type="button" id="lfg">Forget all lessons</button>':''}</footer>`;
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}
-g('lsn').addEventListener('click',e=>{if(e.target.closest('#lon')){cfg.learn=cfg.learn?0:1;rules();return}
+g('lsn').addEventListener('toggle',e=>{if(e.target.classList.contains('lhist'))historyOpen=e.target.open},true);
+g('lsn').addEventListener('click',e=>{if(e.target.closest('#lmore')){allLessons=!allLessons;lessons(...lastLearned);return}
+ if(e.target.closest('#lon')){cfg.learn=cfg.learn?0:1;rules();return}
  if(e.target.closest('#rsb'))return openSets();
  {const u=e.target.closest('[data-undo]');if(u)return dlg('Undo this lesson?',`<p class="mu">${esc(u.dataset.n)} goes back to your own setting. Learning may tighten it again after the next rug pull.</p>`,'Undo',async()=>{if(await post('/unlearn',{k:u.dataset.undo}))load()})}
  if(e.target.closest('#lfg'))dlg('Forget all lessons?','<p class="mu">Learned limits and blocked creator wallets of this sandbox are erased. Your own trading rules stay.</p>','Forget',async()=>{if(await post('/forget',{}))load()})});
