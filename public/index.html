@@ -537,7 +537,7 @@ dialog{z-index:50}
 #side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
-body:not(.sv) #mini,body:not(.sv) main>.stage{display:none!important}
+body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
 body:not(.dv) #hud{display:none!important}
 .mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mini button{display:block;text-align:left;padding:14px 18px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);min-width:0}.mini button:hover{border-color:var(--ln2);background:var(--sf2)}
@@ -586,10 +586,18 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 #lmore{margin-top:4px}.lhist{margin-top:18px}
 .hv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:14px;padding:10px 0;border-top:1px solid var(--ln);font-size:13px;margin-top:8px}.hv small{display:block;color:var(--mu)}.hv b{font-weight:500}.hv p{margin:0}.hv s{color:var(--mu)}
 .lrn footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);font-size:12.5px}.lrn footer #lfg{margin-left:auto}
-.dsh .lbl,.dsh .ey span:last-child{font:400 12px "Inter Tight",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mu)}
-.dsh .rt{padding:10px 0;font-size:13px}.dsh .rt b.big{font-size:13.5px;font-weight:500}.dsh .rt .pill{border:0;font-family:inherit;letter-spacing:0;font-size:12px}
-@media(max-width:900px){div.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.kpis,.lnums{grid-template-columns:1fr 1fr}.kpis>div:nth-child(3),.lnums>div:nth-child(3){border-left:0}.kpis>div:nth-child(n+3),.lnums>div:nth-child(n+3){border-top:1px solid var(--ln)}.lc-b,.hv{grid-template-columns:minmax(0,1fr)}.lc-b>div+div{border-left:0;border-top:1px solid var(--ln)}.dsh .perf .pfw{height:230px;margin:12px}.brow{grid-template-columns:minmax(0,1fr) 34px 38px 96px;gap:6px}}
+.dsh .lbl,.dsh .ey span:last-child,#sbduo .lbl,#sbduo .ey span:last-child{font:400 12px "Inter Tight",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mu)}
+.dsh .rt,#sbduo .rt{padding:10px 0;font-size:13px}.dsh .rt b.big,#sbduo .rt b.big{font-size:13.5px;font-weight:500}.dsh .rt .pill,#sbduo .rt .pill{border:0;font-family:inherit;letter-spacing:0;font-size:12px}
+.brk{padding:18px 20px}.brow{grid-template-columns:minmax(0,1fr) 70px 90px 130px}
+.tiles2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border-radius:11px;overflow:hidden}.tiles2>div{background:var(--bg);padding:16px 20px;min-width:0}
+.tiles2 small{display:block;font-size:13px;color:var(--mu)}.tiles2 b{display:block;font-weight:600;font-size:clamp(15px,1.6vw,20px);letter-spacing:-.02em;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles2 span{display:block;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsh .duo{grid-template-columns:minmax(0,1fr)}.dsh .rtl{flex:none;max-height:380px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pair .brow{grid-template-columns:minmax(0,1fr) 44px 72px 100px;gap:8px}
+.pair .tiles2{grid-template-columns:1fr 1fr;height:100%;grid-auto-rows:1fr}.pair .tiles2>div{padding:12px 16px}
+@media(max-width:1100px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.tiles2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.kpis,.lnums{grid-template-columns:1fr 1fr}.kpis>div:nth-child(3),.lnums>div:nth-child(3){border-left:0}.kpis>div:nth-child(n+3),.lnums>div:nth-child(n+3){border-top:1px solid var(--ln)}.lc-b,.hv{grid-template-columns:minmax(0,1fr)}.lc-b>div+div{border-left:0;border-top:1px solid var(--ln)}.dsh .perf .pfw{height:230px;margin:12px}.brow,.pair .brow,.brk .brow{grid-template-columns:minmax(0,1fr) 36px 52px 92px;gap:6px}}
 </style>
 </head>
 <body>
@@ -626,6 +634,10 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 </section>
 <section class="sec trader" id="trader" hidden></section>
 </div>
+<div class="duo" id="sbduo">
+<section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
+<section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt2"></span></p><div id="log2" class="rtl"></div></section>
+</div>
 <div class="dsh" id="hud">
 <div class="dhead"><h2>Overview</h2><div class="seg cur" role="group" aria-label="Show balance in" id="cur"><button data-c="sol">SOL</button><button data-c="eur">€ EUR</button><button data-c="usd">$ USD</button></div></div>
 <section class="dcard">
@@ -639,7 +651,7 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
   <div class="pfh">
     <div><h3>Balance over time</h3><div class="pfv"><b id="pfv">$0</b><span class="pfd mu" id="pfd"></span></div><span class="pfs" id="pfs"></span></div>
     <div class="pfc">
-      <div class="seg" role="group" aria-label="Chart type" id="pfm"><button data-m="eq">Balance</button><button data-m="tr">Per trade</button><button data-m="dd">Drawdown</button></div>
+      <div class="seg" role="group" aria-label="Chart type" id="pfm"><button data-m="eq">Balance</button><button data-m="dd">Drawdown</button></div>
       <div class="seg" role="group" aria-label="Time range" id="pfr"><button data-r="900000">15M</button><button data-r="3600000">1H</button><button data-r="86400000">24H</button><button data-r="0">All</button></div>
       <button id="pfcsv" title="Download closed trades as a CSV file">Export CSV</button>
     </div>
@@ -648,14 +660,11 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
     </section>
 </section>
 <div class="duo">
-<section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
 <section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt"></span></p><div id="log" class="rtl"></div></section>
 </div>
-<div class="two">
-<section class="dcard"><header><h3>Breakdown</h3><div class="utabs" role="group" aria-label="Breakdown" id="hbt"><button data-b="end" class="on">Exit reason</button><button data-b="hold">Hold time</button><button data-b="ret">Return</button></div></header><div id="hbreak"></div></section>
-<section class="dcard"><header><h3>Details</h3></header><div class="dlist" id="hacct"></div>
- <details class="hconv"><summary>Currency converter</summary><div class="calc"><label><input id="cvs" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in SOL"><span>SOL</span></label><i aria-hidden="true">⇄</i><label><input id="cvm" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in money"><span id="cvc">EUR</span></label></div><small class="mu" id="cvr">loading the SOL price…</small></details>
- <button class="rulechip" id="rulechip" hidden></button></section>
+<div class="pair">
+<section class="dcard brk"><header><h3>Breakdown</h3><div class="utabs" role="group" aria-label="Breakdown" id="hbt"><button data-b="end" class="on">Exit reason</button><button data-b="hold">Hold time</button><button data-b="ret">Return</button></div></header><div id="hbreak"></div></section>
+<section class="dcard"><div class="tiles2" id="hacct"></div></section>
 </div>
 <section class="dcard lrn" id="lsn" hidden></section>
 </div>
@@ -716,13 +725,19 @@ function hud(){const c=S.closed,n=c.length,sum=l=>l.reduce((a,x)=>a+x.pnl,0),ton
  set('kwin',S.exits?Math.round(S.wins/S.exits*100)+'%':'–');set('kwl',S.wins+' won · '+(S.exits-S.wins)+' lost');
  set('kpf',gl>0?(gw/gl).toFixed(2):gw>0?'∞':'–',gl>0?(gw>=gl?'up':'dn'):'');
  const best=c.reduce((m,x)=>!m||x.pnl>m.pnl?x:m,null),worst=c.reduce((m,x)=>!m||x.pnl<m.pnl?x:m,null);
- const line=(l,v,cls='')=>`<div><span>${l}</span><b class="${cls}">${v}</b></div>`,coin=x=>x?`<small>${esc(x.sym)}</small> ${sg(x.pnl)}`:'–';
- put('hacct',line('Today',sg(S.today),tone(S.today))+line('Cash',$(S.cash))+line('In open trades',$(inv))+line('Average per trade',n?sg((gw-gl)/n):'–',n?tone(gw-gl):'')+line('Average win',W.length?$(gw/W.length):'–','up')+line('Average loss',L.length?$(gl/L.length):'–','dn')+line('Best trade',coin(best),best?tone(best.pnl):'')+line('Worst trade',coin(worst),worst?tone(worst.pnl):'')+line('Biggest drop from a peak',(S.dd||0)>0?'-'+(S.dd*100).toFixed(2)+'%':'0%'));
+ const tile=(l,v,sub,cls='')=>`<div><small>${l}</small><b class="${cls}">${v}</b><span>${sub}</span></div>`,pct=x=>x?(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%':'';
+ const hold=n?c.reduce((a,x)=>a+x.dur,0)/n:0,drop=PERF.maxDrop();
+ put('hacct',tile('Today',sg(S.today),'closed trades today',tone(S.today))+tile('Average per trade',n?sg((gw-gl)/n):'–',n+' trades counted',n?tone(gw-gl):'')+
+  tile('Average win',W.length?'+'+$(gw/W.length):'–',W.length+' winning trades','up')+tile('Average loss',L.length?'-'+$(gl/L.length):'–',L.length+' losing trades','dn')+
+  tile('Best trade',best?sg(best.pnl):'–',best?esc(best.sym)+' · '+pct(best):'no trades yet',best?tone(best.pnl):'')+tile('Worst trade',worst?sg(worst.pnl):'–',worst?esc(worst.sym)+' · '+pct(worst):'no trades yet',worst?tone(worst.pnl):'')+
+  tile('Biggest drop',drop>.005?'-'+drop.toFixed(2)+'%':'0%','from the highest balance',drop>.005?'dn':'')+tile('Average hold',n?dur(hold):'–','from buy to sell'));
  const groups=brk==='end'?[['Take profit',/take profit/],['Trailing stop',/trailing/],['Stop loss',/stop loss/],['Time limit',/time limit/],['Sold with Stop',/with Stop/],['Left the wallet',/no longer/]].map(k=>[k[0],c.filter(x=>k[1].test(x.why))]).filter(k=>k[1].length)
   :brk==='hold'?[['Under 1 min',0,6e4],['1 to 5 min',6e4,3e5],['5 to 15 min',3e5,9e5],['15 to 60 min',9e5,36e5],['Over an hour',36e5,1e15]].map(b=>[b[0],c.filter(x=>x.dur>=b[1]&&x.dur<b[2])])
   :[['Above +40%',40,1e9],['+15% to +40%',15,40],['0% to +15%',0,15],['-15% to 0%',-15,0],['Below -15%',-1e9,-15]].map(b=>[b[0],c.filter(x=>x.pct>b[1]&&x.pct<=b[2])]);
- const most=Math.max(1,...groups.map(x=>x[1].length));
- put('hbreak',n?`<div class="brow bh"><span></span><em>Trades</em><em>Won</em><em>Result</em></div>`+groups.map(([name,l])=>`<div class="brow"><span><i style="width:${l.length/most*100}%"></i>${name}</span><em>${l.length}</em><em>${l.length?Math.round(l.filter(x=>x.pnl>0).length/l.length*100)+'%':'–'}</em><b class="${tone(sum(l))}">${l.length?sg(sum(l)):'–'}</b></div>`).join(''):'<p class="mu">Fills in after the first closed trade.</p>')}
+ /* "won" only says something for hold time: a take profit always wins and a loss band never does */
+ const most=Math.max(1,...groups.map(x=>x[1].length)),mid=brk==='end'?'Avg return':brk==='hold'?'Won':'Share';
+ const val=l=>{if(!l.length)return'–';if(brk==='ret')return Math.round(l.length/n*100)+'%';if(brk==='hold')return Math.round(l.filter(x=>x.pnl>0).length/l.length*100)+'%';const a=l.reduce((t,x)=>t+x.pct,0)/l.length;return(a>=0?'+':'')+a.toFixed(1)+'%'};
+ put('hbreak',n?`<div class="brow bh"><span></span><em>Trades</em><em>${mid}</em><em>Result</em></div>`+groups.map(([name,l])=>`<div class="brow"><span><i style="width:${l.length/most*100}%"></i>${name}</span><em>${l.length}</em><em>${val(l)}</em><b class="${tone(sum(l))}">${l.length?sg(sum(l)):'–'}</b></div>`).join(''):'<p class="mu">Fills in after the first closed trade.</p>')}
 g('hbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brk=b.dataset.b;g('hbt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));hud()});
 function render(){
  const e=equity();tween(e);balSpark();
@@ -738,7 +753,8 @@ function render(){
   if(pp.textContent!==txt){pp.textContent=txt;pp.className='pp '+(r>=0?'up':'dn')}});
  PERF.draw();mini();hud();
  g('rt').textContent=S.exits+' closed';
- g('log').innerHTML=S.closed.length?S.closed.slice(0,14).map(x=>`<div class="rt" data-id="${esc(x.id)}"><span><b>${esc(x.sym)}</b><small class="mu">${esc(x.why)} · held ${dur(x.dur)}</small></span><span class="pill ${x.pnl>=0?'out':'ls'}">${x.pct>=0?'+':''}${x.pct.toFixed(1)}%</span><b class="big ${x.pnl>=0?'up':'dn'}">${sg(x.pnl)}</b></div>`).join(''):'<div class="empty">No closed trades yet. Results show here with their P&amp;L.</div>';
+ g('rt2').textContent=S.exits+' closed';
+ g('log').innerHTML=g('log2').innerHTML=S.closed.length?S.closed.slice(0,14).map(x=>`<div class="rt" data-id="${esc(x.id)}"><span><b>${esc(x.sym)}</b><small class="mu">${esc(x.why)} · held ${dur(x.dur)}</small></span><span class="pill ${x.pnl>=0?'out':'ls'}">${x.pct>=0?'+':''}${x.pct.toFixed(1)}%</span><b class="big ${x.pnl>=0?'up':'dn'}">${sg(x.pnl)}</b></div>`).join(''):'<div class="empty">No closed trades yet. Results show here with their P&amp;L.</div>';
 }
 /* ---- sandbox view settings (saved in this browser) ---- */
 const VD={theme:'dark',layout:'circle',style:'robot',lines:'straight',height:660,size:100,hop:130,grid:true,labels:true,stats:true,bubbles:false,fx:true,flow:true,tokens:true,watched:true,history:false,off:[]};
@@ -1013,44 +1029,38 @@ NV.init();
 const PERF=(()=>{
 const el=i=>document.getElementById(i),PK='agentdesk:perf';
 let O={m:'eq',r:0};try{O={...O,...JSON.parse(localStorage.getItem(PK))}}catch(e){}
+if(O.m!=='dd')O.m='eq';
 let G=null,hx=null;
 const sum=a=>a.reduce((x,y)=>x+y,0),pc=n=>(n>=0?'+':'')+n.toFixed(2)+'%',tone=n=>n>0.00005?'up':n<-0.00005?'dn':'mu';
 const places=r=>r<.05?4:r<1?3:r<20?2:0,long=ms=>ms<6e4?Math.round(ms/1e3)+'s':ms<36e5?Math.round(ms/6e4)+'m':(ms/36e5).toFixed(1)+'h';
 const when=(t,span)=>new Date(t).toLocaleString([],span>864e5?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:span<6e5?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{hour:'2-digit',minute:'2-digit'});
-/* equity points inside the chosen range, ending at the live value */
-function series(){const now=Date.now(),all=(S.hist||[]).filter(p=>p[0]<now);all.push([now,S.start?equity():0]);
- if(!O.r)return all;const from=now-O.r,i=all.findIndex(p=>p[0]>=from);if(i<=0)return all;
- const a=all[i-1],b=all[i],k=(from-a[0])/((b[0]-a[0])||1);return[[from,a[1]+(b[1]-a[1])*k],...all.slice(i)]}
-function drawdown(pts){let peak=O.r?pts[0][1]:Math.max(cfg.start,pts[0][1]);return pts.map(p=>{peak=Math.max(peak,p[1]);return[p[0],(p[1]/peak-1)*100]})}
+/* the balance after every closed trade, worked back from today's result, ending at the live value */
+function curve(){const c=S.closed,now=Date.now();if(!S.start)return[[now,0]];
+ let v=S.start+S.real;const pts=[];for(const x of c){pts.push([x.at,v,x]);v-=x.pnl}
+ if(c.length)pts.push([c[c.length-1].at-(c[c.length-1].dur||1000),v]);else pts.push([now-1000,S.start]);
+ pts.reverse();const e=equity();if(Math.abs(e-pts[pts.length-1][1])>1e-7||pts.length<2)pts.push([now,e]);return pts}
+/* the part inside the chosen time range, starting from the balance it had when the range began */
+function series(){const all=curve();if(!O.r)return all;const from=Date.now()-O.r,i=all.findIndex(p=>p[0]>=from);
+ if(i<0)return[[from,all[all.length-1][1]],[Date.now(),all[all.length-1][1]]];return i?[[from,all[i-1][1]],...all.slice(i)]:all}
+function drawdown(pts){let peak=pts[0][1];return pts.map(p=>{peak=Math.max(peak,p[1]);return[p[0],peak>0?(p[1]/peak-1)*100:0,p[2]]})}
 const trades=()=>{const from=O.r?Date.now()-O.r:0;return S.closed.filter(x=>!from||x.at>=from)};
 function chart(){const box=el('pfw'),svg=el('ch'),W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
  const R=66,B=22,w=W-R,h=H-B;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- let out='',empty='';
- const grid=(lo,hi,Y,f)=>{for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4,y=Y(v);out+=`<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W}" y="${y+3.5}" text-anchor="end">${f(v)}</text>`}};
- if(O.m==='tr'){const list=trades().slice(0,60).reverse(),m=Math.max(.001,...list.map(x=>Math.abs(x.pnl)))*1.15,Y=v=>h/2-v/m*(h/2-8),slot=w/Math.max(list.length,12),bw=Math.max(2,Math.min(28,slot*.68));
-  grid(-m,m,Y,v=>$(v,places(m)));out+=`<line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mu)"/>`;
-  list.forEach((x,i)=>{const y=Y(x.pnl),cx=slot*i+slot/2;out+=`<rect data-id="${esc(x.id)}" x="${cx-bw/2}" y="${Math.min(y,Y(0))}" width="${bw}" height="${Math.max(2,Math.abs(y-Y(0)))}" rx="2" fill="var(--${x.pnl>0?'up':'dn'})" style="cursor:pointer"/>`});
-  if(list.length)out+=`<text x="0" y="${H-4}">older</text><text x="${Math.min(w,slot*list.length)}" y="${H-4}" text-anchor="end">newest</text>`;
-  else empty='<b>No closed trades in this range</b>Each closed trade shows up here as a green or red bar.';
-  G={w,h,n:list.length,x:i=>slot*i+slot/2,find:px=>Math.floor(px/slot),y:i=>Y(list[i].pnl),
-   tip:i=>{const x=list[i];return`<b class="${tone(x.pnl)}">${sg(x.pnl)} · ${pc(x.pct)}</b>${esc(x.sym)} · ${esc(x.why)}`}}}
- else{const dd=O.m==='dd',raw=series(),pts=dd?drawdown(raw):raw,t0=pts[0][0],t1=pts[pts.length-1][0],span=Math.max(1,t1-t0),vals=pts.map(p=>p[1]);
-  let lo,hi;if(dd){lo=Math.min(-1,...vals)*1.15;hi=0}else{lo=Math.min(...vals,cfg.start);hi=Math.max(...vals,cfg.start);const pad=Math.max((hi-lo)*.12,cfg.start*.005,.001);lo-=pad;hi+=pad}
-  const X=t=>(t-t0)/span*w,Y=v=>8+(hi-v)/(hi-lo)*(h-16),base=dd?0:cfg.start,yb=Y(base);
-  grid(lo,hi,Y,dd?v=>v.toFixed(1)+'%':v=>$(v,places(hi-lo)));
-  const line=pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),area=`M${X(t0)},${yb} L${line.split(' ').join(' L')} L${X(t1)},${yb}Z`;
-  /* green above the starting balance, red below it */
-  const part=(id,y,ht,c)=>ht>0?`<clipPath id="${id}"><rect x="-4" y="${y}" width="${w+8}" height="${ht}"/></clipPath><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${c==='up'?y:yb}" y2="${c==='up'?yb:y+ht}"><stop offset="0" style="stop-color:var(--${c});stop-opacity:${c==='up'?.28:.02}"/><stop offset="1" style="stop-color:var(--${c});stop-opacity:${c==='up'?.02:.28}"/></linearGradient><g clip-path="url(#${id})"><path d="${area}" fill="url(#${id}g)"/><polyline points="${line}" fill="none" stroke="var(--${c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>`:'';
-  out+=part('pfa',-4,yb+5.5,'up')+part('pfb',yb+1.5,H-B-yb+4,'dn');
-  if(!dd){out+=`<line x1="0" x2="${w}" y1="${yb}" y2="${yb}" stroke="var(--mu)" stroke-dasharray="3 5"/><text x="4" y="${yb-6}">start ${$(cfg.start)}</text>`;
-   S.closed.forEach(x=>{if(!x.at||x.at<t0||x.at>t1)return;let i=pts.findIndex(p=>p[0]>=x.at);if(i<0)i=pts.length-1;const a=pts[Math.max(0,i-1)],b=pts[i],k=b[0]>a[0]?(x.at-a[0])/(b[0]-a[0]):1;
-    out+=`<circle data-id="${esc(x.id)}" cx="${X(x.at)}" cy="${Y(a[1]+(b[1]-a[1])*k)}" r="4" fill="var(--${x.pnl>0?'up':'dn'})" stroke="var(--sf)" stroke-width="2" style="cursor:pointer"/>`})}
-  const last=pts[pts.length-1];out+=`<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="var(--${last[1]>=base-.00005?'up':'dn'})"/>`;
-  const ticks=W<500?3:5;if(span>2000)for(let i=0;i<ticks;i++){const t=t0+span*i/(ticks-1);out+=`<text x="${X(t)}" y="${H-4}" text-anchor="${i===0?'start':i===ticks-1?'end':'middle'}">${when(t,span)}</text>`}
-  if(!S.closed.length&&!S.pos.length)empty='<b>No trades yet</b>Your balance line starts moving after the first buy.';
-  G={w,h,n:pts.length,x:i=>X(pts[i][0]),y:i=>Y(pts[i][1]),
-   find:px=>{const t=t0+px/w*span;let best=0;pts.forEach((p,i)=>{if(Math.abs(p[0]-t)<Math.abs(pts[best][0]-t))best=i});return best},
-   tip:i=>{const p=pts[i];return(dd?`<b class="${tone(p[1])}">${p[1].toFixed(2)}%</b>below the peak`:`<b>${$(p[1])}</b><span class="${tone(p[1]-cfg.start)}">${pc(cfg.start?(p[1]/cfg.start-1)*100:0)}</span> since start`)+`<br><span class="mu">${when(p[0],span)}</span>`}}}
+ const dd=O.m==='dd',raw=series(),pts=dd?drawdown(raw):raw,n=pts.length,vals=pts.map(p=>p[1]);
+ let lo,hi;if(dd){lo=Math.min(-1,...vals)*1.15;hi=0}else{lo=Math.min(...vals);hi=Math.max(...vals);const pad=Math.max((hi-lo)*.12,(cfg.start||1)*.005,.001);lo-=pad;hi+=pad}
+ /* every trade gets the same width: quiet hours would otherwise flatten the line */
+ const X=i=>n>1?i/(n-1)*w:w/2,Y=v=>8+(hi-v)/(hi-lo)*(h-16),base=dd?0:Math.min(hi,Math.max(lo,cfg.start)),yb=Y(base);
+ let out='';for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4,y=Y(v);out+=`<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${W}" y="${y+3.5}" text-anchor="end">${dd?v.toFixed(1)+'%':$(v,places(hi-lo))}</text>`}
+ const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(''),col=dd?'var(--dn)':vals[n-1]>=cfg.start-.00005?'var(--up)':'var(--dn)';
+ out+=`<linearGradient id="pfg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="${dd?0:.22}"/><stop offset="1" stop-color="${col}" stop-opacity="${dd?.28:0}"/></linearGradient>`;
+ out+=`<path d="${line}L${X(n-1)} ${dd?Y(0):h}L0 ${dd?Y(0):h}Z" fill="url(#pfg1)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+ if(!dd){if(cfg.start>=lo&&cfg.start<=hi)out+=`<line x1="0" x2="${w}" y1="${yb}" y2="${yb}" stroke="var(--mu)" stroke-dasharray="3 5"/><text x="4" y="${yb-6}">start ${$(cfg.start)}</text>`;
+  if(n<=80)pts.forEach((p,i)=>{if(p[2])out+=`<circle data-id="${esc(p[2].id)}" cx="${X(i)}" cy="${Y(p[1])}" r="3.5" fill="var(--${p[2].pnl>0?'up':'dn'})" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer"/>`})}
+ const span=pts[n-1][0]-pts[0][0],ticks=Math.min(n,W<500?3:5);
+ if(S.closed.length)for(let k=0;k<ticks;k++){const i=Math.round(k*(n-1)/Math.max(1,ticks-1));out+=`<text x="${X(i)}" y="${H-4}" text-anchor="${k===0?'start':k===ticks-1?'end':'middle'}">${when(pts[i][0],span)}</text>`}
+ G={w,h,n,x:X,y:i=>Y(pts[i][1]),find:px=>Math.round(px/w*(n-1)),
+  tip:i=>{const p=pts[i],t=p[2];return(dd?`<b class="${tone(p[1])}">${p[1].toFixed(2)}%</b>below the peak`:`<b>${$(p[1])}</b><span class="${tone(p[1]-cfg.start)}">${pc(cfg.start?(p[1]/cfg.start-1)*100:0)}</span> since start`)+(t?`<br>${esc(t.sym)} <span class="${tone(t.pnl)}">${sg(t.pnl)}</span>`:'')+`<br><span class="mu">${when(p[0],9e8)}</span>`}};
+ const empty=S.closed.length||S.pos.length?'':'<b>No trades yet</b>Your balance line starts moving after the first buy.';
  svg.innerHTML=out+'<g id="pfcur"></g>';el('pfe').innerHTML=empty;el('pfe').hidden=!empty;cursor()}
 function cursor(){const tip=el('pft'),g_=el('pfcur');if(!G||!g_)return;if(hx==null||!G.n||hx>G.w){tip.hidden=true;g_.innerHTML='';return}
  const i=Math.max(0,Math.min(G.n-1,G.find(hx))),x=G.x(i);
@@ -1071,7 +1081,8 @@ el('pfcsv').onclick=()=>{const q=v=>{let s=String(v??'');if(typeof v==='string'&
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='trades-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(S)chart()}).observe(el('pfw'));
 buttons();
-return{draw}})();
+const maxDrop=()=>-Math.min(0,...drawdown(curve()).map(p=>p[1]));
+return{draw,maxDrop}})();
 
 /* ---- sandbox settings panel ---- */
 const seg=(k,l,o)=>`<div class="fld"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${o.map(x=>`<button data-v="${k}" data-o="${x[0]}" class="${V[k]===x[0]?'on':''}" aria-pressed="${V[k]===x[0]}">${x[1]}</button>`).join('')}</div></div>`;
@@ -1263,22 +1274,16 @@ button();
 const again=()=>{let id='';try{id=localStorage.getItem(WK)}catch(e){}if(id==='phantom'&&!addr)connect(id,true)};
 document.readyState==='complete'?again():addEventListener('load',again);
 return{connect,open}})();
-/* ---- balance in SOL or money, with a small calculator. Display only: the bot always works in SOL ---- */
+/* ---- balance in SOL or money. Display only: the bot always works in SOL ---- */
 (()=>{
-const MK='agentdesk:currency';let O={show:'sol',money:'eur'},rate=null,at=0,last='cvs';
+const MK='agentdesk:currency';let O={show:'sol',money:'eur'},rate=null,at=0;
 try{O={...O,...JSON.parse(localStorage.getItem(MK))}}catch(e){}
-const fmt=(n,c)=>n.toLocaleString('en-US',{style:'currency',currency:c.toUpperCase()});
-/* accepts a comma or a point as the decimal mark */
-const read=s=>{s=s.trim().replace(/\s/g,'');if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');else s=s.replace(/,/g,'');return s&&isFinite(Number(s))?Number(s):null};
-function convert(){const from=g(last),to=g(last==='cvs'?'cvm':'cvs'),v=read(from.value);
- to.value=v==null||!rate?'':last==='cvs'?(v*rate[O.money]).toFixed(2):String(+(v/rate[O.money]).toFixed(6))}
 function paint(){FX=O.show!=='sol'&&rate?{code:O.show.toUpperCase(),rate:rate[O.show]}:null;
  [...g('cur').children].forEach(b=>{const on=b.dataset.c===O.show;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- g('cvc').textContent=O.money.toUpperCase();if(S){render();if(DR)renderDr()}g('bal').textContent=$(shown);
- g('cvr').textContent=rate?'1 SOL ≈ '+fmt(rate[O.money],O.money)+(Date.now()-at>300000?' · old price':' · Coinbase')+(O.show!=='sol'?' · balance '+inSol(shown):''):'SOL price unavailable';convert()}
+ if(S){render();if(DR)renderDr()}g('bal').textContent=$(shown);
+}
 async function load(){try{const r=await jf('/api/rate'),j=await r.json();if(r.ok&&j.eur>0&&j.usd>0){rate=j;at=Date.now()}}catch(e){}paint()}
 g('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.show=b.dataset.c;if(O.show!=='sol')O.money=O.show;try{localStorage.setItem(MK,JSON.stringify(O))}catch(_){}paint()});
-['cvs','cvm'].forEach(i=>g(i).addEventListener('input',()=>{last=i;convert()}));
 load();setInterval(()=>{if(!(NGROK&&document.hidden))load()},NGROK?300000:60000);
 })();
 /* ---- the connection to your server ---- */
@@ -1356,7 +1361,7 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  const quiet=!!j.q;
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
- if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);{const c=g('rulechip');c.hidden=!j.sb;const h=`Rules: <b>${esc(j.set||'your own')}</b><em>Change</em>`;if(c.innerHTML!==h)c.innerHTML=h}render();if(DR)renderDr();
+ if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr();
  window.dispatchEvent(new CustomEvent('strain:state',{detail:j}))}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
  try{await session();if(!key&&!token){status('sign in');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
@@ -1374,7 +1379,6 @@ g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='sba')return addSb();if(b.dataset.sb){const first=SB.list[0]&&SB.list[0].id,id=b.dataset.sb===first?'':b.dataset.sb;if(id!==SBID)pick(id)}});
 g('dlg').addEventListener('close',()=>{g('dlg').style.width=''});
 const openSets=()=>JOURNAL.show('rules');
-g('rulechip').addEventListener('click',openSets);
 function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1;
  dlg('Add a sandbox',`<p class="mu">A new sandbox is its own bot with its own wallet, results, lessons, trading rules, robot looks and layout. It trades at the same time as the others.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><label style="display:flex;gap:8px;align-items:center"><input id="scp" type="checkbox" checked style="width:auto"> Start with the trading rules of "${esc(SB.cur?SB.cur.name:'this sandbox')}"</label><label>Rule set<select id="sset"><option value="">Not chosen (rules as above)</option></select></label><p class="mu">You can switch it to real money later in its wallet menu. Only one sandbox can use real money. New sandboxes start with auto-pick on.</p>`,'Add',async()=>{
   try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,start:+g('sbb').value,copy:g('scp').checked&&SB.cur?SB.cur.id:'',set:g('sset').value,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50);call('/rulesets').then(r=>{const sel=g('sset');if(!sel)return;for(const x of r.sets)if(!x.now){const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.kind==='found'?' (suggested)':'')+' · past result '+sg(x.pnl);sel.appendChild(o)}}).catch(()=>{})}
@@ -1685,7 +1689,7 @@ addEventListener('rules-applied',()=>load()); /* the dashboard's own load: balan
 return{rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
  reset:()=>dlg('Reset this prop account?','<p class="mu">All practice trades, open positions and results on the server will be erased.</p><label>Starting balance (SOL)<input id="rb" type="number" min="0.01" max="1000" step="0.1" value="'+(cfg.start||1)+'"></label>','Reset',async()=>{if(await post('/reset',{start:+g('rb').value||cfg.start||1})){lastCoin=lastTrade=null;load()}}),
  call:(p,b)=>call(p,b),online:()=>on,
- start(){on=true;document.querySelector('.note').textContent='The bot runs on your server and keeps going while this page is closed, until you pause or stop it. Pause means no new buys; open positions still follow the exit rules. Balances are in SOL, based on Jupiter quotes. In real money mode, SOL you add to or take out of the bot wallet also moves the balance line. A connected wallet is view only.';
+ start(){on=true;document.querySelector('.note').textContent='The bot runs on your server and keeps going while this page is closed, until you pause or stop it. Pause means no new buys; open positions still follow the exit rules. Balances are in SOL, based on Jupiter quotes. In real money mode, The balance chart takes one step per closed trade, so SOL you add to or take out of the bot wallet only shows at its end. A connected wallet is view only.';
   /* no refreshing while the tab is hidden, and slower once nothing has changed for a while */
   let tick=0;load();setInterval(()=>{if(document.hidden)return;if(!NGROK&&calm>=5&&++tick%3)return;load()},NGROK?15000:1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){calm=0;load()}})},
