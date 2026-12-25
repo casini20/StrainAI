@@ -26,7 +26,7 @@ test.before(async()=>{
   if(u.startsWith('https://rpc.invalid')){const m=JSON.parse(o.body).method;return json({result:m==='getBalance'?{value:2e9}:m==='getLatestBlockhash'?{value:{blockhash:A[0]}}:{value:[]}})}
   if(u.startsWith('https://api.jup.ag'))return json({});
   return real(u,o)}`);
- child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,RUNNER_KEY:KEY,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
+ child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,RUNNER_KEY:KEY,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',MARKET_FEE_WALLET:'So11111111111111111111111111111111111111112',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
  for(let i=0;i<100;i++){try{await fetch(BASE+'/server');return}catch(e){await wait(100)}}
  throw new Error('server did not start')});
 test.after(()=>{child.kill('SIGKILL');fake.close();fs.rmSync(dir,{recursive:true,force:true})});
@@ -73,3 +73,8 @@ test('a lower plan stops the extra sandboxes from buying',async()=>{
  const ids=(await call('max','/state')).body.sbs.map(s=>s.id);
  await wait(20);fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify({'id-pia':'plus'}));
  assert.equal((await call('max','/mode',{sb:ids[3],mode:'running'})).status,403)});
+
+test('a preset sold by a user pays into their sandbox wallet, whatever address the browser sends',async()=>{
+ const r=await call('fay','/rulesets',{action:'publish',name:'paid',price:0.5,rules:{tp:65},payout:'So11111111111111111111111111111111111111112'});assert.equal(r.status,200,JSON.stringify(r.body));
+ const saved=JSON.parse(fs.readFileSync(path.join(dir,'trader-market.json'),'utf8')).list.find(s=>s.name==='paid');
+ assert.equal(saved.payout,(await call('fay','/wallets')).body.real.address)});

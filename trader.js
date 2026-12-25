@@ -100,6 +100,7 @@ function services(c,fetchFn){
   /* exact change of the wallet's SOL in one transaction, fees and rent included */
   delta:async sig=>{const t=await rpc('getTransaction',[sig,{encoding:'json',commitment:'confirmed',maxSupportedTransactionVersion:0}]);if(!t||!t.meta||t.meta.err)return null;
    const i=t.transaction.message.accountKeys.indexOf(c.wallet);return i<0?null:t.meta.postBalances[i]-t.meta.preBalances[i]},
+  transaction:sig=>rpc('getTransaction',[sig,{encoding:'json',commitment:'confirmed',maxSupportedTransactionVersion:0}]),
   blockhash:async()=>(await rpc('getLatestBlockhash',[{commitment:'finalized'}])).value.blockhash,
   /* pump.fun coins: whether the bonding curve is complete, which means the coin is moving (migrating) or has moved to its own pool. null for other coins. */
   curve:async mint=>{const r=await rpc('getAccountInfo',[pda([Buffer.from('bonding-curve'),key(mint)],PUMP),{encoding:'base64',commitment:'confirmed'}]);

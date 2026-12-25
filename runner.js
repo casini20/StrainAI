@@ -14,7 +14,7 @@
 'use strict';
 const http=require('http'),fs=require('fs'),crypto=require('crypto'),path_=require('path'),zlib=require('zlib');
 const here=f=>path_.join(__dirname,f);
-const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js'),RS=require('./rulesets.js');
+const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js'),RS=require('./rulesets.js'),LIB=require('./library.js');
 /* For the RPC address the .env file wins over a variable left behind in the system or the host's panel, and its last line
    wins over earlier ones: a replaced key must take effect. */
 const rpcFrom=(()=>{const outside=process.env.SOLANA_RPC_URL;let lines=[];
@@ -216,18 +216,54 @@ const sol4=l=>Math.round(l/1e5)/1e4;
 /* what really happened in this sandbox while it used exactly these rules */
 function liveResult(x,rules){const t=R(x.id).trader,out={n:0,w:0,pnl:0};for(const v of t?t.versions():[])if(RS.KEYS.every(k=>v.rules[k]===rules[k])){out.n+=v.n;out.w+=v.w;out.pnl+=v.pnl}
  out.pnl=sol4(out.pnl);return out}
+/* ---- the shared library (library.js): presets learned from all sandboxes' trades, and the ones people listed ---- */
+let library=null,libJob=null;
+/* rebuilt in the background when enough new trades came in, at most every 10 minutes */
+function shared(){const n=data.count(),stale=!library||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
+ if(stale&&!libJob)libJob=LIB.buildAsync({recs:data.forRank(false),D,RANGE:T.RANGE}).then(r=>{library={...r,n,at:Date.now(),trades:LIB.pool(data.forRank(false))}}).catch(e=>console.error('preset library:',e.message)).finally(()=>{libJob=null});
+ return library?Promise.resolve():libJob}
+const shop=require('./market.js').market(__dirname,{feeWallet:process.env.MARKET_FEE_WALLET});
+const plain=(t,max)=>String(t==null?'':t).replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,max);
+/* a listing's numbers are measured by the server on the shared trades, never taken from the person who listed it.
+   The rules of a paid preset leave the server only for its seller and its buyers. */
+async function libraryView(user){await shared();if(!library)return{coins:0,need:LIB.NEED,at:0,presets:[]};
+ const listed=shop.view(user).map(s=>{const rules={...RS.pick(D),...s.rules},p={...s,group:'community',rules,stats:LIB.measure(library.trades,rules),price:s.price/1e9};
+  if(s.earned!==undefined)p.earned=s.earned/1e9;if(s.locked)delete p.rules;return p});
+ return{coins:library.coins,need:library.need,at:library.at,selling:shop.enabled,fee:require('./market.js').FEE_PCT,presets:[...library.presets,...listed]}}
+/* rules sent by the preset maker: only known rules, each within its range, on top of the sandbox's own */
+function given(x,rules){const out=RS.pick(baseOf(x));if(rules&&typeof rules==='object')for(const k of RS.KEYS){const v=rules[k];if(v===undefined)continue;
+  if(!num(v)||v<T.RANGE[k][0]||v>T.RANGE[k][1])throw{code:400,msg:`${RS.LABEL[k]||k} must be from ${T.RANGE[k][0]} to ${T.RANGE[k][1]}.`};out[k]=v}return out}
+/* money from a sale goes into the seller's own sandbox wallet, which they withdraw from like any other SOL in it.
+   The server picks the address: it is never one typed in the browser. */
+async function payoutFor(user){
+ if(!user){const w=(await realWallet()).address;if(!w)throw{code:409,msg:'Selling needs a bot wallet first. Add it to the server (see REAL_TRADING.md).'};return w}
+ const have=accounts.walletOf(user);if(have)return have.address;
+ if(!userReal()||!accounts.planOf(user).real)throw{code:403,msg:'Selling needs a sandbox wallet, and real money is not open for your account yet. You can publish for free.'};
+ try{return T.settings(await envFor(mine(user)[0],true)).wallet}catch(e){console.error('wallet for a seller',user,e.message);throw{code:502,msg:'Your sandbox wallet could not be made. Try again in a minute.'}}}
+const chain=()=>T.services(T.settings(process.env),fetch);
+async function buyPreset(b,user){try{
+  if(b.action==='buy'){const api=chain();return await shop.order(user,String(b.id),b.from,()=>api.blockhash())}
+  const api=chain();for(let i=0;;i++){const r=await shop.confirm(user,String(b.order),b.signature,s=>api.transaction(s));if(r.ok||i>=7)return r;await new Promise(ok=>setTimeout(ok,1500))}}
+ catch(e){if(e.code&&e.msg)throw e;console.error('preset purchase:',e.message);throw{code:502,msg:'Solana could not be reached. If you already paid, press "Finish purchase" in a minute.'}}}
 async function setsView(x){const r=await rankFor(x),pick=RS.autoPick(r);
  return{trades:r.trades,bought:r.real,followed:r.followed,follow:shadow&&!x.user?{...shadow.stats(),used:!x.real}:null,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
   auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},set:x.set,
   labels:RS.LABEL,units:RS.UNIT,current:RS.pick(baseOf(x)),
+  library:await libraryView(x.user),
   sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,risk:s.risk,rules:s.rules,gw:sol4(s.gw),gl:sol4(s.gl),dd:sol4(s.dd),best:sol4(s.best),worst:sol4(s.worst),curve:s.curve.map(sol4),live:liveResult(x,s.rules),kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,trust:s.trust,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
    changes:s.changes.map(c=>({k:c.k,name:c.name,unit:c.unit,from:c.from,to:c.to}))}))}}
 async function setsAction(b,user){const x=getSb(b.sb,user);
- if(b.action==='apply'){const set=(await rankFor(x)).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};
+ if(b.action==='apply'){const set=/^(g|m[0-9a-f]{10}$)/.test(String(b.id))?(await libraryView(user)).presets.filter(p=>p.rules).map(p=>({...p,isNow:RS.same(p.rules,baseOf(x))})).find(s=>s.id===String(b.id)):(await rankFor(x)).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};
   if(set.isNow)throw{code:409,msg:'This sandbox already uses these rules.'};applySet(x,set,'rule set: '+set.name);return{ok:true}}
  if(b.action==='save'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the rule set a name.'};const all=allSets();if(savedSets(user).length>=20)throw{code:400,msg:'You can save up to 20 rule sets. Delete one first.'};
-  all.push({id:'s'+crypto.randomBytes(3).toString('hex'),user,name,rules:RS.pick(baseOf(x))});writeSaved(all);rankCache.clear();return{ok:true}}
+  all.push({id:'s'+crypto.randomBytes(3).toString('hex'),user,name,rules:given(x,b.rules)});writeSaved(all);rankCache.clear();return{ok:true}}
  if(b.action==='delete'){const all=allSets(),hit=s=>s.id===String(b.id)&&(s.user||'')===user;if(!all.some(hit))throw{code:404,msg:'Not found.'};writeSaved(all.filter(s=>!hit(s)));rankCache.clear();return{ok:true}}
+ if(b.action==='publish'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the preset a name.'};const rules=given(x,b.rules);
+  if(RS.PRESETS.some(p=>RS.same({...RS.pick(D),...p.rules},rules)))throw{code:409,msg:'These exact rules are already in the library.'};
+  return{ok:true,id:shop.add(user,{name,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''},RS.same)}}
+ if(b.action==='unpublish'){shop.remove(user,String(b.id));return{ok:true}}
+ if(b.action==='buy'||b.action==='confirm')return buyPreset(b,user);
+ if(b.action==='measure'){await shared();return{ok:true,stats:library?LIB.measure(library.trades,given(x,b.rules)):null}}
  if(b.action==='auto'){x.auto=b.on===true;persist();return{ok:true,auto:x.auto}}
  throw{code:400,msg:'Unknown action.'}}
 /* every few minutes: a sandbox with auto-pick on moves to the best set, when the method is validated and the gain is clear.

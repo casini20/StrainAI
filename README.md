@@ -240,3 +240,11 @@ What a followed coin is worth is a guess: it uses the market price, not a quote,
 The only place for the bot wallet's private key is `.env` on your server (see REAL_TRADING.md). Never put a wallet private key, an app secret or `.env` in this repo, in the page, or in public environment variables.
 
 These files appear on your server and should be kept when you update: `trader-data.json` (trades for rule sets), `trader-skipped.json` and `trader-shadow.json` (followed coins), `trader-versions-*.json` (rule changes) and `trader-rulesets.json` (your saved sets).
+
+## Preset library
+
+The Rules page learns presets from the closed trades of all sandboxes on the server (only coin details and results, no accounts or wallets). People can list their own rules there for free. Mention this in your terms or privacy text.
+
+### Selling presets
+
+Set `MARKET_FEE_WALLET=<your Solana address>` in `.env` to let people sell presets for SOL. Buyers pay from their own wallet in one transaction: 90% goes into the seller's sandbox wallet (they withdraw it from there), 10% to that address. Without it, presets can only be published for free. Purchases are recorded in `trader-sales.json`: back it up. Check the rules for selling trading strategies where you operate before turning this on.

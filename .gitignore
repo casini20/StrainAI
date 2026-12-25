@@ -35,3 +35,7 @@ trader-shadow.json.tmp
 accounts.json
 accounts.json.tmp
 plans.json
+trader-market.json
+trader-market.json.tmp
+trader-sales.json
+trader-sales.json.tmp

@@ -178,4 +178,4 @@ function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json'),sf
   addTrade(slot,real,x){if(add(compact(slot,real,x)))later()},
   addSkipped(x){if(!x||!x.id||sids.has(x.id)||!has(x.pnl)||!has(x.cost)||!x.feat)return false;sids.add(x.id);skipped.push({...x,shadow:true,feat:feat(x.feat)});sdirty=true;later();return true}}}
 
-module.exports={KEYS,LABEL,UNIT,PRESETS,detail,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};
+module.exports={climb,KEYS,LABEL,UNIT,PRESETS,detail,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};
