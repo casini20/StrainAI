@@ -333,25 +333,26 @@ window.anim=(fn,ids)=>{let last=0,first=true;(function run(t){requestAnimationFr
  </div>
  <style>
 #rp{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:6px}
-.pc{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 30%,#111);background:radial-gradient(ellipse 100% 55% at 50% 0,color-mix(in srgb,var(--c) 14%,transparent),transparent),#06080b;transition:.25s}
-.pc:hover,.pc:focus-visible,.pc.main{border-color:var(--c);box-shadow:0 0 45px color-mix(in srgb,var(--c) 28%,transparent)}
-.pc:hover{transform:translateY(-5px)}
-.pc-h{display:flex;justify-content:space-between;gap:10px;padding:20px 20px 0}
-.pc b{display:block;font-size:22px;color:var(--c)}.pc span{display:block;font-size:13px;color:var(--mu);line-height:1.4}
-.pc strong{font-size:26px;font-variant-numeric:tabular-nums}
-.pc canvas{display:block;width:100%;height:260px;margin:8px 0 10px}
-.pc dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:14px 20px;border-top:1px solid var(--ln2)}
-.pc dt{font-size:12px;font-weight:400;border:0;padding:0;color:var(--mu)}.pc dd{margin:0;font-size:16px;font-weight:600;color:var(--tx)}.pc dd.up{color:var(--up)}.pc dd.dn{color:var(--dn)}
-.pc i{margin:0 20px 20px;padding:13px;border-radius:10px;border:1px solid var(--c);color:var(--c);font-style:normal;font-weight:600;font-size:14px;text-align:center}
-.pc.main i,.pc:hover i,.pc:focus-visible i{background:var(--c);color:#000}
-@media(max-width:900px){#rp{grid-template-columns:1fr}.pc canvas{height:180px}}
+.pc{display:flex;flex-direction:column;padding:10px;border-radius:24px;border:1px solid var(--ln2);background:#0b0d11;transition:.25s}
+.pc:hover,.pc:focus-visible{border-color:var(--c);transform:translateY(-5px);box-shadow:0 20px 50px color-mix(in srgb,var(--c) 22%,transparent)}
+.pc-h{padding:12px 12px 16px}
+.pc b{display:block;font-size:24px;line-height:1.2;color:var(--tx)}.pc-h span{display:block;font-size:14px;color:var(--mu)}
+.pc-s{border-radius:16px;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% 0,color-mix(in srgb,var(--c) 13%,transparent),transparent),#040506;border:1px solid #ffffff12}
+.pc-r{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #ffffff10}
+.pc-r u{text-decoration:none;font-size:12px;color:var(--mu)}.pc strong{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.pc canvas{display:block;width:100%;height:270px}
+.pc-k{display:flex;align-items:center;gap:12px;padding:16px 12px;font-size:13px}
+.pc-k span{color:var(--mu)}.pc-k s{display:flex;gap:4px;flex:1;text-decoration:none}.pc-k u{flex:1;height:5px;border-radius:5px;background:var(--ln2);text-decoration:none}.pc-k u.on{background:var(--c)}.pc-k em{font-style:normal;font-weight:600}
+.pc i{margin-top:auto;padding:14px;border-radius:14px;background:#ffffff17;color:var(--tx);font-style:normal;font-weight:600;font-size:15px;text-align:center}
+.pc:hover i,.pc:focus-visible i{background:var(--tx);color:#000}
+@media(max-width:900px){#rp{grid-template-columns:1fr}.pc canvas{height:240px}}
 </style>
 <h3 class="ph" style="margin-bottom:6px">Pick a rule preset</h3>
  <p style="margin:0 0 18px;font-size:14px;color:var(--mu)">The charts show made-up example trades, both wins and losses.</p>
  <div id="rp">
-  <a class="pc" style="--c:#4da3ff" href="/start?risk=low" data-c="#4da3ff" data-tp="30" data-sl="10"><div class="pc-h"><div><b>Careful</b><span>Fewer trades, quicker exits.</span></div><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas><dl><div><dt>Take profit</dt><dd class="up">+30%</dd></div><div><dt>Stop loss</dt><dd class="dn">−10%</dd></div><div><dt>Coin checks</dt><dd>Stricter</dd></div></dl><i>Choose Careful</i></a>
-  <a class="pc main" style="--c:#7dffc4" href="/start?risk=medium" data-c="#7dffc4" data-tp="40" data-sl="15"><div class="pc-h"><div><b>Default</b><span>The standard starting rules.</span></div><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas><dl><div><dt>Take profit</dt><dd class="up">+40%</dd></div><div><dt>Stop loss</dt><dd class="dn">−15%</dd></div><div><dt>Coin checks</dt><dd>Standard</dd></div></dl><i>Choose Default</i></a>
-  <a class="pc" style="--c:#a78bfa" href="/start?risk=high" data-c="#a78bfa" data-tp="60" data-sl="20"><div class="pc-h"><div><b>Bold</b><span>More trades, bigger targets.</span></div><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas><dl><div><dt>Take profit</dt><dd class="up">+60%</dd></div><div><dt>Stop loss</dt><dd class="dn">−20%</dd></div><div><dt>Coin checks</dt><dd>Looser</dd></div></dl><i>Choose Bold</i></a>
+  <a class="pc" style="--c:#4da3ff" href="/start?risk=low" data-c="#4da3ff" data-tp="30" data-sl="10"><div class="pc-h"><div><b>Careful</b><span>Fewer trades, quicker exits.</span></div></div><div class="pc-s"><div class="pc-r"><u>Example trade</u><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas></div><div class="pc-k"><span>Coin checks</span><s><u class="on"></u><u class="on"></u><u class="on"></u></s><em>Stricter</em></div><i>Choose Careful</i></a>
+  <a class="pc" style="--c:#7dffc4" href="/start?risk=medium" data-c="#7dffc4" data-tp="40" data-sl="15"><div class="pc-h"><div><b>Default</b><span>The standard starting rules.</span></div></div><div class="pc-s"><div class="pc-r"><u>Example trade</u><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas></div><div class="pc-k"><span>Coin checks</span><s><u class="on"></u><u class="on"></u><u></u></s><em>Standard</em></div><i>Choose Default</i></a>
+  <a class="pc" style="--c:#a78bfa" href="/start?risk=high" data-c="#a78bfa" data-tp="60" data-sl="20"><div class="pc-h"><div><b>Bold</b><span>More trades, bigger targets.</span></div></div><div class="pc-s"><div class="pc-r"><u>Example trade</u><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas></div><div class="pc-k"><span>Coin checks</span><s><u class="on"></u><u></u><u></u></s><em>Looser</em></div><i>Choose Bold</i></a>
  </div>
  <script>
  (()=>{const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,N=100,H=60,start=performance.now();
