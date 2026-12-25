@@ -213,10 +213,14 @@ function applyKeys(x,set){for(const k of RS.KEYS){const v=set.rules[k];if(num(v)
 /* put a set into a sandbox. Position size, limits and learning stay as they are; what learning had tightened is dropped. */
 function applySet(x,set,src){applyKeys(x,set);x.set=set.name;shareRules(x,src);const t=R(x.id).trader;if(t)t.applyNow(src,true);persist();rankCache.clear();console.log(x.name,'now uses the rule set',set.name,'·',src)}
 const sol4=l=>Math.round(l/1e5)/1e4;
+/* what really happened in this sandbox while it used exactly these rules */
+function liveResult(x,rules){const t=R(x.id).trader,out={n:0,w:0,pnl:0};for(const v of t?t.versions():[])if(RS.KEYS.every(k=>v.rules[k]===rules[k])){out.n+=v.n;out.w+=v.w;out.pnl+=v.pnl}
+ out.pnl=sol4(out.pnl);return out}
 async function setsView(x){const r=await rankFor(x),pick=RS.autoPick(r);
  return{trades:r.trades,bought:r.real,followed:r.followed,follow:shadow&&!x.user?{...shadow.stats(),used:!x.real}:null,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
   auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},set:x.set,
-  sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,trust:s.trust,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
+  labels:RS.LABEL,units:RS.UNIT,current:RS.pick(baseOf(x)),
+  sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,risk:s.risk,rules:s.rules,gw:sol4(s.gw),gl:sol4(s.gl),dd:sol4(s.dd),best:sol4(s.best),worst:sol4(s.worst),curve:s.curve.map(sol4),live:liveResult(x,s.rules),kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,trust:s.trust,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
    changes:s.changes.map(c=>({k:c.k,name:c.name,unit:c.unit,from:c.from,to:c.to}))}))}}
 async function setsAction(b,user){const x=getSb(b.sb,user);
  if(b.action==='apply'){const set=(await rankFor(x)).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};

@@ -10,19 +10,27 @@
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),learn=require('./learn.js');
 const TUNE=learn.TUNE,has=v=>typeof v==='number'&&isFinite(v);
-const LABEL={...Object.fromEntries(Object.entries(TUNE).map(([k,t])=>[k,t.label])),tp:'Take profit',sl:'Stop loss',trail:'Trailing stop',hold:'Time limit',minVol:'Min volume flow',sizePct:'Trade size',maxPos:'Max open positions',maxBuys:'Max buys a day',dayLoss:'Daily loss limit',liqDrop:'Liquidity drop exit',learn:'Learning'};
-const UNIT={tp:'%',sl:'%',trail:'%',hold:' min',minVol:'x',sizePct:'%',dayLoss:'%',liqDrop:'%',...Object.fromEntries(Object.entries(TUNE).map(([k,t])=>[k,t.unit]))};
+const LABEL={maxMc:'Max market cap',...Object.fromEntries(Object.entries(TUNE).map(([k,t])=>[k,t.label])),tp:'Take profit',sl:'Stop loss',trail:'Trailing stop',hold:'Time limit',minVol:'Min volume flow',sizePct:'Trade size',maxPos:'Max open positions',maxBuys:'Max buys a day',dayLoss:'Daily loss limit',liqDrop:'Liquidity drop exit',learn:'Learning'};
+const UNIT={maxMc:'$',tp:'%',sl:'%',trail:'%',hold:' min',minVol:'x',sizePct:'%',dayLoss:'%',liqDrop:'%',...Object.fromEntries(Object.entries(TUNE).map(([k,t])=>[k,t.unit]))};
 /* a set changes these rules only: entry checks and exits. Position size, limits and learning stay each sandbox's own. */
-const KEYS=[...Object.keys(TUNE),'tp','sl','trail'];
+const KEYS=[...Object.keys(TUNE),'maxMc','tp','sl','trail','hold'];
 const EXITS={tp:[20,30,40,50,60,80,100],sl:[8,10,12,15,20,25],trail:[5,8,10,12,15,20]};
+/* Ready-made sets. Each starts from the default rules and changes what is listed, so choosing one never leaves
+   something behind from the one before. risk: 1 (lowest) to 3 (highest), a description of the rules, not a result. */
 const PRESETS=[
- {id:'careful',name:'Careful',note:'Stricter checks, quick exits.',rules:{minLiq:30000,minLp:95,maxTop10:25,maxTop1:8,maxDev:3,minHolders:150,maxWarns:1,minScore:65,tp:30,sl:10,trail:8}},
- {id:'balanced',name:'Default',note:'The rules every new sandbox starts with.',rules:null},
- {id:'bold',name:'Bold',note:'Looser checks, bigger targets.',rules:{minLiq:12000,minLp:80,maxTop10:35,maxTop1:12,maxDev:8,minHolders:60,maxWarns:3,minScore:50,tp:60,sl:20,trail:15}}];
+ {id:'balanced',name:'Balanced',note:'The rules every new sandbox starts with.',risk:2,rules:{}},
+ {id:'careful',name:'Careful',note:'Stricter checks, quick exits.',risk:1,rules:{minLiq:30000,minLp:95,maxTop10:25,maxTop1:8,maxDev:3,minHolders:150,maxWarns:1,minScore:65,tp:30,sl:10,trail:8}},
+ {id:'shield',name:'Rug shield',note:'The tightest safety checks on creator, insiders and holders.',risk:1,rules:{minLp:99,maxTop10:20,maxTop1:6,maxDev:1,maxInsPct:3,maxInsiders:5,minDevAge:7,maxWarns:1,sl:12}},
+ {id:'deep',name:'Deep liquidity',note:'Bigger pools and more holders, so selling is easier.',risk:1,rules:{minLiq:50000,minHolders:300,maxMc:2000000,tp:30,sl:12,trail:8,hold:45}},
+ {id:'scalper',name:'Scalper',note:'Small targets, tight stop, out within minutes.',risk:2,rules:{minLiq:25000,tp:20,sl:8,trail:5,hold:8}},
+ {id:'bold',name:'Bold',note:'Looser checks, bigger targets.',risk:3,rules:{minLiq:12000,minLp:80,maxTop10:35,maxTop1:12,maxDev:8,minHolders:60,maxWarns:3,minScore:50,tp:60,sl:20,trail:15}},
+ {id:'micro',name:'Micro cap',note:'Only very small coins: larger swings both ways.',risk:3,rules:{maxMc:100000,minLiq:10000,minHolders:50,tp:80,sl:20,trail:15,hold:20}},
+ {id:'runner',name:'Let it run',note:'Wide stops and a long time limit for the rare big mover.',risk:3,rules:{tp:150,sl:20,trail:20,hold:90}}];
 
 /* does a trade's saved coin details pass these rules? A detail that was not saved passes, as in the bot. */
 const refuses=(k,rules,feat)=>{const v=feat&&feat[TUNE[k].f];return has(v)&&has(rules[k])&&(TUNE[k].min?v<rules[k]:v>rules[k])};
-const passes=(feat,rules)=>{for(const k in TUNE)if(refuses(k,rules,feat))return false;return true};
+const tooBig=(rules,feat)=>!!feat&&has(feat.mc)&&has(rules.maxMc)&&feat.mc>rules.maxMc;
+const passes=(feat,rules)=>{if(tooBig(rules,feat))return false;for(const k in TUNE)if(refuses(k,rules,feat))return false;return true};
 /* where the price path (ratio to the buy, by seconds) first meets an exit rule; null if it never does */
 function exitAt(p,r){let peak=1;for(const[sec,x]of p){if(x>peak)peak=x;const pct=(x-1)*100;
  if(pct>=r.tp||pct<=-r.sl||(peak>1.1&&x<=peak*(1-r.trail/100))||sec>=r.hold*60)return x}return null}
@@ -44,9 +52,17 @@ function results(c,recs,r){const key=r.tp+' '+r.sl+' '+r.trail+' '+r.hold;let e=
 function evaluate(recs,rules,cut=0){const c=prepare(recs),n=c.n,{P,H}=results(c,recs,rules),ok=new Uint8Array(n).fill(1);
  for(let j=0;j<CHECKS.length;j++){const[k,t]=CHECKS[j],limit=rules[k];if(!has(limit))continue;const v=c.cols[j];
   if(t.min){for(let i=0;i<n;i++)if(v[i]<limit)ok[i]=0}else for(let i=0;i<n;i++)if(v[i]>limit)ok[i]=0}
+ if(has(rules.maxMc))for(let i=0;i<n;i++)if(tooBig(rules,recs[i].feat))ok[i]=0;
  let kept=0,pnl=0,wins=0,paths=0;const half=[0,0],mid=cut||n/2;
  for(let i=0;i<n;i++){if(!ok[i])continue;kept++;const p=P[i];pnl+=p;if(p>0)wins++;paths+=H[i];half[i<mid?0:1]+=p}
  return{n,kept,pnl,wins,win:kept?wins/kept:0,avg:kept?pnl/kept:0,half,paths}}
+
+/* what the cards on the dashboard show about one set, from the same replay: money won and lost, the deepest fall of
+   the running total, the best and worst trade, and the running total itself thinned to at most 48 points */
+function detail(recs,rules){const{P}=results(prepare(recs),recs,rules);let gw=0,gl=0,sum=0,peak=0,dd=0,best=0,worst=0;const line=[0];
+ for(let i=0;i<recs.length;i++){if(!passes(recs[i].feat,rules))continue;const p=P[i];if(p>0)gw+=p;else gl-=p;sum+=p;peak=Math.max(peak,sum);dd=Math.min(dd,sum-peak);best=Math.max(best,p);worst=Math.min(worst,p);line.push(sum)}
+ const step=Math.max(1,Math.ceil((line.length-1)/47)),curve=line.filter((v,i)=>i%step===0);if((line.length-1)%step)curve.push(sum);
+ return{gw,gl,dd,best,worst,curve}}
 
 /* thresholds worth trying for one rule: the values the coins really had, rounded to the rule's step */
 function grid(k,recs,RANGE,now){const t=TUNE[k],c=prepare(recs);let vals=c.grids.get(k);
@@ -109,14 +125,16 @@ function*steps({data,base,D,RANGE,saved=[]}){
   valid={folds,gain:total,test:folds.reduce((x,f)=>x+f.test,0),ok:folds.every(f=>f.gain>A*0.01&&f.kept>=Math.max(4,f.test*0.3))&&total>A*0.07}}
  const all=[{id:'now',name:'Your rules now',note:'What this sandbox uses at the moment.',rules:base,kind:'now'},
   ...found.map(f=>({...f,kind:'found'})),
-  ...PRESETS.map(p=>({id:p.id,name:p.name,note:p.note,rules:p.rules?{...base,...p.rules}:{...base,...pick(D)},kind:'preset'})),
+  ...PRESETS.map(p=>({id:p.id,name:p.name,note:p.note,risk:p.risk,rules:{...base,...pick(D),...p.rules},kind:'preset'})),
   ...saved.map(s=>({id:s.id,name:s.name,note:'Saved by you.',rules:{...base,...s.rules},kind:'saved'}))];
  const seen=new Map(),prio={now:0,saved:1,preset:2,found:3};
+ const presets=[];
  for(const s of all){s.rules=pick({...base,...s.rules});const h=hash(s.rules),o=seen.get(h);
+  if(s.kind==='preset'){presets.push(s);continue} /* the ready-made sets are a fixed menu: each one is always listed */
   if(!o){seen.set(h,s);continue}
-  const[win,lose]=prio[s.kind]<prio[o.kind]?[s,o]:[o,s];if(lose.kind==='saved'||lose.kind==='preset'){win.alias=lose.name;win.aliasId=lose.kind==='saved'?lose.id:''}seen.set(h,win)}
- const list=[...seen.values()].map(s=>{const h=hash(s.rules),e=evaluate(recs,{...base,...s.rules});
-  return{id:s.id||'f'+h,name:s.name,note:s.note,kind:s.kind,rules:s.rules,changes:diff(base,{...base,...s.rules}),n:e.n,kept:e.kept,pnl:e.pnl,avg:e.avg,win:e.win,gain:e.pnl-cur.pnl,paths:e.paths,
+  const[win,lose]=prio[s.kind]<prio[o.kind]?[s,o]:[o,s];if(lose.kind==='saved'){win.alias=lose.name;win.aliasId=lose.kind==='saved'?lose.id:''}seen.set(h,win)}
+ const list=[...seen.values(),...presets].map(s=>{const h=hash(s.rules),e=evaluate(recs,{...base,...s.rules});
+  return{id:s.id||'f'+h,name:s.name,note:s.note,risk:s.risk||0,...detail(recs,{...base,...s.rules}),kind:s.kind,rules:s.rules,changes:diff(base,{...base,...s.rules}),n:e.n,kept:e.kept,pnl:e.pnl,avg:e.avg,win:e.win,gain:e.pnl-cur.pnl,paths:e.paths,
    unmeasured:unmeasured(recs,s.rules,base),isNow:same(s.rules,base),alias:s.alias||'',aliasId:s.aliasId||''}});
  const mk2=Math.max(8,Math.ceil(N*0.4));for(const x of list)x.trust=x.unmeasured.length?'unmeasured':x.kept<mk2?'few':'ok';
  const nowIdx=list.findIndex(s=>s.isNow);if(nowIdx>=0){list[nowIdx].kind='now';list[nowIdx].name='Your rules now'}
@@ -160,4 +178,4 @@ function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json'),sf
   addTrade(slot,real,x){if(add(compact(slot,real,x)))later()},
   addSkipped(x){if(!x||!x.id||sids.has(x.id)||!has(x.pnl)||!has(x.cost)||!x.feat)return false;sids.add(x.id);skipped.push({...x,shadow:true,feat:feat(x.feat)});sdirty=true;later();return true}}}
 
-module.exports={KEYS,LABEL,UNIT,PRESETS,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};
+module.exports={KEYS,LABEL,UNIT,PRESETS,detail,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};

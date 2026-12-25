@@ -6,7 +6,7 @@ const fm=n=>n>=1000?(n/1000).toFixed(n>=1e4?0:1)+'K':Math.round(n);
 /* the analyst's score for a coin, 0 to 100 */
 const scoreOf=t=>Math.min(100,Math.round(Math.min(t.smart,4)*10+Math.min(t.vol,6)*6+t.sent*20+(t.liq>30000?10:0)));
 /* the coin details a trade is judged on later (rule sets, learning) */
-const featOf=t=>({liq:t.liq,lp:t.lp,top10:t.top10,top1:t.top1,devPct:t.devPct,insPct:t.insPct,ins:t.ins,holders:t.holders,warns:t.warns,devAge:t.devAge>=99?null:t.devAge,age:t.age,score:t.score!==undefined?t.score:scoreOf(t),creator:t.creator});
+const featOf=t=>({mc:t.mc>0?t.mc:null,liq:t.liq,lp:t.lp,top10:t.top10,top1:t.top1,devPct:t.devPct,insPct:t.insPct,ins:t.ins,holders:t.holders,warns:t.warns,devAge:t.devAge>=99?null:t.devAge,age:t.age,score:t.score!==undefined?t.score:scoreOf(t),creator:t.creator});
 /* which agent checks each rule that can be tuned (learn.js TUNE) */
 const OWNER={maxMc:'S',minLp:'R',maxWarns:'R',maxDev:'D',maxInsPct:'D',maxInsiders:'D',minDevAge:'D',minLiq:'L',maxTop10:'H',maxTop1:'H',minHolders:'H',minScore:'A'};
 module.exports=function strategy(){

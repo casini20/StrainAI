@@ -425,6 +425,75 @@ header #chip,header .bd{display:none}
  .cw{grid-column:1/-1;flex-direction:row;justify-content:space-between;min-height:0;padding:7px 12px;border-right:0}.cw.z{display:none}
  .jch .mid b{min-width:0}.jch{flex-wrap:wrap}
  .jt{grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px}.jt .t,.jt .h,.jt .w{display:none}.jt small{display:block;color:var(--mu);font-size:11.5px}.jt.hdr{display:none}}
+
+/* ---- 2026 refresh: same black, clearer layers ---- */
+:root{--sf:#08090a;--sf2:#111214;--ln:#1a1c1f;--ln2:#2b2e33;--mu:#8b9096;--glow:inset 0 1px 0 rgba(255,255,255,.045)}
+:root[data-theme=light]{--sf:#fff;--sf2:#f5f6f7;--ln:#e4e5e8;--ln2:#cbced3;--mu:#656a70;--glow:none}
+main{max-width:1560px;margin:0 auto;gap:16px;padding:18px clamp(10px,1.6vw,24px)}
+header.top{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+main>.sec,.duo>.sec,.stage>.sec,.jp{border-radius:20px;background:var(--sf);box-shadow:var(--glow)}
+.ey span:first-child,.pfh h2,.jch h2,.jdh h2{font:600 14px "Inter Tight",sans-serif;letter-spacing:-.005em}
+.vw{border-radius:99px;padding:4px;gap:2px;background:var(--sf);border-color:var(--ln)}
+.vw button{border-radius:99px!important;border:0!important;padding:8px 22px}
+.vw button.on{background:var(--tx);color:var(--bg)}
+/* overview */
+main>.stats{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;padding:0;overflow:hidden;background:radial-gradient(700px 260px at 0 0,color-mix(in srgb,var(--up) 9%,transparent),transparent 70%),var(--sf)}
+.stats .hero{grid-row:1/3;justify-content:flex-start;padding:28px clamp(16px,2.4vw,34px)}
+.stats .hero #bal{font-weight:300;font-size:clamp(42px,5vw,72px);letter-spacing:-.05em}
+.stats .bsp{max-width:560px;height:70px}
+.stats .counts{border-top:0;border-left:1px solid var(--ln)}
+.stats .pnl{border-left:1px solid var(--ln);align-content:stretch}
+.stats .counts b{font-size:26px}
+.rulechip{display:flex;align-items:center;gap:10px;margin-top:14px;border-radius:99px;padding:7px 8px 7px 14px;font-size:12.5px;background:var(--sf2);border-color:var(--ln)}
+.rulechip b{font-weight:600}.rulechip em{font-style:normal;background:var(--tx);color:var(--bg);border-radius:99px;padding:2px 10px;font-size:11.5px}
+.rulechip[hidden]{display:none}
+.perf .pfw{height:340px}
+.pfg{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:960px){main>.stats{display:flex}.stats .counts,.stats .pnl{border-left:0;border-top:1px solid var(--ln)}.pfg{grid-template-columns:repeat(2,minmax(0,1fr))}.perf .pfw{height:240px}}
+body.jv main>.stats,body.jv main>.perf,body.wv main>.stats,body.wv main>.perf,body.rl main>.stats,body.rl main>.perf,body.rl main>.stage,body.rl main>.duo,body.rl #lsn{display:none!important}
+/* overview tiles sit in the middle of their cell */
+.stats .counts .kp,.stats .pnl .pt{display:flex;flex-direction:column;justify-content:center}.stats .bsp{margin-top:auto;height:56px}.stats .hero .calc{margin-bottom:4px}
+.pill.ls{display:inline-block;margin:0;padding:3px 9px;align-self:center}
+@media(max-width:520px){header .ct{flex-wrap:wrap}header .ct .ib{padding:0 11px}}
+/* journal */
+.jk>div{padding-top:22px;padding-bottom:20px}.jl{font-size:12.5px}
+.jk b.n,.jc b.n{font-family:"Inter Tight",sans-serif;font-weight:300;letter-spacing:-.035em}
+.jk b.n{font-size:clamp(26px,2.6vw,38px)}
+.cd{margin:0}.jcw svg{height:120px}.jwd{height:120px}
+.yr{padding:16px clamp(14px,1.6vw,22px) 18px}.yr h2{margin:0 0 4px;font:600 14px "Inter Tight",sans-serif}.yr .mu{font-size:12px}
+.yrg{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:minmax(12px,1fr);gap:4px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.yrg i{border-radius:3px;background:var(--sf2)}.yrg i.up{background:color-mix(in srgb,var(--up) var(--t),var(--sf2))}.yrg i.dn{background:color-mix(in srgb,var(--dn) var(--t),var(--sf2))}.yrg i[data-day]{cursor:pointer}.yrg i.f{visibility:hidden}
+/* rule presets */
+#rl{display:none}body.rl #rl{display:flex;flex-direction:column;gap:16px}
+.rlh{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;padding:6px 4px 0}
+.rlh h2{margin:0;font-weight:300;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.035em;line-height:1.1}.rlh p{margin:6px 0 0;color:var(--mu);font-size:13px;max-width:640px}
+.rlh .acts{display:flex;gap:8px;flex-wrap:wrap}
+.rlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,460px);gap:16px;align-items:start}
+.rlm{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rls{grid-column:1/-1;margin:10px 4px 0;font:600 13px "Inter Tight",sans-serif}.rls:first-child{margin-top:0}.rls small{font-weight:400;color:var(--mu);margin-left:8px}
+#rl .pc{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:left;padding:16px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);box-shadow:var(--glow);min-width:0}
+#rl .pc:hover{border-color:var(--ln2);background:var(--sf2)}
+#rl .pc.sel{border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx)}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:8px}.pch b{font-weight:600;font-size:15.5px}
+.use{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#04130c;background:var(--up);border-radius:99px;padding:3px 8px;white-space:nowrap}
+.risk{display:inline-flex;gap:3px;align-items:flex-end}.risk i{width:4px;height:6px;border-radius:2px;background:var(--ln2)}.risk i+i{height:9px}.risk i+i+i{height:12px}.risk i.f{background:var(--tx)}
+.pcn{font-size:12px;color:var(--mu);line-height:1.45;min-height:35px;font-weight:400}
+.spk{width:100%;height:44px;display:block}
+.pcs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pcs small,.dst2 small{display:block;font-size:10.5px;color:var(--mu);font-weight:400}.pcs b{display:block;font:500 13px "IBM Plex Mono",monospace;white-space:nowrap}
+.tags{display:flex;gap:4px;flex-wrap:wrap}.tags span{font:400 10.5px "IBM Plex Mono",monospace;border:1px solid var(--ln);border-radius:99px;padding:2px 8px;color:var(--mu);white-space:nowrap}
+.rld{position:sticky;top:86px;border:1px solid var(--ln);border-radius:20px;background:var(--sf);box-shadow:var(--glow);overflow:hidden;min-width:0}
+.rld>div{padding:18px 20px}.rld>div+div{border-top:1px solid var(--ln)}
+.rld h3{margin:0;font-weight:300;font-size:28px;letter-spacing:-.03em}.rld h4{margin:0 0 10px;font:600 13px "Inter Tight",sans-serif}
+.rld p{margin:6px 0 0;font-size:12.5px;color:var(--mu)}
+.dst2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.dst2 b{display:block;font:500 15px "IBM Plex Mono",monospace;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rld .spk{height:96px;margin-bottom:14px}
+.rlt{width:100%;border-collapse:collapse;font-size:12.5px}.rlt td,.rlt th{padding:6px 0;border-top:1px solid var(--ln);text-align:right}.rlt td:first-child,.rlt th:first-child{text-align:left;color:var(--mu)}
+.rlt th{border-top:0;font-weight:400;color:var(--mu);font-size:11px}.rlt tr.d td{color:var(--tx)}.rlt tr.d td:nth-child(2){font-weight:600}.rlt td:nth-child(3){color:var(--mu)}
+.rld .go{width:100%;height:44px;font-size:14px;font-weight:600}
+.rld .go:disabled{opacity:.45;cursor:default}
+.rlfoot{border:1px solid var(--ln);border-radius:18px;padding:16px 20px;background:var(--sf);font-size:12.5px;color:var(--mu)}.rlfoot p{margin:6px 0 0}.rlfoot label{display:flex;gap:9px;align-items:center;color:var(--tx);font-size:13.5px}.rlfoot input{width:auto}
+@media(max-width:1000px){.rlg{grid-template-columns:minmax(0,1fr)}.rld{position:static}}
+@media(max-width:640px){.rlm{grid-template-columns:minmax(0,1fr)}.vw button{flex:1;padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -436,7 +505,16 @@ header #chip,header .bd{display:none}
   <div id="mew"><button id="me" title="Account" aria-label="Account menu" aria-haspopup="true" aria-expanded="false"></button><div id="mem" hidden></div></div>
 </header>
 <main>
-<div class="tabs"><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><div class="seg vw" id="vw" role="tablist" aria-label="View"><button data-v="dash" role="tab" class="on" aria-selected="true">Dashboard</button><button data-v="journal" role="tab" aria-selected="false">Journal</button></div></div>
+<div class="tabs"><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><div class="seg vw" id="vw" role="tablist" aria-label="View"><button data-v="dash" role="tab" class="on" aria-selected="true">Dashboard</button><button data-v="rules" role="tab" aria-selected="false">Rules</button><button data-v="journal" role="tab" aria-selected="false">Journal</button></div></div>
+<section class="sec stats" aria-label="Account overview">
+  <div class="hero"><span class="lbl">Balance</span><b id="bal">0.0000 SOL</b>
+    <div class="seg cur" role="group" aria-label="Show balance in" id="cur"><button data-c="sol">SOL</button><button data-c="eur">€ EUR</button><button data-c="usd">$ USD</button></div>
+    <div class="calc"><label><input id="cvs" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in SOL"><span>SOL</span></label><i aria-hidden="true">⇄</i><label><input id="cvm" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in money"><span id="cvc">EUR</span></label></div>
+    <button class="rulechip" id="rulechip" hidden></button>
+    <small class="mu" id="cvr">loading the SOL price…</small><svg class="bsp" id="bsp" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <div class="counts"><div class="kp"><span class="lbl">Trades</span><b id="nt">0</b></div><div class="kp"><span class="lbl">Wins</span><b id="nw">0</b></div><div class="kp"><span class="lbl">Losses</span><b id="nl">0</b></div></div>
+  <div class="pnl" id="pnl"></div>
+</section>
 <div class="stage">
 <section class="sec sbx" id="sbx" aria-label="Sandboxes">
   <div class="sbh">
@@ -450,19 +528,6 @@ header #chip,header .bd{display:none}
 </section>
 <section class="sec trader" id="trader" hidden></section>
 </div>
-<div class="duo">
-<section class="sec stats" aria-label="Account overview">
-  <div class="hero"><span class="lbl">Balance</span><b id="bal">0.0000 SOL</b>
-    <div class="seg cur" role="group" aria-label="Show balance in" id="cur"><button data-c="sol">SOL</button><button data-c="eur">€ EUR</button><button data-c="usd">$ USD</button></div>
-    <div class="calc"><label><input id="cvs" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in SOL"><span>SOL</span></label><i aria-hidden="true">⇄</i><label><input id="cvm" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in money"><span id="cvc">EUR</span></label></div>
-    <small class="mu" id="cvr">loading the SOL price…</small><svg class="bsp" id="bsp" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-  <div class="counts"><div class="kp"><span class="lbl">Trades</span><b id="nt">0</b></div><div class="kp"><span class="lbl">Wins</span><b id="nw">0</b></div><div class="kp"><span class="lbl">Losses</span><b id="nl">0</b></div></div>
-  <div class="pnl" id="pnl"></div>
-</section>
-<section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
-</div>
-<div class="duo">
-<section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt"></span></p><div id="log" class="rtl"></div></section>
 <section class="sec perf" aria-label="Performance">
   <div class="pfh">
     <div><h2>Performance</h2><div class="pfv"><b id="pfv">$0</b><span class="pfd mu" id="pfd"></span></div><span class="pfs" id="pfs"></span></div>
@@ -476,10 +541,14 @@ header #chip,header .bd{display:none}
   <div class="pfg" id="pfg"></div>
   <div class="pfx" id="pfx"></div>
 </section>
+<div class="duo">
+<section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
+<section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt"></span></p><div id="log" class="rtl"></div></section>
 </div>
 <section class="sec lsn" id="lsn" hidden></section>
 <section class="jr" id="jr" aria-label="Journal"></section>
 <section class="wv" id="wv" aria-label="Wallet"></section>
+<section id="rl" aria-label="Rule presets"></section>
 </main>
 <p class="note"></p>
 <dialog id="dlg"><div id="dlgb"></div></dialog>
@@ -1114,7 +1183,7 @@ function card(b){const el=g('trader');el.hidden=false;const old=el.querySelector
 const srcLabel=v=>{const x=v.src||'';return x==='start'?'Rules at the start':x==='you'?'You changed the rules':x==='learning'?'Learning'+(v.note?': '+v.note:''):x.startsWith('rule set: ')?'Rule set "'+x.slice(10)+'"':x.startsWith('auto-pick: ')?'Auto-pick '+x.slice(11).replace(/^([^·]*)·/,'→ $1 ·'):x==='you undid a lesson'?'You undid a lesson'+(v.note?': '+v.note:''):x};
 const unitv=(c,v)=>c.unit==='$'?'$'+Math.round(v).toLocaleString('en-US'):v+c.unit;
 function rulesBlock(rv,j){if(!rv||!j)return'';const vs=rv.versions||[];
- const top=`<div class="rs"><button class="ib" id="rsb">Rule sets</button><span class="mu">Using: <b>${esc(j.set||'your own rules')}</b> · auto-pick ${j.auto?'<b class="up">on</b>':'off'}</span></div>`;
+ const top=`<div class="rs"><button class="ib" id="rsb">Rule presets</button><span class="mu">Using: <b>${esc(j.set||'your own rules')}</b> · auto-pick ${j.auto?'<b class="up">on</b>':'off'}</span></div>`;
  const rows=vs.map((v,i)=>{const p=vs[i+1],avg=v.n?v.pnl/v.n:0,pa=p&&p.n?p.pnl/p.n:0;
   const res=v.n?`${v.n} trade${v.n>1?'s':''} · ${Math.round(v.w/v.n*100)}% won · result <b class="${v.pnl>=0?'up':'dn'}">${sg(v.pnl)}</b> · ${sg(avg)} per trade`:'no trades yet';
   const cmp=v.n>=5&&p&&p.n>=5?` · <b class="${avg>=pa?'up':'dn'}">${avg>=pa?'better':'worse'} than the version before</b> (${sg(pa)} per trade)`:v.n&&v.n<5?' · too early to tell':'';
@@ -1150,7 +1219,7 @@ function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={l
  const quiet=!!j.q;
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
  const x=S.closed[0],tid=x?x.id+x.at:'';if(lastTrade!==null&&x&&tid!==lastTrade)NV.close(x);lastTrade=tid;
- if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr()}
+ if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);{const c=g('rulechip');c.hidden=!j.sb;const h=`Rules: <b>${esc(j.set||'your own')}</b><em>Change</em>`;if(c.innerHTML!==h)c.innerHTML=h}render();if(DR)renderDr()}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
  try{await session();if(!key&&!token){status('sign in');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
  catch(e){if(e.status===401){status('sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
@@ -1165,43 +1234,9 @@ function tabsPaint(){const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.i
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
 g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='sba')return addSb();if(b.dataset.sb){const first=SB.list[0]&&SB.list[0].id,id=b.dataset.sb===first?'':b.dataset.sb;if(id!==SBID)pick(id)}});
-/* ---- rule sets: the sets, judged on the trades collected so far ---- */
-let RSV=null,rserr='';
 g('dlg').addEventListener('close',()=>{g('dlg').style.width=''});
-async function openSets(){if(!key&&!token)return ask();RSV=null;rserr='';g('dlg').style.width='min(680px,94vw)';showDlg();spaint();try{RSV=await call('/rulesets')}catch(e){rserr=e.message}spaint()}
-function spaint(){const el=g('dlgb'),r=RSV;let h='<h3>Rule sets</h3>';
- if(rserr)h+=`<p class="dn">${esc(rserr)}</p>`;
- else if(!r)h+='<p class="mu">Loading…</p>';
- else{
-  h+=`<p class="mu">Each card shows what <b>would have happened</b> if this sandbox had used that set of rules on the ${r.bought} trades your bots made${r.followed?` and ${r.followed} coins they skipped`:''}. Trades a set would have refused are left out; the others keep the result they had${r.exitsReplayed?', and exits (take profit, stop loss, trailing stop) are replayed from saved price paths':''}.${r.followed?` Coins your bots skipped only because of a rule number are followed too, to see what a buy would have made, so <b>looser</b> rules can be measured as well. That is a guess from prices (an assumed trading cost, no open-slot limits), so a followed coin counts half.`:r.follow&&r.follow.used?' It only knows coins your bots really bought, so for now it can show that <b>stricter</b> would have been better, never <b>looser</b>. Coins skipped because of a rule number are being followed and will be added here.':' It only knows coins your bots really bought'+(r.follow&&!r.follow.used?' (this sandbox trades real money, so followed coins are not used)':'')+', so it can show that <b>stricter</b> would have been better, never <b>looser</b>.'}</p>`;
-  if(r.follow)h+=`<p class="mu" style="font-size:12px;margin:2px 0 8px">Skipped coins: following ${r.follow.tracking} now, ${r.follow.done} finished, ${r.follow.won} of those would have made money after costs.${r.follow.used?'':' Not used for this real-money sandbox.'}</p>`;
-  h+=!r.enough?`<p class="mu"><b>No suggestions yet</b>: ${r.trades} of ${r.need} trades collected${r.followed?`, at least 20 of them bought (${r.bought} so far)`:''}. The ready-made sets below are still measured.</p>`
-   :r.validated&&r.validated.ok?`<p class="mu"><b class="up">Suggestions passed a test</b>: fitted on older trades, the method beat your rules on all 3 newer stretches it had not seen.</p>`
-   :`<p class="mu"><b class="dn">Suggestions did not pass the test</b>: fitted on older trades, the method did not clearly beat your rules on newer ones. Treat them as ideas. Auto-pick will not switch.</p>`;
-  h+=`<label class="auto"><input id="aut" type="checkbox"${r.auto.on?' checked':''}> Auto-pick the best rule set for this sandbox</label><p class="mu" style="font-size:12px;margin:2px 0 8px">Looks every few minutes after 25 new trades. Switches at most once a day, only when the test passed and the gain is clear. Every switch shows under "Rule changes".${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}${r.auto.on&&r.auto.next?' Next switch would be: <b>'+esc(r.auto.next)+'</b>.':''}</p>`;
-  const card=(s,i)=>{const lab=s.now?'IN USE NOW':s.kind==='found'?'SUGGESTED':s.kind==='saved'?'SAVED BY YOU':'READY-MADE';
-   const stat=(l,v,c)=>`<div><small>${l}</small><b${c?' class="'+c+'"':''}>${v}</b></div>`;
-   const warn=s.trust==='few'?'<p class="wn">Only '+s.kept+' trades would have passed, so this result says little.</p>':s.trust==='unmeasured'?'<p class="wn">Looser than any trade or followed coin ('+esc(s.unmeasured.join(', '))+'), so it cannot be measured. The result ignores that.</p>':'';
-   return `<div class="sc${s.now?' now':''}"><div class="rh"><b>${esc(s.now?'Your rules now'+(s.alias?' ('+s.alias+')':''):s.name)}</b><span class="bd${s.now?' on':''}">${lab}</span></div>
-   ${s.note&&!s.now?`<p class="mu">${esc(s.note)}</p>`:''}
-   <div class="st">${stat('Trades it takes',s.kept+' of '+s.n)}${stat('Won',Math.round(s.win*100)+'%')}${stat('Result',sg(s.pnl),s.pnl>=0?'up':'dn')}${s.now?'':stat('Compared to now',sg(s.gain),s.gain>=0?'up':'dn')}</div>
-   ${!s.now&&s.changes.length?`<table class="ct"><tr><th>Rule</th><th>Now</th><th>This set</th></tr>${s.changes.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(unitv(c,c.from))}</td><td><b>${esc(unitv(c,c.to))}</b></td></tr>`).join('')}</table>`:''}
-   ${warn}
-   ${s.now&&!s.aliasId?'':`<div class="dact">${s.kind==='saved'||s.aliasId?`<button data-del="${esc(s.aliasId||s.id)}">Delete</button>`:''}${s.now?'':`<button class="p" data-use="${esc(s.id)}" data-n="${esc(s.name)}">Use in this sandbox</button>`}</div>`}</div>`};
-  const now=r.sets.filter(s=>s.now),good=r.sets.filter(s=>!s.now&&s.trust==='ok'),weak=r.sets.filter(s=>!s.now&&s.trust!=='ok');
-  h+=now.map(card).join('');
-  h+=`<h4 class="sh">Ranked by result on your past trades</h4>`+(good.length?good.map(card).join(''):'<p class="mu">No other set takes enough of your past trades to be compared fairly.</p>');
-  if(weak.length)h+=`<h4 class="sh">Less reliable <small>too few trades, or cannot be measured</small></h4>`+weak.map(card).join('');
- }
- h+='<div class="dact"><button id="rssv">Save my rules as a set</button><button id="rsx" class="p">Close</button></div>';
- el.innerHTML=h}
-g('dlgb').addEventListener('click',async e=>{if(!RSV&&!rserr)return;const b=e.target.closest('button');
- if(b&&b.id==='rsx')return closeDlg();
- if(b&&b.id==='rssv'){const n=prompt('Name for this set of rules','My rules');if(n&&await post('/rulesets',{action:'save',name:n}))openSets();return}
- if(b&&b.dataset.del){if(await post('/rulesets',{action:'delete',id:b.dataset.del}))openSets();return}
- if(b&&b.dataset.use){if(SB.cur&&SB.cur.real&&!confirm('This sandbox trades REAL money. Switch its rules to "'+b.dataset.n+'"?'))return;
-  if(await post('/rulesets',{action:'apply',id:b.dataset.use})){tell('Rules changed','This sandbox now uses "'+b.dataset.n+'". It shows under Rule changes.');load();openSets()}return}
- if(e.target.id==='aut'){const on=e.target.checked;if(await post('/rulesets',{action:'auto',on}))openSets()}});
+const openSets=()=>JOURNAL.show('rules');
+g('rulechip').addEventListener('click',openSets);
 function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1;
  dlg('Add a sandbox',`<p class="mu">A new sandbox is its own bot with its own wallet, results, lessons, trading rules, robot looks and layout. It trades at the same time as the others.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><label style="display:flex;gap:8px;align-items:center"><input id="scp" type="checkbox" checked style="width:auto"> Start with the trading rules of "${esc(SB.cur?SB.cur.name:'this sandbox')}"</label><label>Rule set<select id="sset"><option value="">Not chosen (rules as above)</option></select></label><p class="mu">You can switch it to real money later in its wallet menu. Only one sandbox can use real money. New sandboxes start with auto-pick on.</p>`,'Add',async()=>{
   try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,start:+g('sbb').value,copy:g('scp').checked&&SB.cur?SB.cur.id:'',set:g('sset').value,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50);call('/rulesets').then(r=>{const sel=g('sset');if(!sel)return;for(const x of r.sets)if(!x.now){const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.kind==='found'?' (suggested)':'')+' · past result '+sg(x.pnl);sel.appendChild(o)}}).catch(()=>{})}
@@ -1359,7 +1394,60 @@ g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');
 g('wlt').onclick=MENU.open;g('wlt').dataset.srv='1';
 const setMode=async m=>{if(!key&&!token)return ask();if(m==='running'&&await needsSol())return;if(await post('/mode',{mode:m}))load()};
 enable(false);
-return{current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
+/* ---- rule presets: a menu of rule sets, each replayed on the trades collected so far (server: rulesets.js) ---- */
+const RULES=(()=>{
+let R=null,err='',sel='',open=false,busy=false,at=0,of=null;
+const root=()=>g('rl');
+const amount=v=>v>=1e6?(v/1e6)+'M':v>=1e3?(v/1e3)+'K':String(v);
+const val=(k,v)=>{const u=(R.units||{})[k]||'';return u==='$'?'$'+amount(v):v+u};
+const pct=v=>Math.round(v*100)+'%',cls=v=>v>0?'up':v<0?'dn':'';
+function spark(c,label){if(!c||c.length<3)return`<svg class="spk" viewBox="0 0 200 44" preserveAspectRatio="none" role="img" aria-label="Not enough trades for a line"><line x1="0" x2="200" y1="22" y2="22" stroke="var(--ln2)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/></svg>`;
+ const lo=Math.min(0,...c),hi=Math.max(0,...c),sp=hi-lo||1,X=i=>(i/(c.length-1)*200).toFixed(1),Y=v=>(41-(v-lo)/sp*38).toFixed(1),col=c[c.length-1]>=0?'var(--up)':'var(--dn)',d=c.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
+ return`<svg class="spk" viewBox="0 0 200 44" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" x2="200" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ln2)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/><path d="${d}L200 ${Y(0)}L0 ${Y(0)}Z" fill="${col}" opacity=".1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+const risk=n=>n?`<span class="risk" title="Risk level of these rules: ${['','low','medium','high'][n]}" aria-label="Risk ${['','low','medium','high'][n]}">${[1,2,3].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`:'';
+const tags=r=>`<div class="tags"><span>TP ${r.tp}%</span><span>SL ${r.sl}%</span><span>${r.hold}m</span><span>cap $${amount(r.maxMc)}</span></div>`;
+const inUse=()=>R.sets.filter(s=>s.now);
+function card(s){const n=s.kept,use=s.now;
+ return`<button class="pc${s.id===sel?' sel':''}" data-set="${esc(s.id)}" aria-pressed="${s.id===sel}"><span class="pch"><b>${esc(s.kind==='now'?'Your own rules':s.name)}</b>${use?'<span class="use">In use</span>':risk(s.risk)}</span>
+ <span class="pcn">${esc(s.kind==='now'?'What this sandbox uses now.':s.note)}</span>${spark(s.curve,'Running result '+sg(s.pnl))}
+ <span class="pcs"><span><small>Trades</small><b>${n}</b></span><span><small>Won</small><b>${n?pct(s.win):'–'}</b></span><span><small>Result</small><b class="${n?cls(s.pnl):''}">${n?sg(s.pnl):'–'}</b></span></span>${tags(s.rules)}</button>`}
+function detail(s){if(!s)return'';const n=s.kept,L=s.live||{n:0},pf=s.gl>0?(s.gw/s.gl).toFixed(2):s.gw>0?'∞':'–',st=(l,v,c)=>`<div><small>${l}</small><b class="${c||''}">${v}</b></div>`;
+ const warn=!R.trades?'No trades to measure yet. The numbers fill in after your bots have closed some.':s.trust==='few'?`Only ${n} trades pass these rules, too few to say much.`:s.trust==='unmeasured'?'Looser than any coin your bots have seen ('+esc(s.unmeasured.join(', '))+'), so that part cannot be measured.':'';
+ const del=s.kind==='saved'?s.id:s.aliasId;
+ const rows=Object.keys(s.rules).map(k=>{const d=s.rules[k]!==R.current[k];return`<tr class="${d?'d':''}"><td>${esc(R.labels[k]||k)}</td><td>${esc(val(k,s.rules[k]))}</td><td>${d?esc(val(k,R.current[k])):'same'}</td></tr>`}).join('');
+ return`<div><span class="pch"><h3>${esc(s.kind==='now'?'Your own rules':s.name)}</h3>${risk(s.risk)}</span><p>${esc(s.kind==='now'?'What this sandbox uses now.':s.note)}</p></div>
+ <div><button class="p go" data-use="${esc(s.id)}" data-n="${esc(s.name)}"${s.now?' disabled':''}>${s.now?'In use in this sandbox':'Apply to '+esc(SB.cur?SB.cur.name:'this sandbox')}</button>${del?`<div class="dact" style="margin-top:8px"><button data-del="${esc(del)}">Delete saved set</button></div>`:''}</div>
+ <div><h4>Replayed on your past trades</h4>${spark(s.curve,'Running result of the replay')}<div class="dst2">${st('Trades it takes',n+' of '+s.n)}${st('Won',n?pct(s.win):'–')}${st('Result',n?sg(s.pnl):'–',n?cls(s.pnl):'')}${st('Average trade',n?sg(s.avg):'–',n?cls(s.avg):'')}${st('Profit factor',pf)}${st('Deepest drop',n?sg(s.dd):'–',s.dd<0?'dn':'')}${st('Best trade',n?sg(s.best):'–',cls(s.best))}${st('Worst trade',n?sg(s.worst):'–',cls(s.worst))}${s.now?'':st('Against now',n?sg(s.gain):'–',n?cls(s.gain):'')}</div>${warn?`<p>${warn}</p>`:''}</div>
+ <div><h4>Really traded with these rules</h4>${L.n?`<div class="dst2">${st('Trades',L.n)}${st('Won',pct(L.w/L.n))}${st('Result',sg(L.pnl),cls(L.pnl))}</div>`:'<p style="margin:0">This sandbox has not closed a trade with exactly these rules yet.</p>'}</div>
+ <div><h4>Every rule</h4><table class="rlt"><tr><th>Rule</th><th>This set</th><th>Now</th></tr>${rows}</table></div>`}
+function paint(){if(!open)return;const el=root();
+ const head=`<div class="rlh"><div><h2>Rule presets</h2><p>Pick a style, compare how it would have done on your own trades, and apply it to <b>${esc(SB.cur?SB.cur.name:'this sandbox')}</b>${SB.cur&&SB.cur.real?' <b class="dn">(real money)</b>':''}. Trade size and daily limits stay as you set them.</p></div><div class="acts"><button class="ib" data-a="edit">Edit rules by hand</button><button class="ib" data-a="save"${R?'':' disabled'}>Save current as preset</button></div></div>`;
+ if(!R){el.innerHTML=head+`<div class="rlfoot">${err?'<span class="dn">'+esc(err)+'</span>':'Loading…'}</div>`;return}
+ const all=R.sets,ORDER=['balanced','careful','shield','deep','scalper','bold','micro','runner'],pre=all.filter(s=>s.kind==='preset').sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id)),mineSets=all.filter(s=>s.kind==='saved'||(s.kind==='now'&&!pre.some(p=>p.now))),found=all.filter(s=>s.kind==='found'&&!s.now);
+ if(!all.some(s=>s.id===sel)){const u=pre.find(s=>s.now)||inUse()[0]||pre[0];sel=u?u.id:''}
+ const menu=`<h3 class="rls">Presets<small>${R.trades?'replayed on '+R.bought+' bought'+(R.followed?' + '+R.followed+' followed':'')+' coins':'no trades yet'}</small></h3>${pre.map(card).join('')}`+
+  (mineSets.length?`<h3 class="rls">Yours</h3>${mineSets.map(card).join('')}`:'')+
+  `<h3 class="rls">Suggested from your trades<small>${!R.enough?R.trades+' of '+R.need+' trades collected':R.validated&&R.validated.ok?'passed the test on newer trades':'did not pass the test, treat as ideas'}</small></h3>${found.length?found.map(card).join(''):'<div class="rlfoot" style="grid-column:1/-1">'+(R.enough?'Nothing clearly better than what you have.':'Suggestions appear after 60 closed trades.')+'</div>'}`;
+ const foot=`<div class="rlfoot"><label><input type="checkbox" id="aut"${R.auto.on?' checked':''}> Auto-pick: switch this sandbox to the best set by itself</label><p>At most once a day, only when the test on newer trades passed and the gain is clear.${R.auto.on&&R.auto.next?' Next switch would be <b>'+esc(R.auto.next)+'</b>.':''}</p>
+ <p>The statistics are a replay: trades a set would have refused are left out, the others keep their result${R.exitsReplayed?', and exits are replayed from saved price paths':''}. Older trades without a saved market cap pass the cap rule. Past results do not predict future ones.</p></div>`;
+ const html=head+`<div class="rlg"><div class="rlm">${menu}</div><aside class="rld">${detail(all.find(s=>s.id===sel))}</aside></div>`+foot;
+ if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}
+async function load(force){if(!open||busy)return;if(!on){err='Rule presets come from the bot on your server. Open the dashboard from your server address.';return paint()}
+ if(!key&&!token){await session();if(!token){err='Sign in to see the presets.';return paint()}}
+ if(of!==SBID){R=null;sel='';of=SBID;root().dataset.k=''}else if(!force&&Date.now()-at<60000)return paint();
+ busy=true;paint();const want=SBID;try{const r=await call('/rulesets');if(want===SBID){R=r;err='';at=Date.now()}}catch(e){err=e.message}busy=false;paint()}
+g('rl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a==='edit')return g('cust').click();
+ if(b.dataset.a==='save'){const n=prompt('Name for this preset','My rules');if(n&&await post('/rulesets',{action:'save',name:n}))load(true);return}
+ if(b.dataset.del){if(await post('/rulesets',{action:'delete',id:b.dataset.del}))load(true);return}
+ if(b.dataset.set){sel=b.dataset.set;paint();if(innerWidth<=1000)root().querySelector('.rld').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.use){const id=b.dataset.use,name=b.dataset.n;
+  dlg('Apply "'+name+'"?',`<p class="mu">${esc(SB.cur?SB.cur.name:'This sandbox')} uses these entry and exit rules from the next coin on.${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}</p>`,'Apply',async()=>{if(await post('/rulesets',{action:'apply',id})){await load(true);window.dispatchEvent(new Event('rules-applied'))}})}});
+g('rl').addEventListener('change',async e=>{if(e.target.id==='aut'&&await post('/rulesets',{action:'auto',on:e.target.checked}))load(true)});
+setInterval(()=>{if(open&&!document.hidden&&(of!==SBID||Date.now()-at>(NGROK?180000:60000)))load()},1500);
+return{show(v){open=v;document.body.classList.toggle('rl',v);if(v){window.scrollTo(0,0);load()}}}})();
+addEventListener('rules-applied',()=>load()); /* the dashboard's own load: balance, rules chip */
+return{rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
  reset:()=>dlg('Reset this prop account?','<p class="mu">All practice trades, open positions and results on the server will be erased.</p><label>Starting balance (SOL)<input id="rb" type="number" min="0.01" max="1000" step="0.1" value="'+(cfg.start||1)+'"></label>','Reset',async()=>{if(await post('/reset',{start:+g('rb').value||cfg.start||1})){lastCoin=lastTrade=null;load()}}),
  call:(p,b)=>call(p,b),online:()=>on,
  start(){on=true;document.querySelector('.note').textContent='The bot runs on your server and keeps going while this page is closed, until you pause or stop it. Pause means no new buys; open positions still follow the exit rules. Balances are in SOL, based on Jupiter quotes. In real money mode, SOL you add to or take out of the bot wallet also moves the balance line. A connected wallet is view only.';
@@ -1371,7 +1459,7 @@ return{current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await
   document.querySelector('.note').textContent='This address only shows the dashboard. A connected wallet is view only.'}}})();
 /* ---- journal: a calendar with the result of every day, from the day totals the bot keeps ---- */
 const JOURNAL=(()=>{
-const VWK='agentdesk:view';let view='dash';try{const v=localStorage.getItem(VWK);if(v==='journal'||v==='wallet')view=v}catch(e){}
+const VWK='agentdesk:view';let view='dash';try{const v=localStorage.getItem(VWK);if(v==='journal'||v==='wallet'||v==='rules')view=v}catch(e){}
 let J=null,scope='month',month='',sel='',day=null,dayKey='',loadedSb=null,busy=false,err='',checked=false,last=0;
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const tn=n=>n>1e-9?'up':n<-1e-9?'dn':'mu',sgd=(n,d)=>(n>=0?'+':'')+$(n,d),dash='–';
@@ -1382,7 +1470,7 @@ const ymd=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0'
 const nice=(k,o)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...o});
 const box=(l,v,sub,cls='')=>`<div><small>${l}</small><b class="${cls}">${v}</b><span>${sub}</span></div>`;
 const rate=(a,b)=>b?Math.round(a/b*100)+'%':dash;
-function show(v){view=v;document.body.classList.toggle('jv',v==='journal');document.body.classList.toggle('wv',v==='wallet');SERVER.walletView(v==='wallet');
+function show(v){view=v;document.body.classList.toggle('jv',v==='journal');document.body.classList.toggle('wv',v==='wallet');SERVER.walletView(v==='wallet');SERVER.rulesView(v==='rules');
  g('vw').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  try{localStorage.setItem(VWK,v)}catch(e){}if(v==='journal'){window.scrollTo(0,0);paint();load()}}
 g('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v)show(b.dataset.v)});
@@ -1419,8 +1507,9 @@ function frame(){g('jr').innerHTML=`<div class="jp jbar" style="padding:14px cla
  <div class="seg jseg" role="group" aria-label="Numbers for" id="jsc"><button data-sc="month">This month</button><button data-sc="all">All time</button></div></div>
  <section class="jp"><div class="jk" id="jk"></div><div class="jc" id="jc"></div></section>
  <section class="jp"><div class="jch"><h2>Trading calendar</h2><div class="mid"><button class="ib" id="jrp" aria-label="Previous month">‹</button><b id="jrm"></b><button class="ib" id="jrx" aria-label="Next month">›</button></div><button class="ib" id="jrt">Today</button></div><div class="cal" id="cal"></div></section>
- <section class="jp" id="jrd" aria-live="polite"></section>`}
-g('jr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!J)return;
+ <section class="jp" id="jrd" aria-live="polite"></section>
+ <section class="jp yr" id="jry"></section>`}
+g('jr').addEventListener('click',e=>{const q=e.target.closest('.yrg [data-day]');if(q&&J){sel=q.dataset.day;month=sel.slice(0,7);paint();loadDay(true);g('jrd').scrollIntoView({behavior:'smooth',block:'nearest'});return}const b=e.target.closest('button');if(!b||!J)return;
  if(b.dataset.sc){scope=b.dataset.sc;paint();return}
  if(b.dataset.day){sel=b.dataset.day;paintCal();paintDay();loadDay(true);return}
  const[y,m]=month.split('-').map(Number);
@@ -1433,7 +1522,12 @@ function paint(){if(view!=='journal')return;const el=g('jr');
  const where=J.store==='supabase'?'every trade is saved in Supabase':`the server file keeps the last ${J.kept} trades`;
  g('jrs').innerHTML=`Days in ${esc(J.tz)} · ${where}`+(J.storeError?`<span class="jwarn"> · ${esc(J.storeError)}${J.unsaved?` (${J.unsaved} trades waiting)`:''}</span>`:'');
  g('jsc').querySelectorAll('button').forEach(b=>{const on=b.dataset.sc===scope;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- const[y,m]=month.split('-').map(Number);g('jrm').textContent=MON[m-1]+' '+y;paintTop();paintCal();paintDay()}
+ const[y,m]=month.split('-').map(Number);g('jrm').textContent=MON[m-1]+' '+y;paintTop();paintCal();paintDay();paintYear()}
+/* the last 26 weeks at a glance, a square per day */
+function paintYear(){const end=new Date(J.today+'T12:00:00Z'),start=new Date(end);start.setUTCDate(end.getUTCDate()-((end.getUTCDay()+6)%7)-25*7);
+ const keys=[];for(const d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+1))keys.push(d.toISOString().slice(0,10));
+ const mx=Math.max(1e-9,...keys.map(k=>Math.abs((J.days[k]||BLANK).p))),act=keys.filter(k=>J.days[k]),green=act.filter(k=>J.days[k].p>0).length;
+ g('jry').innerHTML=`<h2>Last 26 weeks</h2><span class="mu">${act.length} trading day${act.length===1?'':'s'} · ${green} green</span><div class="yrg">${keys.map(k=>{const d=J.days[k];return d?`<i class="${tn(d.p)}" data-day="${k}" style="--t:${Math.round(30+70*Math.sqrt(Math.min(1,Math.abs(d.p)/mx)))}%" title="${nice(k,{day:'numeric',month:'short'})}: ${esc(sgd(d.p))}, ${d.n} trades"></i>`:`<i title="${nice(k,{day:'numeric',month:'short'})}: no trades"></i>`}).join('')}</div>`}
 /* the numbers and charts above the calendar, for this month or for everything */
 function paintTop(){const[y,m]=month.split('-').map(Number);let ks;
  if(scope==='all')ks=Object.keys(J.days).sort();
@@ -1489,7 +1583,7 @@ function paintDay(){const el=g('jrd');if(!el||!J)return;const k=sel,d=J.days[k];
 /* follow the money switch under Balance, the chosen sandbox, and refresh now and then */
 g('cur').addEventListener('click',()=>setTimeout(()=>{if(J){paint()}},0));
 setInterval(()=>{if(view!=='journal'||!J||busy)return;if(SBID!==loadedSb)return load();if(!document.hidden&&Date.now()-last>(NGROK?120000:60000))load()},1000);
-document.body.classList.toggle('jv',view==='journal');
+document.body.classList.toggle('jv',view==='journal');document.body.classList.toggle('rl',view==='rules');
 return{show,ready(){checked=true;show(view)}}})();
 /* ---- phone notifications: the server sends one when a bot buys or sells, also while this page is closed ---- */
 const PUSH=(()=>{

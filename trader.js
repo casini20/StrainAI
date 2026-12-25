@@ -444,7 +444,7 @@ function createTrader({c,api,feeds,dir,store=null,shadow=null,now=Date.now,log=c
     active:rules.learn?Object.keys(LN.rules).filter(k=>learn.TUNE[k]&&cfg[k]!==rules[k]).map(k=>({k,name:learn.TUNE[k].label,unit:learn.TUNE[k].unit,yours:rules[k],now:cfg[k]})):[]},
    rules:{cur:VER.cur,versions:VER.list.slice(-25).reverse().map(v=>({v:v.v,at:v.at,src:v.src,note:v.note,n:v.n,w:v.w,pnl:L(v.pnl),changes:v.changes.map(ch=>({k:ch.k,name:rsl.LABEL[ch.k]||ch.k,unit:rsl.UNIT[ch.k]||'',from:ch.from,to:ch.to}))}))},
    n:V.n,recent:V.recent,filt:V.filt,ent:S.buys,exits:S.trades,wins:S.wins,px:S.pos.length?Math.min(...S.pos.map(p=>Math.max(p.quotedAt,p.estAt||0))):0,queued:queue.length,lastOk:V.lastOk}}}
- return{effective:()=>({...cfg}),unlearn,applyNow,retire:()=>{retired=true},scan,manage,mark,study,sync,journal:journalView,dayTrades,forget,buy,sell,reset,dashboard,blocked,saveView,state:()=>S,save,rules:()=>rules}}
+ return{effective:()=>({...cfg}),unlearn,applyNow,retire:()=>{retired=true},scan,manage,mark,study,sync,versions:()=>VER.list,journal:journalView,dayTrades,forget,buy,sell,reset,dashboard,blocked,saveView,state:()=>S,save,rules:()=>rules}}
 
 const shownWhy=w=>w==='SELLALL'?'sold with Stop':w;
 /* the two transactions built here (unsigned): close an empty token account, and a plain SOL transfer */
