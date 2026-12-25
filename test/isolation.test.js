@@ -55,16 +55,16 @@ test('rules cannot be copied from another account, and saved rule sets are priva
 
 test('a listed preset is visible to everyone, without saying whose it is, and only its owner can remove it',async()=>{
  await call('ann','/settings',{cfg:{tp:73}});
- assert.equal((await call('ann','/rulesets',{action:'publish',name:'free one',note:'hello'})).status,200);
+ assert.equal((await call('ann','/rulesets',{action:'publish',name:'free one',by:'Annie',note:'hello'})).status,200);
  const seen=(await call('bob','/rulesets')).body.library.presets.find(p=>p.name==='free one');
- assert.ok(seen);assert.equal(seen.mine,false);assert.ok(!('user' in seen));
+ assert.ok(seen);assert.equal(seen.mine,false);assert.equal(seen.by,'Annie');assert.ok(!('user' in seen));
  assert.equal((await call('bob','/rulesets',{action:'unpublish',id:seen.id})).status,404);
  assert.equal((await call('bob','/rulesets',{action:'apply',id:seen.id})).status,200);
  assert.equal((await call('ann','/rulesets',{action:'unpublish',id:seen.id})).status,200)});
 
 test('without a sandbox wallet nothing can be put up for sale',async()=>{
  await call('ann','/settings',{cfg:{tp:71}});
- const r=await call('ann','/rulesets',{action:'publish',name:'for sale',price:1,payout:'So11111111111111111111111111111111111111112'});
+ const r=await call('ann','/rulesets',{action:'publish',name:'for sale',by:'Annie',price:1,payout:'So11111111111111111111111111111111111111112'});
  assert.equal(r.status,403);assert.match(r.body.error,/sandbox wallet/)});
 
 test('with real money switched off, plus accounts stay in practice',async()=>{

@@ -220,14 +220,15 @@ function liveResult(x,rules){const t=R(x.id).trader,out={n:0,w:0,pnl:0};for(cons
 let library=null,libJob=null;
 /* rebuilt in the background when enough new trades came in, at most every 10 minutes */
 function shared(){const n=data.count(),stale=!library||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
- if(stale&&!libJob)libJob=LIB.buildAsync({recs:data.forRank(false),D,RANGE:T.RANGE}).then(r=>{library={...r,n,at:Date.now(),trades:LIB.pool(data.forRank(false))}}).catch(e=>console.error('preset library:',e.message)).finally(()=>{libJob=null});
+ if(stale&&!libJob)libJob=LIB.buildAsync({recs:data.forRank(false),D,RANGE:T.RANGE}).then(r=>{library={...r,n,at:Date.now(),measured:new Map(),trades:LIB.pool(data.forRank(false))}}).catch(e=>console.error('preset library:',e.message)).finally(()=>{libJob=null});
  return library?Promise.resolve():libJob}
 const shop=require('./market.js').market(__dirname,{feeWallet:process.env.MARKET_FEE_WALLET});
 const plain=(t,max)=>String(t==null?'':t).replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,max);
 /* a listing's numbers are measured by the server on the shared trades, never taken from the person who listed it.
    The rules of a paid preset leave the server only for its seller and its buyers. */
 async function libraryView(user){await shared();if(!library)return{coins:0,need:LIB.NEED,at:0,presets:[]};
- const listed=shop.view(user).map(s=>{const rules={...RS.pick(D),...s.rules},p={...s,group:'community',rules,stats:LIB.measure(library.trades,rules),price:s.price/1e9};
+ const listed=shop.view(user).map(s=>{const rules={...RS.pick(D),...s.rules},stats=library.measured.get(s.id)||LIB.measure(library.trades,rules);library.measured.set(s.id,stats);
+  const p={...s,group:'community',rules,stats,price:s.price/1e9};
   if(s.earned!==undefined)p.earned=s.earned/1e9;if(s.locked)delete p.rules;return p});
  return{coins:library.coins,need:library.need,at:library.at,selling:shop.enabled,fee:require('./market.js').FEE_PCT,presets:[...library.presets,...listed]}}
 /* rules sent by the preset maker: only known rules, each within its range, on top of the sandbox's own */
@@ -260,7 +261,8 @@ async function setsAction(b,user){const x=getSb(b.sb,user);
  if(b.action==='delete'){const all=allSets(),hit=s=>s.id===String(b.id)&&(s.user||'')===user;if(!all.some(hit))throw{code:404,msg:'Not found.'};writeSaved(all.filter(s=>!hit(s)));rankCache.clear();return{ok:true}}
  if(b.action==='publish'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the preset a name.'};const rules=given(x,b.rules);
   if(RS.PRESETS.some(p=>RS.same({...RS.pick(D),...p.rules},rules)))throw{code:409,msg:'These exact rules are already in the library.'};
-  return{ok:true,id:shop.add(user,{name,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''},RS.same)}}
+  const by=cleanName(b.by);if(!by)throw{code:400,msg:'Enter the creator name to show with your preset.'};
+  return{ok:true,id:shop.add(user,{name,by,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''},RS.same)}}
  if(b.action==='unpublish'){shop.remove(user,String(b.id));return{ok:true}}
  if(b.action==='buy'||b.action==='confirm')return buyPreset(b,user);
  if(b.action==='measure'){await shared();return{ok:true,stats:library?LIB.measure(library.trades,given(x,b.rules)):null}}
@@ -376,6 +378,7 @@ if(fs.existsSync(here(rulesName('practice')))&&!fs.existsSync(FILE)){try{const{o
 for(const x of sbs)shareRules(x);
 persist();
 {const n=data.backfill();if(n)console.log('rule sets: collected',n,'earlier trades from the state files, now',data.count(),'in trader-data.json')}
+setTimeout(shared,15000).unref(); /* built before the first visitor asks */
 setInterval(autoPickAll,300000).unref();setTimeout(autoPickAll,120000).unref();
 for(const sig of['SIGINT','SIGTERM'])process.on(sig,()=>{persist();for(const r of rt.values())if(r.trader){r.trader.save();r.trader.saveView(true)}if(shadow)shadow.close();data.save();process.exit(0)});
 /* one request at startup: says which key is in use (its first 8 characters only) and what the RPC answers to it */

@@ -524,6 +524,7 @@ dialog{z-index:50}
 .skc2{display:flex;flex-direction:column;gap:12px}#rl .pc.skc2:hover{background:var(--sf);border-color:var(--ln)}.skc2 .pcs{gap:10px}
 .sk{display:block;border-radius:8px;background:linear-gradient(100deg,var(--sf2) 35%,var(--ln2) 50%,var(--sf2) 65%) 0 0/300% 100%;animation:shim 1.4s linear infinite;animation-delay:var(--d,0s)}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.pby{font-size:11.5px;color:var(--mu);font-weight:500;margin-top:-6px}#rl .rld p.pby{margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -1437,6 +1438,7 @@ function spark(c){if(!c||c.length<3)return`<svg class="spk" viewBox="0 0 200 44"
  const lo=Math.min(0,...c),hi=Math.max(0,...c),sp=hi-lo||1,X=i=>(i/(c.length-1)*200).toFixed(1),Y=v=>(41-(v-lo)/sp*38).toFixed(1),col=c[c.length-1]>=0?'var(--up)':'var(--dn)',d=c.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
  return`<svg class="spk" viewBox="0 0 200 44" preserveAspectRatio="none" role="img" aria-label="Running result"><line x1="0" x2="200" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ln2)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/><path d="${d}L200 ${Y(0)}L0 ${Y(0)}Z" fill="${col}" opacity=".1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const risk=n=>n?`<span class="risk" title="Risk level of these rules: ${['','low','medium','high'][n]}" aria-label="Risk ${['','low','medium','high'][n]}">${[1,2,3].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`:'';
+const creator=s=>s.group==='community'?(s.by||'a member')+(s.mine?' (you)':''):s.group==='yours'?'you':'StrainAI';
 const tags=r=>`<div class="tags"><span>TP ${r.tp}%</span><span>SL ${r.sl}%</span><span>${r.hold}m</span><span>cap $${amount(r.maxMc)}</span></div>`;
 const same=(a,b)=>!!a&&Object.keys(a).every(k=>a[k]===b[k]);
 /* every preset in one list: the library's, then the ones only you have (saved, suggested, your current rules) */
@@ -1454,12 +1456,12 @@ function sorted(a){if(order==='best')return a;const money=['profit','loss','avg'
 const TABS=[['all','All'],['learned','Learned'],['ready','Ready-made'],['community','Community'],['yours','Yours']];
 const PK='agentdesk:purchase';const pending=()=>{try{return JSON.parse(localStorage.getItem(PK))}catch(e){return null}};
 function shown(all){const q=find.trim().toLowerCase().split(/\s+/).filter(Boolean);
- return sorted(all.filter(s=>(tab==='all'||s.group===tab||tab==='yours'&&s.mine)&&takes(s)>=least&&q.every(w=>(s.name+' '+(s.note||'')+' '+['','low','medium','high'][s.risk||0]+' '+s.group+(s.proven?' held up proven':'')).toLowerCase().includes(w))))}
+ return sorted(all.filter(s=>(tab==='all'||s.group===tab||tab==='yours'&&s.mine)&&takes(s)>=least&&q.every(w=>(s.name+' '+creator(s)+' '+(s.note||'')+' '+['','low','medium','high'][s.risk||0]+' '+s.group+(s.proven?' held up proven':'')).toLowerCase().includes(w))))}
 /* the three numbers on a card: shared presets are measured on everyone's coins, yours on your own trades */
 function card(s){const t=s.stats,n=t?t.kept:s.kept,coins=t?t.coins:s.n,win=t?t.win:s.win,sum=t&&(order==='profit'||order==='loss'||order==='drop'),v=t?(order==='drop'?t.dd:sum?t.total:t.avg):s.pnl;
  const badge=s.now?'<span class="use">In use</span>':s.locked?`<span class="use price">${s.price} SOL</span>`:s.proven?'<span class="use pv">Held up</span>':risk(s.risk);
  return`<button class="pc${s.id===sel?' sel':''}" data-set="${esc(s.id)}" aria-pressed="${s.id===sel}"><span class="pch"><b>${esc(s.name)}</b>${badge}</span>
- <span class="pcn">${esc(s.note||(s.group==='community'?'Listed by a member.':''))}</span>${spark(t?t.curve:s.curve)}
+ <span class="pby">by ${esc(creator(s))}</span><span class="pcn">${esc(s.note||'')}</span>${spark(t?t.curve:s.curve)}
  <span class="pcs"><span><small>Takes</small><b>${n}</b></span><span><small>Won</small><b>${n?pct(win):'–'}</b></span><span><small>${!t?'Result':order==='drop'?'Drop':sum?'Total':'Per trade'}</small><b class="${n?cls(v):''}">${n?t?pp(v):sg(v):'–'}</b></span></span>
  <span class="tested">Tested on ${num(coins)} coin${coins===1?'':'s'}${s.group==='yours'?' of yours':''}</span>${s.locked?'<div class="tags"><span>Rules unlock after buying</span></div>':tags(s.rules)}</button>`}
 function detail(s){if(!s)return'';const t=s.stats,st=(l,v,c)=>`<div><small>${l}</small><b class="${c||''}">${v}</b></div>`;
@@ -1472,7 +1474,7 @@ function detail(s){if(!s)return'';const t=s.stats,st=(l,v,c)=>`<div><small>${l}<
   <div><h4>Really traded with these rules</h4>${L.n?`<div class="dst2">${st('Trades',L.n)}${st('Won',pct(L.w/L.n))}${st('Result',sg(L.pnl),cls(L.pnl))}</div>`:'<p style="margin:0">This sandbox has not closed a trade with exactly these rules yet.</p>'}</div>`}
  const del=s.group==='yours'?(s.kind==='saved'?s.id:s.aliasId):'';
  const rows=Object.keys(s.rules||{}).map(k=>{const d=s.rules[k]!==R.current[k];return`<tr class="${d?'d':''}"><td>${esc(R.labels[k]||k)}</td><td>${esc(val(k,s.rules[k]))}</td><td>${d?esc(val(k,R.current[k])):'same'}</td></tr>`}).join('');
- return`<div><span class="pch"><h3>${esc(s.name)}</h3>${risk(s.risk)}</span><p>${esc(s.note||(s.group==='community'?'Listed by a member.':''))}</p></div>
+ return`<div><span class="pch"><h3>${esc(s.name)}</h3>${risk(s.risk)}</span><p class="pby">by ${esc(creator(s))}</p><p>${esc(s.note||'')}</p></div>
  <div>${s.locked?`<button class="p go" data-buy="${esc(s.id)}" data-n="${esc(s.name)}" data-price="${s.price}">Buy for ${s.price} SOL</button><p>Paid once, from your own wallet. It stays yours to use.</p>`:`<button class="p go" data-use="${esc(s.id)}" data-n="${esc(s.name)}"${s.now?' disabled':''}>${s.now?'In use in this sandbox':'Apply to '+esc(SB.cur?SB.cur.name:'this sandbox')}</button>`}${s.mine&&s.price?`<p>Price ${s.price} SOL · sold ${s.sold} time${s.sold===1?'':'s'} · you received ${+(s.earned||0).toFixed(4)} SOL</p>`:''}${s.bought?'<p>You bought this preset.</p>':''}${del?`<div class="dact" style="margin-top:8px"><button data-del="${esc(del)}">Delete saved set</button></div>`:''}${s.mine&&!s.removed?`<div class="dact" style="margin-top:8px"><button data-unlist="${esc(s.id)}">Remove my listing</button></div>`:''}</div>
  ${proof}${s.locked?'':`<div><h4>Every rule</h4><table class="rlt"><tr><th>Rule</th><th>This set</th><th>Now</th></tr>${rows}</table></div>`}`}
 function set(id,html){const el=g(id);if(el&&el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}
@@ -1518,7 +1520,7 @@ function buy(id,name,price){const wallets=DEPOSIT.list();
 /* the preset maker: 1 set the rules, 2 name it and choose who gets it */
 const MAKER=(()=>{
 const box=document.createElement('div');box.id='mk';box.hidden=true;document.body.append(box);
-let rules={},step=1,how='free',stats=null,timer=0,form={name:'',note:'',price:'0.5'},working=false,msg='';
+let rules={},step=1,how='free',stats=null,timer=0,form={name:'',note:'',price:'0.5',by:''},working=false,msg='';
 const keys=()=>Object.keys(R.current),all=()=>SL.map(([title,list])=>[title==='Trading'?'Exits':title,list.filter(x=>keys().includes(x[0]))]).filter(x=>x[1].length);
 const show=([k,l,min,max,st,f])=>`<div class="sl"><div class="sh"><span>${l}</span><b id="mv-${k}">${f(rules[k])}</b></div><input type="range" data-m="${k}" aria-label="${l}" min="${min}" max="${max}" step="${st}" value="${rules[k]}" style="--p:${(rules[k]-min)/(max-min)*100}%"></div>`;
 const preview=()=>{const t=stats;return!t?'<span class="mu">Testing…</span>':!t.coins?'<span class="mu">No coins to test on yet.</span>':`<div><small>Tested on</small><b>${num(t.coins)} coins</b></div><div><small>Takes</small><b>${num(t.kept)}</b></div><div><small>Won</small><b>${t.kept?pct(t.win):'–'}</b></div><div><small>Per trade</small><b class="${cls(t.avg)}">${t.kept?pp(t.avg):'–'}</b></div>`};
@@ -1532,16 +1534,18 @@ function paint(){const fee=R.library.fee||10,selling=R.library.selling;
   <div class="mkf"><div class="mkp" id="mkp">${preview()}</div><button class="ib p" data-m-a="next">Continue</button></div></div>`;
  else{const opt=(k,t,d,dis)=>`<button class="mko${how===k?' on':''}" data-how="${k}" aria-pressed="${how===k}"${dis?' disabled':''}><b>${t}</b><small>${d}</small></button>`;
   box.innerHTML=`<div class="mkw narrow">${head}<div class="mkc"><label>Name<input id="mkn" type="text" maxlength="20" placeholder="Night owl" value="${esc(form.name)}" autocomplete="off"></label><label>Short description<input id="mkd" type="text" maxlength="120" placeholder="What is it good at?" value="${esc(form.note)}" autocomplete="off"></label>
+  ${how==='private'?'':`<label>Creator name (everyone sees this)<input id="mkb" type="text" maxlength="20" placeholder="Pick a public name" value="${esc(form.by)}" autocomplete="off"></label>`}
   <div class="mkos">${opt('private','Keep private','Only you can see and use it.')}${opt('free','Publish for free','Everyone can find and use it.')}${opt('sell','Sell for SOL',selling?`You get ${100-fee}% of every sale.`:'Not switched on yet.',!selling)}</div>
   ${how==='sell'?`<label>Price in SOL<input id="mkx" type="number" min="0.01" max="100" step="0.01" value="${esc(form.price)}"></label><p class="mu" id="mkg">You receive <b>${net()} SOL</b> per sale · StrainAI fee ${fee}%</p><p class="mu">The money goes straight into your sandbox wallet. Withdraw it any time from the wallet menu at the top.</p><p class="mu">Buyers see the rules after paying. Numbers are measured by the server, not typed by you.</p>`:''}
   ${msg?`<p class="dn">${esc(msg)}</p>`:''}</div>
   <div class="mkf"><button class="ib" data-m-a="back">Back</button><div class="mkp" id="mkp">${preview()}</div><button class="ib p" data-m-a="done"${working?' disabled':''}>${how==='private'?'Save preset':how==='free'?'Publish':'List for sale'}</button></div></div>`}}
 function close(){box.hidden=true;document.body.style.overflow=''}
-function open(){if(!R||!R.library)return tell('One moment','The presets are still loading.');rules={...R.current};step=1;how='free';msg='';form={name:'',note:'',price:'0.5'};box.hidden=false;document.body.style.overflow='hidden';paint();measure()}
-function read(){for(const[id,k]of[['mkn','name'],['mkd','note'],['mkx','price']]){const el=g(id);if(el&&el.tagName==='INPUT')form[k]=el.value}}
+function open(){if(!R||!R.library)return tell('One moment','The presets are still loading.');rules={...R.current};step=1;how='free';msg='';form={name:'',note:'',price:'0.5',by:((R.library.presets||[]).find(p=>p.mine&&p.by)||{}).by||''};box.hidden=false;document.body.style.overflow='hidden';paint();measure()}
+function read(){for(const[id,k]of[['mkn','name'],['mkd','note'],['mkx','price'],['mkb','by']]){const el=g(id);if(el&&el.tagName==='INPUT')form[k]=el.value}}
 async function done(){read();if(!form.name.trim()){msg='Give your preset a name.';return paint()}
+ if(how!=='private'&&!form.by.trim()){msg='Pick a creator name.';return paint()}
  working=true;msg='';paint();
- try{await call('/rulesets',how==='private'?{action:'save',name:form.name,rules}:{action:'publish',name:form.name,note:form.note,rules,...(how==='sell'?{price:Number(form.price)}:{})});
+ try{await call('/rulesets',how==='private'?{action:'save',name:form.name,rules}:{action:'publish',name:form.name,by:form.by,note:form.note,rules,...(how==='sell'?{price:Number(form.price)}:{})});
   working=false;close();tab=how==='private'?'yours':'community';await load(true);tell(how==='private'?'Preset saved':how==='free'?'Preset published':'Preset listed for sale',how==='private'?'You find it under Yours.':'You find it under Community.')}
  catch(e){working=false;msg=e.message;paint()}}
 box.addEventListener('input',e=>{const k=e.target.dataset.m;if(k){const x=SL.flatMap(x=>x[1]).find(y=>y[0]===k),v=+e.target.value;rules[k]=v;e.target.style.setProperty('--p',(v-x[2])/(x[3]-x[2])*100+'%');g('mv-'+k).textContent=x[5](v);measure()}

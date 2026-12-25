@@ -27,3 +27,9 @@ test('nothing can be sold without a fee wallet, a payout address or a sensible p
  assert.ok(off.add('a',{name:'n',rules:{x:1}},same));
  const on=M.market(dir(),{feeWallet:addr()});
  for(const[price,payout]of[[0.001,addr()],[500,addr()],[1,'nope']])assert.throws(()=>on.add('a',{name:'n',rules:{},price,payout},same),e=>e.code===400)});
+
+test('a creator name belongs to one person and cannot pose as the platform',()=>{
+ const shop=M.market(dir(),{});shop.add('a',{name:'one',by:'Night Owl',rules:{x:1}},same);
+ assert.throws(()=>shop.add('b',{name:'two',by:'night_owl',rules:{x:2}},same),e=>e.code===409);
+ assert.throws(()=>shop.add('b',{name:'two',by:'Strain AI',rules:{x:2}},same),e=>e.code===400);
+ shop.add('a',{name:'two',by:'Owl 2',rules:{x:3}},same);assert.deepEqual(shop.view('b').map(s=>s.by),['Owl 2','Owl 2'])});
