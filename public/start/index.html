@@ -10,14 +10,14 @@
 /* same look as the first-run setup on the dashboard (public/index.html) */
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
-#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:22px 16px;color:#f2f2f2;background:#000 radial-gradient(1200px 500px at 50% -10%,#0b1d14,#000 70%);scrollbar-width:none}
+#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:22px 16px;color:#f2f2f2;background:#000;scrollbar-width:none}
 #onb button{font:inherit;color:inherit;cursor:pointer}#onb button:disabled{opacity:.35;cursor:default}
 .obx{width:100%;max-width:940px;margin:auto}
 .ob-top{display:flex;gap:20px;align-items:center}#onb .ob-top>button{border:0;background:none;color:#888;font-size:13px;padding:0}
 .ob-steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .ob-steps span{display:flex;align-items:center;gap:8px;border-bottom:3px solid #1f1f1f;padding-bottom:10px;font-size:13px;font-weight:600;color:#666}
 .ob-steps i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:4px;background:#161616;font-size:12px}
-.ob-steps span.f{border-color:#3ddc97;color:#f2f2f2}.ob-steps span.f i{background:#3ddc97;color:#000}
+.ob-steps span.f{border-color:#f2f2f2;color:#f2f2f2}.ob-steps span.f i{background:#f2f2f2;color:#000}
 .ob-body.in{animation:obin .35s ease}@keyframes obin{from{opacity:0;transform:translateY(10px)}}
 .ob-body header{margin:34px 0 22px}.ob-body h2{margin:0;font-size:clamp(28px,4.4vw,40px);letter-spacing:-.03em;line-height:1.1}.ob-body header p{margin:10px 0 0;color:#999;font-size:15px}
 #onb .ob-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:2px solid #2c2c2c;border-radius:14px;background:#0b0b0b;padding:22px;position:relative;transition:border-color .15s,transform .15s}
@@ -41,34 +41,24 @@ body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-u
 .ob-meter{display:flex;gap:5px;margin:14px 0 4px}.ob-meter i{flex:1;height:8px;border-radius:2px;background:#1e1e1e}.ob-meter i.f{background:#3ddc97}
 .ob-body.in .ob-meter i.f{animation:obfill .5s .25s ease backwards;transform-origin:left}@keyframes obfill{from{transform:scaleX(0)}}
 .ob-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ob-nums div{border:2px solid #1c1c1c;border-radius:10px;padding:10px 12px}.ob-nums b{display:block;font-size:30px;line-height:1.1}.ob-nums span{font-size:12px;color:#999}
-/* plans: the paid ones stand out */
-.ob-plans{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.09fr) minmax(0,1.09fr);gap:14px;align-items:stretch}
-#onb .ob-plan{padding:0;overflow:hidden}.ob-band{padding:8px 22px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#141414;color:#777}
-.ob-in{display:flex;flex-direction:column;flex:1;padding:18px 22px 20px}
-#onb .ob-plan.plus{border-color:#3ddc97}#onb .ob-plan.max{border-color:#e8e8e8}.plus .ob-band{background:#3ddc97;color:#000}.max .ob-band{background:#f2f2f2;color:#000}
-#onb .ob-plan.on{box-shadow:0 0 0 2px #3ddc97;border-color:#3ddc97}#onb .ob-plan.max.on{box-shadow:0 0 0 2px #f2f2f2;border-color:#f2f2f2}
-.plus.on .ob-sel em{background:#3ddc97;border-color:#3ddc97;color:#000}#onb .max.on .ob-sel em{background:#f2f2f2;border-color:#f2f2f2;color:#000}
-#onb .ob-plan.free{background:none;border-color:#222;color:#888}.free .ob-price{font-size:28px}.free li{color:#777}.free li:before{color:#666}.free.on .ob-sel em{background:#333;border-color:#333;color:#fff}#onb .ob-plan.free.on{border-color:#777;box-shadow:0 0 0 1px #777}
-.ob-price{font-size:42px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.ob-price i{font-style:normal;font-size:13px;font-weight:400;color:#888;letter-spacing:0}
-.ob-slots{display:flex;gap:6px;margin-top:14px}.ob-slots i{width:26px;height:26px;border-radius:5px;border:2px dashed #2a2a2a;box-sizing:border-box}.ob-slots i.f{border:0;background:#3ddc97}.max .ob-slots i.f{background:#f2f2f2}.free .ob-slots i.f{background:#555}
+/* plan and mode: calm cards, green only marks the choice */
+.ob-dot{position:absolute;top:22px;right:22px;width:20px;height:20px;border-radius:50%;border:2px solid #444;box-sizing:border-box}.on>.ob-dot{border:6px solid #3ddc97}
+.ob-tag{font-size:12px;font-weight:700;color:#999;margin-bottom:8px}
+.ob-price{font-size:38px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.ob-price i{font-style:normal;font-size:13px;font-weight:400;color:#888;letter-spacing:0}
+.ob-plan ul,.ob-mode ul{font-size:14.5px!important;line-height:1.5}.ob-card .ob-plan li:before{color:#888}
+#onb .ob-plan li:before,#onb .ob-mode li:before{content:"–";color:#666;font-weight:400}
+#onb .ob-free{width:100%;box-sizing:border-box;margin-top:12px;padding:16px 56px 16px 22px;flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#onb .ob-free .ob-dot{top:50%;margin-top:-10px}
+.ob-mode .t{font-size:26px!important}.ob-mode small{margin-top:4px}.ob-mode .ob-tag:last-child{margin:14px 0 0}
+#onb .ob-mode.locked{cursor:default;transform:none;border-style:dashed}.locked b.t,.locked small{color:#777}
 .ob-note{color:#888;font-size:13px;margin:16px 0 0}
-/* practice and live */
-.ob-mode .t{font-size:28px!important;margin-top:4px}.ob-kick{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#888}
-#onb .ob-mode.prac{border-color:#3ddc97;background:linear-gradient(180deg,#0e2519,#0b0b0b 60%)}.prac .ob-kick{color:#3ddc97}
-.ob-demo{position:relative;margin:16px 0 0;border:2px solid #1d3a2b;border-radius:10px;background:#050806;padding:10px 10px 6px}.ob-demo svg{display:block;width:100%;height:92px;fill:none}.ob-demo span{display:block;font-size:11px;color:#666;margin-top:4px}
-.ob-body.in .ob-demo .ln{stroke-dasharray:1;animation:obdraw 1.4s .2s ease backwards}@keyframes obdraw{from{stroke-dashoffset:1}}
-.ob-lock{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#3ddc97;color:#000;font-weight:700;font-size:13.5px}.ob-lock svg{width:20px;height:20px;flex:none;fill:none;stroke:#000;stroke-width:2.2;stroke-linecap:round}
-#onb .ob-mode.locked{cursor:default;transform:none}
-.ob-why{margin-top:14px;border:2px solid #1f1f1f;border-radius:14px;background:#0b0b0b;overflow:hidden}.ob-why h3{margin:0;padding:18px 22px 4px;font-size:20px}.ob-why>p{margin:0;padding:0 22px 14px;color:#999;font-size:13.5px}
-.ob-why table{width:100%;border-collapse:collapse;font-size:13.5px}.ob-why th,.ob-why td{padding:10px 8px;border-top:1px solid #1c1c1c;text-align:center}.ob-why th:first-child,.ob-why td:first-child{text-align:left;padding-left:22px}.ob-why th{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.06em}.ob-why .y{color:#3ddc97;font-weight:800}.ob-why .n{color:#555}.ob-why th.p,.ob-why td.p{background:#0f1f17}.ob-why th.p{color:#3ddc97}
-.ob-upb{display:flex;gap:10px;flex-wrap:wrap;padding:16px 22px;border-top:1px solid #1c1c1c}#onb .ob-upb button{flex:1;min-width:200px;border:2px solid #3ddc97;border-radius:10px;background:#3ddc97;color:#000;padding:13px;font-weight:800;font-size:14px}#onb .ob-upb button+button{background:#f2f2f2;border-color:#f2f2f2}
-.ob-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:13px;color:#888}.ob-sum i{font-style:normal;color:#f2f2f2;font-weight:600}.ob-sum i+i:before{content:"/";color:#444;margin-right:8px}
+.ob-why{margin-top:14px;border:2px solid #2c2c2c;border-radius:14px;background:#0b0b0b;padding:20px 22px}.ob-why h3{margin:0;font-size:18px}.ob-why p{margin:6px 0 16px;color:#999;font-size:14px}
+.ob-upb{display:flex;gap:10px;flex-wrap:wrap}#onb .ob-upb button{flex:1;min-width:200px;border:2px solid #f2f2f2;border-radius:10px;background:#f2f2f2;color:#000;padding:13px;font-weight:800;font-size:14px}#onb .ob-upb button+button{background:none;color:#f2f2f2;border-color:#444}
 .obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px}
 .ob-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;border-top:2px solid #161616;padding-top:18px}
 #onb .ob-foot button{border:2px solid #2c2c2c;border-radius:10px;background:none;padding:13px 26px;font-weight:700;font-size:15px}
 #onb .ob-foot button.go{background:#3ddc97;border-color:#3ddc97;color:#000;margin-left:auto;min-width:220px}
 .ob-have{text-align:center;font-size:13px;color:#888;margin:16px 0 0}.ob-have a{color:#f2f2f2}
-@media(max-width:760px){.ob-pick,.ob-3,.ob-2,.ob-plans{grid-template-columns:1fr}.ob-plans .plus{order:-2}.ob-plans .max{order:-1}.ob-hero{width:120px;height:120px}.ob-bots canvas{width:56px;height:56px}.ob-body header{margin:24px 0 16px}.ob-steps span{font-size:0;justify-content:center}.ob-steps i{font-size:12px}#onb .ob-foot button.go{min-width:0;flex:1}.ob-why th,.ob-why td{padding:9px 4px;font-size:12px}.ob-why th:first-child,.ob-why td:first-child{padding-left:14px}}
+@media(max-width:760px){.ob-pick,.ob-3,.ob-2{grid-template-columns:1fr}.ob-hero{width:120px;height:120px}.ob-bots canvas{width:56px;height:56px}.ob-body header{margin:24px 0 16px}.ob-steps span{font-size:0;justify-content:center}.ob-steps i{font-size:12px}#onb .ob-foot button.go{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){#onb *,#onb *:before,#onb *:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -78,7 +68,7 @@ body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-u
 /* Two setup steps before the account exists. The choices are kept in this browser; the dashboard
    picks them up after sign-up and continues with the last step. The robot drawing and skins are
    copied from public/index.html: change them in both places. */
-const START='strainai:start';
+const START='strainai:start2';
 const V={fx:true,theme:'dark'},C={up:'#3ddc97',dn:'#ff6b81'},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const BASE={m:'classic',e:'bars',t:'antenna',g:60,s:100,a:true};
@@ -164,7 +154,7 @@ const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'plus'};
 try{Object.assign(A,JSON.parse(localStorage.getItem(START))||{})}catch(e){}
 const wanted=new URLSearchParams(location.search).get('risk');
 if(RISKS.some(r=>r[0]===wanted))A.risk=wanted;
-if(!PLANS[A.plan])A.plan='plus';
+A.plan='plus';
 let step=0,shown=-1;
 const skin=n=>SKINS.find(k=>k.n===n)||SKINS[0];
 const bot=(n,size,cls)=>`<canvas class="${cls||''}" data-bot="${n}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
@@ -178,24 +168,21 @@ const ICONS={low:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><pat
 const riskStep=()=>head('Choose a risk level','This sets the trading rules of your first sandbox. You can change them later.')+
  `<div class="ob-3">${RISKS.map(([id,t,tag,buys,open,d],i)=>card(A.risk===id,`data-risk="${id}"`,`<span class="ob-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg></span><b class="t">${t}</b><small>${d}</small><span class="ob-meter" aria-label="${tag}">${[0,1,2].map(k=>`<i class="${k<=i?'f':''}"></i>`).join('')}</span><small>${tag}</small><span class="ob-nums"><div><b>${buys}</b><span>buys a day, at most</span></div><div><b>${open}</b><span>trades open at once</span></div></span>${pick(A.risk===id)}`)).join('')}</div>
  <p class="ob-note">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
-const planStep=()=>head('Choose your plan','Plus and Max add practice money and more sandboxes.')+
- `<div class="ob-plans">${Object.entries(PLANS).map(([id,[n,price,k,yes,no]])=>card(A.plan===id,`data-plan="${id}"`,`<span class="ob-band">${id==='max'?'Best value':id==='plus'?'Most popular':'Basic'}</span><span class="ob-in"><b class="t">${n}</b><span class="ob-price">${price}<i> / month</i></span><small>${id==='free'?'Live trading only':'$'+(id==='max'?'3.00':'5.00')+' per sandbox'}</small><span class="ob-slots" aria-hidden="true">${[0,1,2,3,4].map(s=>`<i class="${s<k?'f':''}"></i>`).join('')}</span><ul>${yes.map(t=>`<li>${t}</li>`).join('')}${no.map(t=>`<li class="no">${t}</li>`).join('')}</ul>${pick(A.plan===id)}</span>`,'ob-plan '+id)).join('')}</div>
- <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Online payment is not set up yet, so nothing is charged today. You send a request and we switch the plan on.'}</p>`;
+const dot='<span class="ob-dot" aria-hidden="true"></span>';
+const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span class="ob-tag">${tag}</span><b class="t">${PLANS[id][0]}</b><span class="ob-price">${PLANS[id][1]}<i> / month</i></span><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`,'ob-plan '+id);
+const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
+ `<div class="ob-2">${planCard('plus','Most popular',['Practice money','2 sandboxes','Real money'])}${planCard('max','Best value',['Practice money','5 sandboxes','Real money'])}</div>
+ ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
+ <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Nothing is charged today. You send a request and we switch the plan on.'}</p>`;
 /* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
 const locked=paid=>!paid&&A.plan==='free';
-const DEMO='<div class="ob-demo"><svg viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46H300" stroke="#1d2a23" stroke-dasharray="3 5"/><path class="ln" pathLength="1" d="M0 62L22 54L40 66L62 48L80 52L98 34L118 50L140 58L160 38L182 44L204 26L224 40L246 30L266 36L300 18" stroke="#3ddc97" stroke-width="2.500" stroke-linejoin="round"/></svg><span>Illustration of a practice chart, not a real result</span></div>';
-const WHY=[['Test your rules before risking SOL',0,1,1],['Make mistakes that cost nothing',0,1,1],['Real market prices, pretend money',0,1,1],['Compare setups side by side','1 sandbox','2 sandboxes','5 sandboxes'],['Trade with real money',1,1,1]];
-const cell=v=>v===1?'<span class="y">✓</span>':v===0?'<span class="n">✕</span>':v;
-const why=()=>`<div class="ob-why"><h3>Why practice first?</h3><p>On Free, the first test of your rules is with your own SOL. With Plus or Max you can see how they behave first. Practice results can differ from real trading.</p>
- <table><tr><th></th><th>Free</th><th class="p">Plus</th><th>Max</th></tr>${WHY.map(([t,a,b,c])=>`<tr><td>${t}</td><td>${cell(a)}</td><td class="p">${cell(b)}</td><td>${cell(c)}</td></tr>`).join('')}</table>
- <div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
-const modeStep=(realOpen,paid)=>{const lk=locked(paid);
- const prac=`<span class="ob-kick">${lk?'Plus and Max':'Recommended to start'}</span><b class="t">Practice</b><small>Learn how your bot trades with nothing at stake</small>${DEMO}${lk?'<span class="ob-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked on Free. Upgrade below to unlock.</span>':''}<ul><li>Real market prices, pretend money</li><li>Nothing to deposit</li><li>Try rules before risking SOL</li></ul>${lk?'':pick(A.mode==='practice')}`;
- return head('Practice or live?','How should your first sandbox start?')+
- `<div class="ob-2">${lk?`<div class="ob-card ob-mode prac locked">${prac}</div>`:card(A.mode==='practice','data-mode="practice"',prac,'ob-mode prac')}
- ${card(A.mode==='real','data-mode="real"',`<span class="ob-kick">${realOpen===false?'Not open yet':'Real money'}</span><b class="t">Live</b><small>Trade with your own SOL</small><ul><li>Your own bot wallet</li><li>Starts paused: nothing is bought until you press Resume</li><li>Works on every plan</li><li class="no">You can lose what you put in</li></ul>${pick(A.mode==='real')}`,'ob-mode')}</div>
- ${lk?why():''}
- <div class="ob-sum"><span>Your setup</span>${[A.skin,RISKS.find(r=>r[0]===A.risk)[1],...(paid?[]:[PLANS[A.plan][0]+' plan'])].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`};
+const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');
+const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
+const modeStep=(realOpen,paid)=>{const lk=locked(paid),pl=['Test your rules before risking SOL','Mistakes cost you nothing','Real market prices, nothing to deposit'];
+ return head('Practice or live?','Pick how your first sandbox starts.')+
+ `<div class="ob-2">${lk?`<div class="ob-card ob-mode locked"><span class="ob-tag">Locked on Free</span><b class="t">Practice</b><small>Try your bot without risking money</small><ul>${pl.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:modeCard('practice','Practice','Try your bot without risking money',pl,'<span class="ob-tag">Included in Plus and Max</span>')}
+ ${modeCard('real','Live','Trade with your own SOL',['You can lose what you put in','Starts paused until you press Resume'],realOpen===false?'<span class="ob-tag">Not open yet</span>':'')}</div>
+ ${lk?why():''}`};
 const N=['Robot','Risk','Plan','Account'];
 const body=()=>step===0?robotStep():step===1?riskStep():step===2?planStep():modeStep();
 const stuck=()=>step===3&&(!A.mode||A.mode==='practice'&&locked());
