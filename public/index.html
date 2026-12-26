@@ -598,6 +598,11 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 @media(max-width:1100px){.pair{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.tiles2{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.kpis,.lnums{grid-template-columns:1fr 1fr}.kpis>div:nth-child(3),.lnums>div:nth-child(3){border-left:0}.kpis>div:nth-child(n+3),.lnums>div:nth-child(n+3){border-top:1px solid var(--ln)}.lc-b,.hv{grid-template-columns:minmax(0,1fr)}.lc-b>div+div{border-left:0;border-top:1px solid var(--ln)}.dsh .perf .pfw{height:230px;margin:12px}.brow,.pair .brow,.brk .brow{grid-template-columns:minmax(0,1fr) 36px 52px 92px;gap:6px}}
+/* lists scroll without a scrollbar: a fade and a button show there is more below */
+#log,#log2,#pos,.lf{scrollbar-width:none}#log::-webkit-scrollbar,#log2::-webkit-scrollbar,#pos::-webkit-scrollbar{display:none}
+#log.more,#log2.more,#pos.more,.lf.more{-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.lf:not(.more){-webkit-mask-image:none;mask-image:none}
+.morebtn{flex:none;align-self:center;position:relative;z-index:2;display:block;width:max-content;height:28px;margin:-28px auto 0;padding:0 14px;border-radius:99px;border:1px solid var(--ln2);background:var(--sf2);font-size:12px;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -1967,6 +1972,17 @@ async function check(){const demo=location.hash==='#welcome';let v=null;
  if(v&&v.needed)show(v,false)}
 return{check}})();
 fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(location.hash==='#welcome'&&!(s&&s.server&&s.accounts))ONB.check();if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.accounts)ONB.check();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
+</script>
+<script>
+/* the "scroll for more" button under each list that has more than fits */
+(()=>{
+function check(el){let b=el.nextElementSibling;
+ if(!b||!b.classList.contains('morebtn')){b=document.createElement('button');b.type='button';b.className='morebtn';b.textContent='Scroll for more ↓';b.hidden=true;
+  b.onclick=()=>el.scrollBy({top:el.clientHeight*.7,behavior:'smooth'});el.after(b)}
+ const more=el.clientHeight>0&&el.scrollHeight-el.scrollTop-el.clientHeight>8;el.classList.toggle('more',more);b.hidden=!more}
+const all=()=>document.querySelectorAll('#log,#log2,#pos,.lf').forEach(check);
+document.addEventListener('scroll',all,{capture:true,passive:true});addEventListener('resize',all);setInterval(all,500);
+})();
 </script>
 </body>
 </html>
