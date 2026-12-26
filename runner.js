@@ -150,7 +150,7 @@ async function deposit(user,b){
  if(user&&(!userReal()||!accounts.planOf(user).real))throw{code:403,msg:NOT_OPEN};
  const from=String(b.from||''),l=Math.round(Number(b.amount)*1e9);
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(from))throw{code:400,msg:'That is not a Solana address.'};
- if(!(l>=1e7&&l<=1e12))throw{code:400,msg:'Deposit from 0.01 to 1000 SOL.'};
+ if(!(l>=3e7&&l<=1e12))throw{code:400,msg:'Deposit from 0.03 to 1000 SOL. 0.02 SOL of it is kept for network fees.'};
  try{const c=T.settings(await envFor(mine(user)[0],true)),api=T.services(c,fetch);await T.checkAccess(c,api);
   if(from===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Choose your own wallet.'};
   return{to:c.wallet,transaction:T.transferTx(from,c.wallet,l,await api.blockhash())}}
