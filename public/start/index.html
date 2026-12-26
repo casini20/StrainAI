@@ -10,155 +10,48 @@
 /* same look as the first-run setup on the dashboard (public/index.html) */
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
-#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:16px;color:#f4f4f4;background:radial-gradient(900px 500px at 15% 0,#12463299,transparent),radial-gradient(800px 600px at 100% 100%,#2a1d5c88,transparent),#030504}
+#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:20px 16px;color:#ededed;background:#000;scrollbar-width:none}
 #onb button{font:inherit;color:inherit;cursor:pointer}#onb button:disabled{opacity:.4;cursor:default}
-.obx{width:100%;max-width:940px;margin:auto}
-.ob-top{display:flex;gap:16px;align-items:center}.ob-top>button{border:0;background:none;color:#9aa;font-size:13px}
-.ob-steps{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ob-steps span{border-top:4px solid #1d2522;border-radius:2px;padding-top:6px;font-size:12px;color:#667}.ob-steps span.f{border-color:#7dffc4;color:#f4f4f4}
-.ob-body.in{animation:obin .4s ease}@keyframes obin{from{opacity:0;transform:translateY(14px)}}
-.ob-body header{text-align:center;margin:26px 0 22px}.ob-body h2{margin:0;font-size:clamp(26px,4.4vw,40px);letter-spacing:-.02em;line-height:1.15}.ob-body header p{margin:8px 0 0;color:#9aa6a1;font-size:15px}
-.ob-pick{display:grid;grid-template-columns:1fr 1.15fr;gap:16px}
-.ob-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff17;border-radius:22px;padding:18px;background:radial-gradient(circle at 50% 40%,#1c3b30,#0a0f0d 70%)}
-.ob-hero{width:min(220px,58vw);height:auto;aspect-ratio:1}.ob-stage strong{font-size:18px;margin:2px 0 14px}.ob-stage label{width:100%;font-size:12px;color:#9aa6a1}
-.ob-stage input{display:block;width:100%;margin-top:6px;background:#00000080;border:1px solid #ffffff22;border-radius:12px;color:#f4f4f4;padding:13px;font:inherit}
-.ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ob-bot{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff17;border-radius:18px;background:#0b100e;padding:8px 4px 10px;transition:transform .15s,border-color .15s}
-.ob-bot canvas{width:78px;height:78px}.ob-bot span{font-size:12px;margin-top:4px}
-.ob-bot:hover,.ob-r:hover{transform:translateY(-3px)}
-.ob-bot.on,.ob-r.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px -12px var(--c)}
-.ob-risk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ob-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.ob-r{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #ffffff17;border-radius:22px;background:#0b100e;padding:22px 16px;transition:transform .15s,border-color .15s}
-.ob-tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--c)}.ob-r>b{font-size:20px;margin:6px 0 10px}
-.ob-r .bars{display:flex;align-items:flex-end;gap:5px;height:34px}.bars u{width:10px;height:12px;border-radius:3px;background:#222b27}.bars u+u{height:22px}.bars u+u+u{height:34px}.bars u.f{background:var(--c)}
-.ob-r em{font-style:normal;font-weight:700;font-size:46px;line-height:1;margin-top:16px}.ob-r>small{color:#9aa6a1;font-size:12px;margin-bottom:12px}
-.ob-line{font-size:13px;color:#b9c4bf;border-top:1px solid #ffffff12;width:100%;padding-top:9px;margin-top:9px}
-.ob-warn{text-align:center;color:#f5cf4f;font-size:13px;margin:16px 0 0}
-.ob-sell{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:stretch}
-.ob-pro,.ob-free{display:flex;flex-direction:column;border-radius:22px;padding:22px}
-.ob-pro{border:2px solid transparent;background:linear-gradient(#0c1411,#0c1411) padding-box,linear-gradient(135deg,#7dffc4,#8b7bff) border-box;box-shadow:0 20px 70px -24px #5fe0ae88}
-.ob-free{border:1px solid #ffffff17;background:#0a0d0c;color:#9aa6a1}
-.ob-lock{align-self:flex-start;display:flex;gap:6px;align-items:center;font-size:12px;color:#f5cf4f;background:#f5cf4f1a;border-radius:20px;padding:5px 11px}
-.ob-lock svg{width:14px;height:14px;flex:none}
-.ob-sell h3{margin:10px 0;font-size:22px}.ob-sell ul{list-style:none;margin:0 0 14px;padding:0;font-size:14px}.ob-sell li{padding:4px 0 4px 24px;position:relative}
-.ob-pro li:before{content:"✓";position:absolute;left:0;color:#7dffc4;font-weight:700}.ob-free li:before{content:"·";position:absolute;left:8px}
-.ob-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.ob-plan{display:flex;flex-direction:column;text-align:left;border:1px solid #ffffff22;border-radius:14px;background:#00000055;padding:12px}.ob-plan.on{border-color:#7dffc4;box-shadow:0 0 0 1px #7dffc4;background:#7dffc414}
-.ob-plan span{font-size:12px;color:#b9c4bf}.ob-plan i{font-style:normal;font-size:10px;color:#05130d;background:#7dffc4;border-radius:8px;padding:1px 6px;margin-left:6px}.ob-plan b{font-size:24px}.ob-plan small{font-size:12px;font-weight:400;color:#9aa6a1}
-.ob-fine{font-size:12px;color:#8b9691;text-align:center;margin:10px 0 0}.ob-free .ob-fine{margin:auto 0 10px}
-.ob-free>button{border:1px solid #ffffff30;border-radius:12px;background:none;padding:13px}
-.ob-later{margin:16px auto 0;max-width:640px;text-align:center;font-size:13px;color:#b9c4bf;background:#7dffc40f;border:1px solid #7dffc433;border-radius:12px;padding:10px 14px}.ob-later b{color:#7dffc4}
-.obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px;text-align:center}
-.ob-foot{display:flex;justify-content:space-between;margin-top:6px}.ob-foot button{border:1px solid #ffffff22;border-radius:12px;background:none;padding:13px 26px}
-#onb button.go{border:0;border-radius:12px;background:linear-gradient(100deg,#35d39a,#7dffc4);color:#04120c;font-weight:700;padding:14px 30px}
-@media(max-width:700px){.ob-pick,.ob-sell,.ob-risk{grid-template-columns:1fr}.ob-stage{padding:12px}.ob-hero{width:150px}.ob-bot canvas{width:64px;height:64px}.ob-r{padding:16px}.ob-r em{font-size:32px;margin-top:8px}.ob-r .bars{display:none}.ob-two{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.ob-body.in{animation:none}}
-#mew{position:relative}
-#me{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:50%;background:var(--sf2);color:var(--tx);overflow:hidden;cursor:pointer}
-#me b{display:grid;place-items:center;width:100%;height:100%;background:var(--up);color:#000;font-size:15px}#me img{width:100%;height:100%;object-fit:cover}#me svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#mem{position:absolute;right:0;top:46px;z-index:60;min-width:220px;max-width:280px;background:var(--sf2);border:1px solid var(--ln2);border-radius:12px;padding:6px;box-shadow:0 12px 40px #0009}
-#mem p{margin:0;padding:8px 10px 10px;border-bottom:1px solid var(--ln);margin-bottom:6px;font-size:12.5px;color:var(--mu);overflow-wrap:anywhere}#mem p b{display:block;color:var(--tx);font-size:13.5px}
-#mem a,#mem button{display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:none;color:var(--tx);font:inherit;font-size:13.5px;text-decoration:none;cursor:pointer}#mem a:hover,#mem button:hover{background:var(--ln)}
-#ntf.on{border-color:var(--up);background:transparent;color:var(--tx)}#ntf.on:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--up)}
-/* with the notification bell, the header buttons still fit one row on a phone */
-@media(max-width:640px){.top .ct{gap:6px}.top .ct .ib{padding:0 10px}.top .ct #wlt svg{display:none}#ntf.on:before{display:none}}
-@media(max-width:640px){.ct #wlt span{display:inline;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-/* the profile button sits in the top right corner */
-@media(max-width:640px){header.top{position:relative}header.top #mew{position:absolute;top:10px;right:12px}}
-/* server */
-.lsn h4{margin:18px 0 4px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu);letter-spacing:.08em}
-.ls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln);font-size:13px}
-.le{padding:10px 0;border-top:1px solid var(--ln);font-size:13px;cursor:pointer;overflow-wrap:anywhere}.le small{margin-left:8px;font-size:11px}.le p{margin:4px 0 0}.lsn>p{font-size:13px}
-.rs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}.rs .mu{font-size:12px}
-.rv{padding:10px 0 10px 10px;border-top:1px solid var(--ln);font-size:13px;border-left:2px solid transparent}.rv.cur{border-left-color:var(--up)}.rv .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rv .rh small{font-size:11px}
-.rv .ch{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.rv .ch span{border:1px solid var(--ln2);padding:2px 7px;font:11px "IBM Plex Mono",monospace}.rv .rr{font-size:12px;overflow-wrap:anywhere}
-.sc{border:1px solid var(--ln2);border-radius:12px;padding:12px 14px;margin:10px 0}.sc.now{border-color:var(--up)}.sc .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.sc .ch{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.sc .ch span{border:1px solid var(--ln2);padding:2px 7px;font:11px "IBM Plex Mono",monospace}.sc p{margin:4px 0;font-size:12.5px}.sc .dact{margin-top:10px}
-.sc .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.sc .st div{border:1px solid var(--ln);border-radius:8px;padding:6px 9px}.sc .st small{display:block;font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mu,#888)}.sc .st b{font-size:15px}
-.sc .bd{font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;border:1px solid var(--ln2);border-radius:20px;padding:2px 8px;color:var(--mu,#888)}.sc .bd.on{border-color:var(--up);color:var(--up)}
-.sc .ct{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}.sc .ct th{text-align:left;font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mu,#888);font-weight:400;padding:3px 6px}.sc .ct td{padding:4px 6px;border-top:1px solid var(--ln)}
-.sc .wn{font-size:12px;color:#e0a43a;margin:6px 0}.sh{margin:20px 0 4px;font:11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase}.sh small{text-transform:none;letter-spacing:0;color:var(--mu,#888);font-size:11px;margin-left:6px}
-.auto{display:flex;gap:8px;align-items:center;margin:10px 0 2px;font-size:13px}.auto input{width:auto}
-.trader h2{margin:0 0 6px;font-size:15px;font-weight:600}.trader p{margin:4px 0}.trader pre{margin:12px 0 0;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11.5px "IBM Plex Mono",monospace;color:var(--mu)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
-.trader{display:flex;flex-direction:column}.trader pre span{display:block;padding:5px 0 5px 9ch;text-indent:-9ch;border-top:1px solid var(--ln)}
-/* wide screens: the bot's log sits to the right of the sandbox and is as tall as the sandbox */
-@media(min-width:1101px){.stage:has(>.trader:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(320px,26vw,440px)}.trader pre{flex:1 1 0;min-height:160px;max-height:none}}
-@media(max-width:1100px){.trader pre{max-height:240px}}
-@media(max-width:640px){.stage{gap:10px}}
-.bd.real{color:var(--dn);border-color:var(--dn)}.ct button:disabled{opacity:.4;cursor:default}
-@media(max-width:480px){.pnl .pt,.pnl .pt:first-child{padding-left:10px;padding-right:10px}.pt b{font-size:13.5px;letter-spacing:-.04em}.rt b.big{font-size:15px}}
-.cur{margin-top:16px}.cur button{padding:7px 14px;font-size:12px;white-space:nowrap}
-.calc{display:flex;align-items:center;gap:8px;width:100%;max-width:420px;margin:12px 0 6px}.calc i{font-style:normal;color:var(--mu)}
-.calc label{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--ln2);border-radius:10px;padding-right:10px}.calc label:focus-within{border-color:var(--tx)}
-.calc input{flex:1;min-width:0;width:100%;border:0;background:none;padding:8px 10px;outline:0}.calc span{font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu)}
-/* journal */
-.tabs{display:flex;align-items:center;gap:10px;min-width:0}.tabs .sbt{flex:1;min-width:0}
-.vw{flex:none;margin-left:auto}.vw button{padding:9px 18px;font-size:12.5px;white-space:nowrap}
-#jr{display:none}body.jv #jr{display:flex;flex-direction:column;gap:14px}body.jv main>.stage,body.jv main>.duo,body.jv #lsn{display:none!important}
-#jr.jr{border:0;background:none;padding:0;border-radius:0}
-.jp{border:1px solid var(--ln);border-radius:14px;background:var(--sf);min-width:0;overflow:hidden}
-.jbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
-.jbar h2{margin:0}.jbar .mu{font-size:12.5px}.jwarn{color:var(--dn)}
-.jseg button{padding:7px 14px;font-size:12.5px;white-space:nowrap}
-.jk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.jk>div{padding:18px clamp(14px,1.6vw,22px) 16px;min-width:0;display:flex;flex-direction:column;gap:4px}.jk>div+div{border-left:1px solid var(--ln)}
-.jl{font-size:12px;color:var(--mu)}
-.jk b.n,.jc b.n{font:500 clamp(22px,2.1vw,30px)/1.15 "IBM Plex Mono",monospace;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jk .ln{display:flex;align-items:center;gap:8px;font:11.5px "IBM Plex Mono",monospace;color:var(--mu);margin-top:2px;min-width:0}
-.jk .ln span{flex:none;min-width:0}.jk .ln em{font-style:normal;margin-left:auto;color:var(--tx);white-space:nowrap}
-.jk .bar{flex:1;height:4px;border-radius:2px;background:var(--sf2);overflow:hidden;min-width:20px}.jk .bar i{display:block;height:100%;border-radius:2px}
-.jk .sp{display:flex;height:5px;border-radius:3px;overflow:hidden;gap:2px;margin:8px 0 2px;background:var(--sf2)}.jk .sp i{display:block;height:100%}
-.jc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln)}
-.jc>div{padding:16px clamp(14px,1.6vw,22px) 14px;min-width:0}.jc>div+div{border-left:1px solid var(--ln)}
-.jc .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.jc .jl{display:block}
-.jc b.n{display:block;margin:4px 0 6px}
-.jcw{position:relative}.jcw svg{display:block;width:100%;height:96px}
-.jcx{position:absolute;top:0;bottom:0;width:1px;background:var(--mu);opacity:.55;pointer-events:none;display:none}
-.jtip{position:absolute;top:-4px;transform:translate(-50%,-100%);background:var(--sf2);border:1px solid var(--ln2);border-radius:8px;padding:5px 9px;font:500 11.5px "IBM Plex Mono",monospace;white-space:nowrap;pointer-events:none;display:none;z-index:2}
-.jtip span{color:var(--mu);margin-right:8px}.jcw.hv .jcx,.jcw.hv .jtip{display:block}
-.jc .ax{display:flex;justify-content:space-between;font:10.5px "IBM Plex Mono",monospace;color:var(--mu);margin-top:5px}
-.jwd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;height:96px}
-.jwd div{display:grid;grid-template-rows:1fr 1fr auto auto;min-width:0;text-align:center}
-.jwd i{display:block;width:100%;border-radius:2px}.jwd i.a{align-self:end;background:var(--up)}.jwd i.b{align-self:start;background:var(--dn)}
-.jwd span{font:10px "IBM Plex Mono",monospace;color:var(--mu);padding-top:4px;border-top:1px solid var(--ln2)}.jwd em{display:block;font:normal 9.5px "IBM Plex Mono",monospace;padding-top:2px;white-space:nowrap;overflow:hidden}
-.jch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,1.6vw,22px);border-bottom:1px solid var(--ln)}
-.jch h2{margin:0;font-size:15px}.jch .mid{display:flex;align-items:center;gap:6px}.jch .mid b{min-width:132px;text-align:center;font-weight:500;font-size:14px}.jch .ib{padding:0 12px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.05fr)}
-.cal .hd{font-size:12px;color:var(--mu);text-align:center;padding:10px 0;border-bottom:1px solid var(--ln)}
-.cd,.cw{position:relative;min-height:84px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);min-width:0}
-.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:20px 6px 8px;background:none;color:var(--tx);font:inherit;cursor:pointer;border-radius:0;border-top:0;border-left:0}
-.cd>span{position:absolute;top:7px;right:9px;font:500 11px "IBM Plex Mono",monospace;color:var(--mu)}
-.cd b{font:500 13px "IBM Plex Mono",monospace;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.cd small{font-size:11px;color:var(--mu);white-space:nowrap}
-.cd.up{background:color-mix(in srgb,var(--up) var(--t),transparent)}.cd.up b{color:var(--up)}
-.cd.dn{background:color-mix(in srgb,var(--dn) var(--t),transparent)}.cd.dn b{color:var(--dn)}
-.cd.o{pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ln) 55%,transparent) 6px 7px)}
-.cd .ps{display:none}.cd:hover{background-color:var(--sf2)}.cd.up:hover{background:color-mix(in srgb,var(--up) calc(var(--t) + 6%),transparent)}.cd.dn:hover{background:color-mix(in srgb,var(--dn) calc(var(--t) + 6%),transparent)}
-.cd.td>span{color:var(--bg);background:var(--tx);border-radius:99px;padding:1px 6px;top:5px;right:6px}
-.cd.on{outline:2px solid var(--tx);outline-offset:-5px;border-radius:10px}
-.cd:focus-visible,.jcw:focus-visible,.ib:focus-visible{outline:2px solid var(--tx);outline-offset:-3px}
-.cw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:0;background:var(--sf2)}
-.cw b{font:500 13px "IBM Plex Mono",monospace}.cw small{font-size:11px;color:var(--mu)}
-.cal>.cd:nth-child(8n),.cal>.cw:nth-last-child(1){border-bottom-width:1px}
-.jdh{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:16px clamp(14px,1.6vw,22px) 12px}
-.jdh h2{margin:0;font-size:15px}.jdh .r{font:500 18px "IBM Plex Mono",monospace}
-.jdk{display:flex;flex-wrap:wrap;gap:6px 34px;padding:0 clamp(14px,1.6vw,22px) 14px}
-.jdk div{min-width:0}.jdk small{display:block;font-size:11.5px;color:var(--mu)}.jdk b{display:block;font:500 14px "IBM Plex Mono",monospace;margin-top:1px;white-space:nowrap}
-.jbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(4px,1fr);gap:3px;height:48px;margin:0 clamp(14px,1.6vw,22px) 12px}
-.jbars div{display:grid;grid-template-rows:1fr 1fr;min-width:0}.jbars i{display:block;border-radius:2px}.jbars i.a{align-self:end;background:var(--up)}.jbars i.b{align-self:start;background:var(--dn)}
-.jtl{max-height:520px;overflow:auto;border-top:1px solid var(--ln)}
-.jt{display:grid;grid-template-columns:58px minmax(0,1.1fr) minmax(0,1fr) 72px 84px 110px;gap:10px;align-items:center;padding:10px clamp(14px,1.6vw,22px);border-bottom:1px solid var(--ln);font-size:13px}
-.jt:last-child{border-bottom:0}.jt .t,.jt .h,.jt .w{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jt .t,.jt .h{font-family:"IBM Plex Mono",monospace;font-size:12px}
-.jt>b:last-child{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:500}.jt .pill{justify-self:start}.jt small{display:none}
-.jt.hdr{color:var(--mu);font-size:11.5px;padding-top:8px;padding-bottom:8px;position:sticky;top:0;background:var(--sf);z-index:1}.jt.hdr span:last-child{text-align:right}
-.jnote{font-size:12px;color:var(--mu);margin:0;padding:0 clamp(14px,1.6vw,22px) 14px}.jnote.dn{color:var(--dn)}
-@media(max-width:1100px){.jk{grid-template-columns:repeat(3,minmax(0,1fr))}.jk>div:nth-child(n+4){border-top:1px solid var(--ln)}.jk>div:nth-child(4){border-left:0}.jc{grid-template-columns:repeat(2,minmax(0,1fr))}.jc>div:nth-child(n+3){border-top:1px solid var(--ln)}.jc>div:nth-child(3){border-left:0}}
-@media(max-width:640px){.tabs{flex-wrap:wrap}.vw{margin-left:0;width:100%}
- .jk{grid-template-columns:repeat(2,minmax(0,1fr))}.jk>div:nth-child(n+3){border-top:1px solid var(--ln)}.jk>div:nth-child(odd){border-left:0}.jk>div:nth-child(3){border-left:0}.jk>div:nth-child(5){grid-column:1/-1}
- .jc{grid-template-columns:minmax(0,1fr)}.jc>div+div{border-left:0;border-top:1px solid var(--ln)}
- .cal{grid-template-columns:repeat(7,minmax(0,1fr))}.cal .hw{display:none}.cd,.cw{min-height:50px}.cd{padding:15px 2px 4px;gap:1px}.cd .pv,.cd small{display:none}.cd .ps{display:block;font-size:10.5px}.cd>span{top:3px;right:4px;font-size:9.5px}.cd.td>span{top:2px;right:2px;padding:0 4px}
- .cw{grid-column:1/-1;flex-direction:row;justify-content:space-between;min-height:0;padding:7px 12px;border-right:0}.cw.z{display:none}
- .jch .mid b{min-width:0}.jch{flex-wrap:wrap}
- .jt{grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px}.jt .t,.jt .h,.jt .w{display:none}.jt small{display:block;color:var(--mu);font-size:11.5px}.jt.hdr{display:none}}
-.ob-steps{grid-template-columns:repeat(3,1fr)}.ob-have{text-align:center;font-size:13px;color:#9aa6a1;margin:14px 0 0}.ob-have a{color:#7dffc4;text-decoration:none}
+.obx{width:100%;max-width:860px;margin:auto}
+.ob-top{display:flex;gap:18px;align-items:center}#onb .ob-top>button{border:0;background:none;color:#888;font-size:13px;padding:0}
+.ob-steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.ob-steps span{border-top:2px solid #222;padding-top:8px;font-size:12px;color:#666}.ob-steps span.f{border-color:#ededed;color:#ededed}
+.ob-body.in{animation:obin .3s ease}@keyframes obin{from{opacity:0;transform:translateY(8px)}}
+.ob-body header{margin:34px 0 20px}.ob-body h2{margin:0;font-size:clamp(24px,3.4vw,30px);letter-spacing:-.02em;line-height:1.2}.ob-body header p{margin:6px 0 0;color:#888;font-size:14px}
+#onb .ob-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid #222;border-radius:12px;background:#0a0a0a;padding:18px;transition:border-color .15s;position:relative}
+#onb .ob-card:hover:not(:disabled){border-color:#444}#onb .ob-card.on{border-color:#ededed;box-shadow:0 0 0 1px #ededed}
+.ob-card.on:after{content:"✓";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#ededed;color:#000;font-size:11px;font-weight:700;display:grid;place-items:center}
+.ob-pick{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px}
+.ob-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #222;border-radius:12px;padding:18px;background:#0a0a0a}
+.ob-hero{width:150px;height:150px}.ob-stage strong{font-size:16px;margin:2px 0 14px}.ob-stage label{width:100%;font-size:12px;color:#888}
+.ob-stage input{display:block;width:100%;margin-top:6px;background:#000;border:1px solid #2a2a2a;border-radius:8px;color:#ededed;padding:10px 12px;font:inherit}.ob-stage input:focus{outline:0;border-color:#888}
+.ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#onb .ob-bots .ob-card{align-items:center;padding:10px 4px}.ob-bots canvas{width:68px;height:68px}.ob-bots span{font-size:12px;margin-top:2px;color:#aaa}.ob-bots .ob-card.on:after{top:6px;right:6px}
+.ob-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ob-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ob-card b{font-size:17px}.ob-card small{color:#888;font-size:13px;margin-top:4px}
+.ob-card ul{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #1c1c1c;width:100%;font-size:13px;color:#bbb}.ob-card li{padding:3px 0 3px 20px;position:relative}.ob-card li:before{content:"✓";position:absolute;left:0;color:#3ddc97}.ob-card li.no{color:#666}.ob-card li.no:before{content:"✕";color:#666}
+.ob-price{font-size:30px;font-weight:700;margin-top:10px;letter-spacing:-.02em}.ob-price i{font-style:normal;font-size:13px;font-weight:400;color:#888}.ob-pill{font-size:12px;color:#888;margin-bottom:10px}.ob-pill.g{color:#3ddc97}.ob-pill.y{color:#888}
+.ob-note{color:#888;font-size:13px;margin:14px 0 0}
+.obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px}
+.ob-foot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;border-top:1px solid #1c1c1c;padding-top:16px}
+#onb .ob-foot button{border:1px solid #2a2a2a;border-radius:8px;background:none;padding:11px 22px;font-weight:600;font-size:14px}
+#onb .ob-foot button.go{background:#ededed;border-color:#ededed;color:#000;margin-left:auto}
+.ob-have{text-align:center;font-size:13px;color:#888;margin:16px 0 0}.ob-have a{color:#ededed}
+.ob-up{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;border:1px solid #2a2a2a;background:#0a0a0a;border-radius:12px;padding:14px 16px;animation:obin .3s ease}.ob-up b{display:block}.ob-up span{font-size:13px;color:#aaa}
+.ob-upb{display:flex;gap:8px;flex-wrap:wrap}#onb .ob-upb button{border:1px solid #ededed;border-radius:8px;background:#ededed;color:#000;padding:9px 14px;font-weight:600;font-size:13px}#onb .ob-upb button+button{background:none;color:#ededed}
+.ob-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;font-size:12px;color:#888}.ob-sum i{font-style:normal;color:#ededed}.ob-sum i+i:before{content:"/";color:#444;margin-right:8px}
+.ob-steps span{position:relative}.ob-steps span.f:before{content:"";position:absolute;left:0;top:-2px;height:2px;width:100%;background:#ededed;transform-origin:left}.ob-steps span.f:last-of-type:before{animation:obfill .4s ease}.ob-steps span.f{border-top-color:#222}@keyframes obfill{from{transform:scaleX(0)}}
+.ob-body.in .ob-card{animation:obin .4s ease backwards}.ob-body.in .ob-card:nth-child(2){animation-delay:.05s}.ob-body.in .ob-card:nth-child(3){animation-delay:.1s}.ob-body.in .ob-card:nth-child(n+4){animation-delay:.15s}
+#onb .ob-card{transition:border-color .15s,transform .15s}#onb .ob-card:hover:not(:disabled){transform:translateY(-2px)}
+.ob-card.on:after{animation:obpop .25s ease}@keyframes obpop{from{transform:scale(0)}}
+.ob-per{font-size:12px;color:#888;margin-top:2px}
+#onb .ob-card[data-plan=free]{border-color:#181818;background:none;color:#777}.ob-card[data-plan=free] .ob-price{font-size:24px;font-weight:600}.ob-card[data-plan=free] li{color:#666}.ob-card[data-plan=free] li:before{color:#555}.ob-card[data-plan=free] .ob-pill{color:#555}
+#onb .ob-card[data-plan=plus]{--c:#3ddc97}#onb .ob-card[data-plan=max]{--c:#ededed}
+#onb .ob-card[data-plan=plus],#onb .ob-card[data-plan=max]{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:#0a0a0a}
+#onb .ob-card[data-plan=plus]:hover,#onb .ob-card[data-plan=max]:hover{border-color:var(--c);}
+#onb .ob-card[data-plan].on{border-color:var(--c,#888);box-shadow:0 0 0 1px var(--c,#888)}.ob-card[data-plan=plus].on:after,.ob-card[data-plan=max].on:after{background:var(--c)}
+.ob-card[data-plan=plus] .ob-pill,.ob-card[data-plan=max] .ob-pill{color:var(--c);font-weight:600}
+@media(max-width:700px){.ob-pick,.ob-3,.ob-2{grid-template-columns:1fr}.ob-hero{width:110px;height:110px}.ob-bots canvas{width:56px;height:56px}.ob-body header{margin:24px 0 16px}}
+@media(prefers-reduced-motion:reduce){#onb *,#onb *:before,#onb *:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -245,30 +138,43 @@ function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
  dim();c.lineWidth=lw;
  if(top==='halo'){const hy=-1.72+(still?0:Math.sin(t/500+ph)*.05);c.beginPath();c.ellipse(0,hy*R,.62*R,.16*R,0,0,6.283);c.lineWidth=R*.09;c.strokeStyle=eye;glow(.9);c.stroke();dim()}
  c.restore()}
-const RISKS=[['low','Low risk','Careful','#4ade80',5,2,'Strictest checks before buying',1],['medium','Medium risk','Balanced','#4da3ff',15,4,'Standard checks before buying',2],['high','High risk','Aggressive','#ff6b81',60,6,'Looser checks, more coins get through',3]];
+const RISKS=[['low','Careful','Low risk',5,2,'Strictest checks before buying'],['medium','Balanced','Medium risk',15,4,'Standard checks before buying'],['high','Aggressive','High risk',60,6,'Looser checks, more coins get through']];
 const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
-
+const PLANS={free:['Free','$0',1,['1 sandbox','Real money','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','Real money','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','Real money','Practice money','All rules and robots'],[]]};
 const el=document.getElementById('onb');
-const A={name:'',skin:'Rookie',risk:'medium'};
+const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'free'};
 try{Object.assign(A,JSON.parse(localStorage.getItem(START))||{})}catch(e){}
 const wanted=new URLSearchParams(location.search).get('risk');
 if(RISKS.some(r=>r[0]===wanted))A.risk=wanted;
+if(!PLANS[A.plan])A.plan='free';
 let step=0,shown=-1;
 const skin=n=>SKINS.find(k=>k.n===n)||SKINS[0];
 const bot=(n,size,cls)=>`<canvas class="${cls||''}" data-bot="${n}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
-const card=(on,attr,cls,html)=>`<button type="button" class="${cls}${on?' on':''}" aria-pressed="${on}" ${attr}>${html}</button>`;
-function body(){
- if(step===0)return`<header><h2>Pick your trading robot</h2><p>Your whole crew wears this look. Change it any time.</p></header>
-  <div class="ob-pick"><div class="ob-stage">${bot(A.skin,440,'ob-hero')}<strong>${esc(A.skin)}</strong>
-   <label>Name your sandbox<input id="obn" maxlength="24" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
-  <div class="ob-bots">${PICK.map(n=>card(A.skin===n,`data-skin="${n}" style="--c:${skin(n).c}"`,'ob-bot',bot(n,160)+`<span>${n}</span>`)).join('')}</div></div>`;
- return`<header><h2>How bold should it be?</h2><p>This sets the rules of your first sandbox. You can change them later.</p></header>
-  <div class="ob-risk">${RISKS.map(([id,t,tag,c,buys,open,d,n])=>card(A.risk===id,`data-risk="${id}" style="--c:${c}"`,'ob-r',`<span class="ob-tag">${tag}</span><b>${t}</b><span class="bars">${[1,2,3].map(i=>`<u class="${i<=n?'f':''}"></u>`).join('')}</span><em>${buys}</em><small>buys a day, at most</small><span class="ob-line">${open} trades open at once</span><span class="ob-line">${d}</span>`)).join('')}</div>
-  <p class="ob-warn">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`}
+const card=(on,attr,html,off)=>`<button type="button" class="ob-card${on?' on':''}" aria-pressed="${on}" ${attr}${off?' disabled':''}>${html}</button>`;
+const head=(t,p)=>`<header><h2>${t}</h2><p>${p}</p></header>`;
+const robotStep=()=>head('Pick your trading robot','Your whole crew wears this look. You can change it any time.')+
+ `<div class="ob-pick"><div class="ob-stage">${bot(A.skin,440,'ob-hero')}<strong>${A.skin}</strong><label>Sandbox name<input id="obn" maxlength="20" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
+ <div class="ob-bots">${PICK.map(n=>card(A.skin===n,`data-skin="${n}"`,bot(n,160)+`<span>${n}</span>`)).join('')}</div></div>`;
+const riskStep=()=>head('Choose a risk level','This sets the trading rules of your first sandbox. You can change them later.')+
+ `<div class="ob-3">${RISKS.map(([id,t,tag,buys,open,d])=>card(A.risk===id,`data-risk="${id}"`,`<b>${t}</b><small>${tag}</small><ul><li>At most ${buys} buys a day</li><li>${open} trades open at once</li><li>${d}</li></ul>`)).join('')}</div>
+ <p class="ob-note">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
+const planStep=()=>head('Choose your plan','Live trading works on every plan. Practice with pretend money is part of Plus and Max.')+
+ `<div class="ob-3">${Object.entries(PLANS).map(([id,[n,price,k,yes,no]])=>card(A.plan===id,`data-plan="${id}"`,`<span class="ob-pill">${id==='max'?'Best value':id==='plus'?'Most popular':'Basic'}</span><b>${n}</b><span class="ob-price">${price}<i> / month</i></span><span class="ob-per">${id==='free'?'Live trading only':'$'+(id==='max'?'3.00':'5.00')+' per sandbox'}</span><ul>${yes.map(t=>`<li>${t}</li>`).join('')}${no.map(t=>`<li class="no">${t}</li>`).join('')}</ul>`)).join('')}</div>
+ <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Online payment is not set up yet, so nothing is charged today. You send a request and we switch the plan on.'}</p>`;
+/* practice needs a paid plan: on Free, choosing it asks to upgrade first */
+const locked=paid=>!paid&&A.plan==='free';
+const modeStep=(realOpen,paid)=>head('Practice or live?','How should your first sandbox start?')+
+ `<div class="ob-2">${card(A.mode==='practice','data-mode="practice"',`<span class="ob-pill ${locked(paid)?'y':'g'}">${locked(paid)?'Needs Plus or Max':'No money at risk'}</span><b>Practice</b><small>Test the bot first</small><ul><li>Real market prices, pretend money</li><li>Nothing to deposit</li><li>Try rules before risking SOL</li></ul>`)}
+ ${card(A.mode==='real','data-mode="real"',`<span class="ob-pill y">${realOpen===false?'Not open yet':'Real money'}</span><b>Live</b><small>Trade with your own SOL</small><ul><li>Your own bot wallet</li><li>Starts paused: nothing is bought until you press Resume</li><li>Works on every plan</li></ul>`)}</div>
+ ${A.mode==='practice'&&locked(paid)?`<div class="ob-up" role="alert"><div><b>Upgrade to practice</b><span>You chose Free, which is live only. Pick a plan to unlock practice money.</span></div><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`:''}
+ <div class="ob-sum"><span>Your setup</span>${[A.skin,RISKS.find(r=>r[0]===A.risk)[1],...(paid?[]:[PLANS[A.plan][0]+' plan'])].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`;
+const N=['Robot','Risk','Plan','Account'];
+const body=()=>step===0?robotStep():step===1?riskStep():step===2?planStep():modeStep();
+const stuck=()=>step===3&&(!A.mode||A.mode==='practice'&&locked());
 function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
- el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step+1}">${['Robot','Risk','Account'].map((n,i)=>`<span class="${i<=step?'f':''}">${n}</span>`).join('')}</div><button type="button" data-skip>Skip</button></div>
- <div class="ob-body${fresh?' in':''}">${body()}</div><p class="ob-later"><b>Nothing here is final.</b> You can change your robot and its rules as often as you like.</p>
- <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':'<span></span>'}<button type="button" class="go" data-next>${step?'Create account':'Continue'}</button></div>
+ el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step+1}">${N.map((n,i)=>`<span class="${i<=step?'f':''}">${n}</span>`).join('')}</div><button type="button" data-skip>Skip</button></div>
+ <div class="ob-body${fresh?' in':''}">${body()}</div>
+ <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':''}<button type="button" class="go" data-next ${stuck()?'disabled':''}>${step===3?'Create account':'Continue'}</button></div>
  <p class="ob-have">Already have an account? <a href="/login">Log in</a></p></div>`;
  if(fresh)el.scrollTop=0;else if(key){const b=el.querySelector(`[${key.name}="${key.value}"]`);if(b)b.focus({preventScroll:true})}draw(performance.now())}
 function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const k=skin(c.dataset.bot),x=c.getContext('2d'),w=c.width;x.clearRect(0,0,w,w);robot(x,w/2,w*.54,w*.25,k.c,'★',0,t,0,{...BASE,...k})}}
@@ -277,8 +183,8 @@ const account=()=>location.href='/login#register';
 el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
 el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('skip'in d)return account();
- if('next'in d){if(step){try{localStorage.setItem(START,JSON.stringify(A))}catch(x){}return account()}step=1}
- else if('back'in d)step=0;else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else return;
+ if('next'in d){if(step===3){try{localStorage.setItem(START,JSON.stringify(A))}catch(x){}return account()}step++}
+ else if('back'in d)step--;else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.up)A.plan=d.up;else if(d.plan)A.plan=d.plan;else return;
  paint()};
 paint();requestAnimationFrame(tick);
 </script>

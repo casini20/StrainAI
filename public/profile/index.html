@@ -8,39 +8,62 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
-main{max-width:520px;margin:0 auto;padding:24px 16px 48px}
-a{color:#7dffc4;text-decoration:none}
-h1{font-size:26px;margin:18px 0}h2{font-size:16px;margin:0 0 4px}
-section{border:1px solid #2e2e2e;border-radius:16px;padding:22px;margin-bottom:14px;background:#070908}
-label{display:block;font-size:13px;margin:14px 0 6px}
-input{width:100%;background:#0c0e0d;border:1px solid #2e2e2e;border-radius:9px;color:#f4f4f4;padding:12px 14px;font:inherit}input:focus{outline:0;border-color:#7dffc4}input[readonly]{color:#9a9a9a}
-button{border:1px solid #2e2e2e;border-radius:9px;padding:10px 18px;font:inherit;font-weight:600;background:#111412;color:#f4f4f4;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
-button.p{margin-top:18px;border:0;color:#000;background:linear-gradient(100deg,#1fa97a,#7dffc4)}
-.pic{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-#pic{width:88px;height:88px;border-radius:50%;background:#3ddc97;color:#000;display:grid;place-items:center;font-size:34px;font-weight:700;overflow:hidden;flex:none}#pic img{width:100%;height:100%;object-fit:cover}
-.mu{color:#9a9a9a;font-size:13px;margin:6px 0 0}
-#msg{position:sticky;bottom:12px;text-align:center;color:#f5cf4f;min-height:22px}
+body{margin:0;background:#000;color:#ededed;font:14px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
+a{color:#ededed;text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}.back{color:#888;font-size:13px}
+h1{font-size:28px;margin:22px 0 20px;letter-spacing:-.02em}
+#all{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;align-items:start}
+nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}nav button{text-align:left;border:0;background:none;color:#888;padding:9px 12px;border-radius:8px}nav button.on{background:#141414;color:#ededed}
+section{border:1px solid #222;border-radius:12px;background:#0a0a0a;margin-bottom:14px;overflow:hidden}
+.in{padding:20px}h2{font-size:16px;margin:0 0 4px}.mu{color:#888;font-size:13px;margin:0}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid #1c1c1c;background:#070707}.ft .mu{font-size:12px}
+label{display:block;font-size:12px;color:#888;margin:14px 0 6px}
+input{width:100%;max-width:420px;background:#000;border:1px solid #2a2a2a;border-radius:8px;color:#ededed;padding:10px 12px;font:inherit}input:focus{outline:0;border-color:#888}input[readonly]{color:#888}
+button,.btn{border:1px solid #2a2a2a;border-radius:8px;padding:8px 16px;font:inherit;font-weight:600;font-size:13px;background:none;color:#ededed;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+button.p,.btn.p{background:#ededed;border-color:#ededed;color:#000;margin-left:auto}.btn.p{display:inline-block}
+.pic{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:14px}
+#pic{width:72px;height:72px;border-radius:50%;background:#1c1c1c;display:grid;place-items:center;font-size:28px;font-weight:700;overflow:hidden;flex:none}#pic img{width:100%;height:100%;object-fit:cover}
+.big{font-size:26px;font-weight:700;margin:10px 0 2px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#ededed;color:#000;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;max-width:calc(100% - 32px)}#msg:empty{display:none}
+@media(max-width:700px){#all{grid-template-columns:minmax(0,1fr);gap:14px}nav{flex-direction:row;position:static;overflow-x:auto}nav button{flex:none}}
+nav button{display:flex;align-items:center;gap:10px;transition:background .15s,color .15s}nav svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-pane]>section{animation:rise .4s ease backwards;transition:border-color .2s}[data-pane]>section:nth-child(2){animation-delay:.07s}[data-pane]>section:hover{border-color:#333}
+#msg:not(:empty){animation:rise .25s ease}#pic{transition:transform .2s}#pic:hover{transform:scale(1.05)}
+.meter{height:4px;border-radius:4px;background:#1c1c1c;max-width:420px;margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#888;transition:width .25s,background .25s}
+#since{margin-top:8px;font-size:12px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
- <a href="/dashboard">← Dashboard</a>
- <h1>Profile settings</h1>
+<main class="wrap">
+ <a class="back" href="/dashboard">← Dashboard</a>
+ <h1>Settings</h1>
  <div id="all" hidden>
-  <section><h2>Profile picture</h2>
-   <div class="pic"><div id="pic" aria-hidden="true"></div>
-    <div><button type="button" id="pick">Upload picture</button> <button type="button" id="drop">Remove</button><input type="file" id="file" accept="image/*" hidden><p class="mu">It is cropped to a square. Anyone who has its link can view it.</p></div></div></section>
-  <section><h2>Your details</h2>
-   <form id="fn"><label for="name">Name</label><input id="name" maxlength="40" autocomplete="name">
-    <label for="email">Email</label><input id="email" readonly>
-    <p class="mu" id="plan" hidden></p>
-    <button class="p">Save</button></form></section>
-  <section><h2 id="pwh">Change password</h2>
-   <form id="fp"><label for="pw">New password</label><input id="pw" type="password" minlength="8" required autocomplete="new-password">
-    <label for="pw2">Repeat new password</label><input id="pw2" type="password" minlength="8" required autocomplete="new-password">
-    <button class="p">Save password</button></form></section>
-  <button type="button" id="out">Log out</button>
+  <nav aria-label="Settings"><button type="button" data-tab="profile" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button><button type="button" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Plan</button><button type="button" data-tab="security"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Security</button></nav>
+  <div>
+   <div data-pane="profile">
+    <section><div class="in"><h2>Picture</h2><p class="mu">Shown in the top corner of your dashboard.</p>
+      <div class="pic"><div id="pic" aria-hidden="true"></div><button type="button" id="pick">Upload picture</button><button type="button" id="drop">Remove</button><input type="file" id="file" accept="image/*" hidden></div></div>
+     <div class="ft"><span class="mu">Cropped to a square. Anyone who has its link can view it.</span></div></section>
+    <section><form id="fn"><div class="in"><h2>Your details</h2><label for="name">Display name</label><input id="name" maxlength="40" autocomplete="name">
+      <label for="email">Email</label><input id="email" readonly><p class="mu" id="since" hidden></p></div>
+     <div class="ft"><span class="mu">Your email cannot be changed here.</span><button class="p">Save</button></div></form></section>
+   </div>
+   <div data-pane="plan" hidden>
+    <section><div class="in"><h2>Your plan</h2><p class="big" id="plan">–</p><p class="mu" id="planinfo">Loading your plan…</p></div>
+     <div class="ft"><span class="mu">Online payment is not set up yet.</span><a class="btn p" href="/upgrade">See plans</a></div></section>
+    <section><div class="in"><h2>Wallet</h2><p class="mu">Deposit, withdraw and see your bot wallet address.</p></div>
+     <div class="ft"><span class="mu">On the dashboard.</span><a class="btn p" href="/dashboard#/wallet">Open wallet</a></div></section>
+   </div>
+   <div data-pane="security" hidden>
+    <section><form id="fp"><div class="in"><h2 id="pwh">Change password</h2><label for="pw">New password</label><input id="pw" type="password" minlength="8" required autocomplete="new-password"><div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <label for="pw2">Repeat new password</label><input id="pw2" type="password" minlength="8" required autocomplete="new-password"></div>
+     <div class="ft"><span class="mu">At least 8 characters.</span><button class="p">Save password</button></div></form></section>
+    <section><div class="in"><h2>Sessions</h2><p class="mu">Log out here, or everywhere you are signed in. Your bot keeps running on the server.</p></div>
+     <div class="ft"><button type="button" id="out">Log out</button><button type="button" id="outall">Log out of all devices</button></div></section>
+   </div>
+  </div>
  </div>
  <p id="msg" role="status">Loading…</p>
 </main>
@@ -74,14 +97,21 @@ $('drop').onclick=()=>run(async()=>{const r=await sb.storage.from('avatars').rem
 $('fn').onsubmit=e=>{e.preventDefault();run(()=>save({data:{display_name:$('name').value.trim()}},'Saved.'))};
 $('fp').onsubmit=e=>{e.preventDefault();if($('pw').value!==$('pw2').value){say('The passwords are not the same.');return}
  run(async()=>{await save({password:$('pw').value},'Password saved.');$('fp').reset()})};
+$('pw').oninput=()=>{const v=$('pw').value,n=!v?0:v.length<8?1:1+(v.length>=12)+(/\d/.test(v)&&/[a-z]/i.test(v))+/[^a-z0-9]/i.test(v),m=$('meter');m.style.width=Math.min(4,n)*25+'%';m.style.background=n<2?'#ff6b81':n<3?'#888':'#3ddc97'};
+$('fp').onreset=()=>$('meter').style.width='0';
 $('out').onclick=()=>{location.href='/dashboard#logout'};
+$('outall').onclick=()=>run(async()=>{if(!confirm('Log out on every device?'))return;const r=await sb.auth.signOut({scope:'global'});if(r.error)throw r.error;location.replace('/login')});
+const tab=t=>{if(!document.querySelector('[data-pane="'+t+'"]'))t='profile';document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));say('')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.tab);tab(b.dataset.tab)});
 (async()=>{if(!sb){say('Could not load. Check your connection and reload.');return}
  const{data}=await sb.auth.getSession();if(!data.session){location.replace('/login');return}
- user=data.session.user;$('name').value=nameOf();$('email').value=user.email||'';paint();$('all').hidden=false;say('');
+ user=data.session.user;$('name').value=nameOf();$('email').value=user.email||'';if(user.created_at){$('since').textContent='Member since '+new Date(user.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('since').hidden=false}paint();$('all').hidden=false;tab(location.hash.slice(1));
  if((user.app_metadata&&user.app_metadata.providers||[]).every(p=>p!=='email'))$('pwh').textContent='Set a password';
  /* the plan comes from the server, when it has accounts */
- fetch('/wallets',{headers:{Authorization:'Bearer '+data.session.access_token,'ngrok-skip-browser-warning':'1'}}).then(r=>r.ok?r.json():null).then(w=>{
-  if(!w)return;$('plan').textContent=w.account?'Plan: '+w.plan[0].toUpperCase()+w.plan.slice(1):'Owner account';$('plan').hidden=false}).catch(()=>{})})();
+ const info=t=>$('planinfo').textContent=t;
+ fetch('/wallets',{headers:{Authorization:'Bearer '+data.session.access_token,'ngrok-skip-browser-warning':'1'}}).then(r=>r.ok?r.json():Promise.reject()).then(w=>{
+  $('plan').textContent=w.account?w.plan[0].toUpperCase()+w.plan.slice(1):'Owner';
+  info(!w.account?'This is the server owner account.':w.practice?'Live and practice sandboxes.':'Live sandboxes only. Practice is part of Plus and Max.')}).catch(()=>info('Your plan could not be loaded. Is your server running?'))})();
 </script>
 </body>
 </html>

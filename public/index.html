@@ -239,48 +239,48 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .wbal{font-weight:300;font-size:36px;display:block;margin-top:4px}
 #wdl .dact{flex-wrap:wrap}#wdl .dact button,.dact a{white-space:nowrap}
 .dact a{margin-right:auto;align-self:center;color:var(--tx);font-size:13px}
-#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:16px;color:#f4f4f4;background:radial-gradient(900px 500px at 15% 0,#12463299,transparent),radial-gradient(800px 600px at 100% 100%,#2a1d5c88,transparent),#030504}
+#onb{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;padding:20px 16px;color:#ededed;background:#000;scrollbar-width:none}
 #onb button{font:inherit;color:inherit;cursor:pointer}#onb button:disabled{opacity:.4;cursor:default}
-.obx{width:100%;max-width:940px;margin:auto}
-.ob-top{display:flex;gap:16px;align-items:center}.ob-top>button{border:0;background:none;color:#9aa;font-size:13px}
-.ob-steps{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ob-steps span{border-top:4px solid #1d2522;border-radius:2px;padding-top:6px;font-size:12px;color:#667}.ob-steps span.f{border-color:#7dffc4;color:#f4f4f4}
-.ob-body.in{animation:obin .4s ease}@keyframes obin{from{opacity:0;transform:translateY(14px)}}
-.ob-body header{text-align:center;margin:26px 0 22px}.ob-body h2{margin:0;font-size:clamp(26px,4.4vw,40px);letter-spacing:-.02em;line-height:1.15}.ob-body header p{margin:8px 0 0;color:#9aa6a1;font-size:15px}
-.ob-pick{display:grid;grid-template-columns:1fr 1.15fr;gap:16px}
-.ob-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff17;border-radius:22px;padding:18px;background:radial-gradient(circle at 50% 40%,#1c3b30,#0a0f0d 70%)}
-.ob-hero{width:min(220px,58vw);height:auto;aspect-ratio:1}.ob-stage strong{font-size:18px;margin:2px 0 14px}.ob-stage label{width:100%;font-size:12px;color:#9aa6a1}
-.ob-stage input{display:block;width:100%;margin-top:6px;background:#00000080;border:1px solid #ffffff22;border-radius:12px;color:#f4f4f4;padding:13px;font:inherit}
-.ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ob-bot{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff17;border-radius:18px;background:#0b100e;padding:8px 4px 10px;transition:transform .15s,border-color .15s}
-.ob-bot canvas{width:78px;height:78px}.ob-bot span{font-size:12px;margin-top:4px}
-.ob-bot:hover,.ob-r:hover{transform:translateY(-3px)}
-.ob-bot.on,.ob-r.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px -12px var(--c)}
-.ob-risk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ob-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.ob-r{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #ffffff17;border-radius:22px;background:#0b100e;padding:22px 16px;transition:transform .15s,border-color .15s}
-.ob-tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--c)}.ob-r>b{font-size:20px;margin:6px 0 10px}
-.ob-r .bars{display:flex;align-items:flex-end;gap:5px;height:34px}.bars u{width:10px;height:12px;border-radius:3px;background:#222b27}.bars u+u{height:22px}.bars u+u+u{height:34px}.bars u.f{background:var(--c)}
-.ob-r em{font-style:normal;font-weight:700;font-size:46px;line-height:1;margin-top:16px}.ob-r>small{color:#9aa6a1;font-size:12px;margin-bottom:12px}
-.ob-line{font-size:13px;color:#b9c4bf;border-top:1px solid #ffffff12;width:100%;padding-top:9px;margin-top:9px}
-.ob-warn{text-align:center;color:#f5cf4f;font-size:13px;margin:16px 0 0}
-.ob-sell{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:stretch}
-.ob-pro,.ob-free{display:flex;flex-direction:column;border-radius:22px;padding:22px}
-.ob-pro{border:2px solid transparent;background:linear-gradient(#0c1411,#0c1411) padding-box,linear-gradient(135deg,#7dffc4,#8b7bff) border-box;box-shadow:0 20px 70px -24px #5fe0ae88}
-.ob-free{border:1px solid #ffffff17;background:#0a0d0c;color:#9aa6a1}
-.ob-lock{align-self:flex-start;display:flex;gap:6px;align-items:center;font-size:12px;color:#f5cf4f;background:#f5cf4f1a;border-radius:20px;padding:5px 11px}
-.ob-lock svg{width:14px;height:14px;flex:none}
-.ob-sell h3{margin:10px 0;font-size:22px}.ob-sell ul{list-style:none;margin:0 0 14px;padding:0;font-size:14px}.ob-sell li{padding:4px 0 4px 24px;position:relative}
-.ob-pro li:before{content:"✓";position:absolute;left:0;color:#7dffc4;font-weight:700}.ob-free li:before{content:"·";position:absolute;left:8px}
-.ob-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.ob-plan{display:flex;flex-direction:column;text-align:left;border:1px solid #ffffff22;border-radius:14px;background:#00000055;padding:12px}.ob-plan.on{border-color:#7dffc4;box-shadow:0 0 0 1px #7dffc4;background:#7dffc414}
-.ob-plan span{font-size:12px;color:#b9c4bf}.ob-plan i{font-style:normal;font-size:10px;color:#05130d;background:#7dffc4;border-radius:8px;padding:1px 6px;margin-left:6px}.ob-plan b{font-size:24px}.ob-plan small{font-size:12px;font-weight:400;color:#9aa6a1}
-.ob-fine{font-size:12px;color:#8b9691;text-align:center;margin:10px 0 0}.ob-free .ob-fine{margin:auto 0 10px}
-.ob-free>button{border:1px solid #ffffff30;border-radius:12px;background:none;padding:13px}
-.ob-later{margin:16px auto 0;max-width:640px;text-align:center;font-size:13px;color:#b9c4bf;background:#7dffc40f;border:1px solid #7dffc433;border-radius:12px;padding:10px 14px}.ob-later b{color:#7dffc4}
-.obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px;text-align:center}
-.ob-foot{display:flex;justify-content:space-between;margin-top:6px}.ob-foot button{border:1px solid #ffffff22;border-radius:12px;background:none;padding:13px 26px}
-#onb button.go{border:0;border-radius:12px;background:linear-gradient(100deg,#35d39a,#7dffc4);color:#04120c;font-weight:700;padding:14px 30px}
-@media(max-width:700px){.ob-pick,.ob-sell,.ob-risk{grid-template-columns:1fr}.ob-stage{padding:12px}.ob-hero{width:150px}.ob-bot canvas{width:64px;height:64px}.ob-r{padding:16px}.ob-r em{font-size:32px;margin-top:8px}.ob-r .bars{display:none}.ob-two{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.ob-body.in{animation:none}}
+.obx{width:100%;max-width:860px;margin:auto}
+.ob-top{display:flex;gap:18px;align-items:center}#onb .ob-top>button{border:0;background:none;color:#888;font-size:13px;padding:0}
+.ob-steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.ob-steps span{border-top:2px solid #222;padding-top:8px;font-size:12px;color:#666}.ob-steps span.f{border-color:#ededed;color:#ededed}
+.ob-body.in{animation:obin .3s ease}@keyframes obin{from{opacity:0;transform:translateY(8px)}}
+.ob-body header{margin:34px 0 20px}.ob-body h2{margin:0;font-size:clamp(24px,3.4vw,30px);letter-spacing:-.02em;line-height:1.2}.ob-body header p{margin:6px 0 0;color:#888;font-size:14px}
+#onb .ob-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid #222;border-radius:12px;background:#0a0a0a;padding:18px;transition:border-color .15s;position:relative}
+#onb .ob-card:hover:not(:disabled){border-color:#444}#onb .ob-card.on{border-color:#ededed;box-shadow:0 0 0 1px #ededed}
+.ob-card.on:after{content:"✓";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#ededed;color:#000;font-size:11px;font-weight:700;display:grid;place-items:center}
+.ob-pick{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px}
+.ob-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #222;border-radius:12px;padding:18px;background:#0a0a0a}
+.ob-hero{width:150px;height:150px}.ob-stage strong{font-size:16px;margin:2px 0 14px}.ob-stage label{width:100%;font-size:12px;color:#888}
+.ob-stage input{display:block;width:100%;margin-top:6px;background:#000;border:1px solid #2a2a2a;border-radius:8px;color:#ededed;padding:10px 12px;font:inherit}.ob-stage input:focus{outline:0;border-color:#888}
+.ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#onb .ob-bots .ob-card{align-items:center;padding:10px 4px}.ob-bots canvas{width:68px;height:68px}.ob-bots span{font-size:12px;margin-top:2px;color:#aaa}.ob-bots .ob-card.on:after{top:6px;right:6px}
+.ob-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ob-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ob-card b{font-size:17px}.ob-card small{color:#888;font-size:13px;margin-top:4px}
+.ob-card ul{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #1c1c1c;width:100%;font-size:13px;color:#bbb}.ob-card li{padding:3px 0 3px 20px;position:relative}.ob-card li:before{content:"✓";position:absolute;left:0;color:#3ddc97}.ob-card li.no{color:#666}.ob-card li.no:before{content:"✕";color:#666}
+.ob-price{font-size:30px;font-weight:700;margin-top:10px;letter-spacing:-.02em}.ob-price i{font-style:normal;font-size:13px;font-weight:400;color:#888}.ob-pill{font-size:12px;color:#888;margin-bottom:10px}.ob-pill.g{color:#3ddc97}.ob-pill.y{color:#888}
+.ob-note{color:#888;font-size:13px;margin:14px 0 0}
+.obe{color:#ff6b81;font-size:13px;margin:10px 0 0;min-height:18px}
+.ob-foot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;border-top:1px solid #1c1c1c;padding-top:16px}
+#onb .ob-foot button{border:1px solid #2a2a2a;border-radius:8px;background:none;padding:11px 22px;font-weight:600;font-size:14px}
+#onb .ob-foot button.go{background:#ededed;border-color:#ededed;color:#000;margin-left:auto}
+.ob-have{text-align:center;font-size:13px;color:#888;margin:16px 0 0}.ob-have a{color:#ededed}
+.ob-up{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;border:1px solid #2a2a2a;background:#0a0a0a;border-radius:12px;padding:14px 16px;animation:obin .3s ease}.ob-up b{display:block}.ob-up span{font-size:13px;color:#aaa}
+.ob-upb{display:flex;gap:8px;flex-wrap:wrap}#onb .ob-upb button{border:1px solid #ededed;border-radius:8px;background:#ededed;color:#000;padding:9px 14px;font-weight:600;font-size:13px}#onb .ob-upb button+button{background:none;color:#ededed}
+.ob-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;font-size:12px;color:#888}.ob-sum i{font-style:normal;color:#ededed}.ob-sum i+i:before{content:"/";color:#444;margin-right:8px}
+.ob-steps span{position:relative}.ob-steps span.f:before{content:"";position:absolute;left:0;top:-2px;height:2px;width:100%;background:#ededed;transform-origin:left}.ob-steps span.f:last-of-type:before{animation:obfill .4s ease}.ob-steps span.f{border-top-color:#222}@keyframes obfill{from{transform:scaleX(0)}}
+.ob-body.in .ob-card{animation:obin .4s ease backwards}.ob-body.in .ob-card:nth-child(2){animation-delay:.05s}.ob-body.in .ob-card:nth-child(3){animation-delay:.1s}.ob-body.in .ob-card:nth-child(n+4){animation-delay:.15s}
+#onb .ob-card{transition:border-color .15s,transform .15s}#onb .ob-card:hover:not(:disabled){transform:translateY(-2px)}
+.ob-card.on:after{animation:obpop .25s ease}@keyframes obpop{from{transform:scale(0)}}
+.ob-per{font-size:12px;color:#888;margin-top:2px}
+#onb .ob-card[data-plan=free]{border-color:#181818;background:none;color:#777}.ob-card[data-plan=free] .ob-price{font-size:24px;font-weight:600}.ob-card[data-plan=free] li{color:#666}.ob-card[data-plan=free] li:before{color:#555}.ob-card[data-plan=free] .ob-pill{color:#555}
+#onb .ob-card[data-plan=plus]{--c:#3ddc97}#onb .ob-card[data-plan=max]{--c:#ededed}
+#onb .ob-card[data-plan=plus],#onb .ob-card[data-plan=max]{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:#0a0a0a}
+#onb .ob-card[data-plan=plus]:hover,#onb .ob-card[data-plan=max]:hover{border-color:var(--c);}
+#onb .ob-card[data-plan].on{border-color:var(--c,#888);box-shadow:0 0 0 1px var(--c,#888)}.ob-card[data-plan=plus].on:after,.ob-card[data-plan=max].on:after{background:var(--c)}
+.ob-card[data-plan=plus] .ob-pill,.ob-card[data-plan=max] .ob-pill{color:var(--c);font-weight:600}
+@media(max-width:700px){.ob-pick,.ob-3,.ob-2{grid-template-columns:1fr}.ob-hero{width:110px;height:110px}.ob-bots canvas{width:56px;height:56px}.ob-body header{margin:24px 0 16px}}
+@media(prefers-reduced-motion:reduce){#onb *,#onb *:before,#onb *:after{animation:none!important;transition:none!important}}
 #mew{position:relative}
 #me{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:50%;background:var(--sf2);color:var(--tx);overflow:hidden;cursor:pointer}
 #me b{display:grid;place-items:center;width:100%;height:100%;background:var(--up);color:#000;font-size:15px}#me img{width:100%;height:100%;object-fit:cover}#me svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -319,6 +319,18 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 .calc{display:flex;align-items:center;gap:8px;width:100%;max-width:420px;margin:12px 0 6px}.calc i{font-style:normal;color:var(--mu)}
 .calc label{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--ln2);border-radius:10px;padding-right:10px}.calc label:focus-within{border-color:var(--tx)}
 .calc input{flex:1;min-width:0;width:100%;border:0;background:none;padding:8px 10px;outline:0}.calc span{font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu)}
+/* sandbox settings: a panel under the cogwheel */
+#sbx{position:relative}#stb.cog{width:38px;padding:0;display:grid;place-items:center}
+.sbh .btns{margin-left:auto}
+#studio{position:absolute;z-index:20;right:12px;top:var(--top,64px);width:min(340px,calc(100% - 24px));max-height:min(560px,calc(100% - 76px));display:flex;flex-direction:column;background:#0a0a0a;border:1px solid var(--ln2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden}
+#studio[hidden]{display:none}
+.stt{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ln);flex:none}#studio .stt button{border:0;border-bottom:2px solid transparent;background:none;color:var(--mu);padding:12px 2px 10px;font-size:13px;font-weight:600;cursor:pointer}#studio .stt button.on{color:var(--tx);border-bottom-color:var(--tx)}
+.stp{padding:14px;overflow:auto;scrollbar-width:none;min-height:0}.stp::-webkit-scrollbar{display:none}.stp .fld{margin:0 0 12px}.stp .hint{margin:0 0 6px}
+.sl{display:block;font-size:12px;color:var(--mu);margin-bottom:6px}.stm{border-top:1px solid var(--ln);margin-top:14px;padding-top:12px}.stm p{margin:0 0 8px;font-size:13px;color:var(--mu)}.stm .ib{width:100%}
+#studio .tsw{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border:0;background:none;padding:8px 0;font-size:13.5px;color:var(--tx);cursor:pointer;text-align:left}#studio .tsw:disabled{opacity:.45;cursor:default}
+.tsw i{position:relative;flex:none;width:34px;height:20px;border-radius:20px;background:#262626;transition:background .15s}.tsw i:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#999;transition:left .15s}
+.tsw.on i{background:#ededed}.tsw.on i:after{left:17px;background:#000}
+.stf{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu);flex:none}#studio .stf button{border:0;background:none;color:var(--tx);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 /* journal */
 .tabs{display:flex;align-items:center;gap:10px;min-width:0}.tabs .sbt{flex:1;min-width:0}
 .vw{flex:none;margin-left:auto}.vw button{padding:9px 18px;font-size:12.5px;white-space:nowrap}
@@ -391,68 +403,56 @@ header #chip,header .bd{display:none}
 #jr{display:none}body.jv #jr{display:flex;flex-direction:column;gap:14px}body.jv main>.stage,body.jv main>.duo,body.jv #lsn{display:none!important}
 #jr.jr{border:0;background:none;padding:0;border-radius:0}
 .jp{border:1px solid var(--ln);border-radius:14px;background:var(--sf);min-width:0;overflow:hidden}
-.jbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
-.jbar h2{margin:0}.jbar .mu{font-size:12.5px}.jwarn{color:var(--dn)}
+/* motion and small details */
+#wv .bd{border:0;padding:0;color:var(--mu)}#wv .bd.real{color:var(--up)}#wmg .wmc .wms.up{color:var(--up)}
+body.enter #mini>*,body.enter #hud>*,body.enter #wv .dcard,body.enter #jr>*,body.enter .stage>*,body.enter #rl>*,body.enter #sbduo>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards}
+body.enter #mini>:nth-child(2),body.enter #hud>:nth-child(2),body.enter #jr>:nth-child(2),body.enter .stage>:nth-child(2),body.enter #rl>:nth-child(2){animation-delay:.06s}
+body.enter #mini>:nth-child(3),body.enter #hud>:nth-child(3),body.enter #jr>:nth-child(3),body.enter #rl>:nth-child(3){animation-delay:.12s}
+body.enter #mini>:nth-child(n+4),body.enter #hud>:nth-child(n+4),body.enter #jr>:nth-child(n+4),body.enter #rl>:nth-child(n+4){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+body.enter .cal .cd:not(.o){animation:rise .3s ease backwards;animation-delay:calc(var(--i,0)*12ms)}
+body.enter #jc1 svg{animation:wipe .9s ease backwards}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.dcard,.jp,.jk>div,#mini>*{transition:border-color .2s,transform .2s}.jk>div:hover,#mini>*:hover{transform:translateY(-2px);border-color:var(--ln2)}
+.cd{transition:transform .12s,border-color .12s}.cd:hover{transform:translateY(-2px)}
+#studio:not([hidden]){animation:pop .18s ease}@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.stp>*{animation:fade .2s ease}@keyframes fade{from{opacity:0}}
+.jfx{display:flex;flex-wrap:wrap;gap:6px 26px}.jfx:empty{display:none}.jfx span{font-size:12px;color:var(--mu)}.jfx b{color:var(--tx);margin:0 4px}.jfx b.up{color:var(--up)}.jfx b.dn{color:var(--dn)}
+.wsplit{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--sf2);margin-top:18px}.wsplit i,.wsplit u{display:block;height:100%}.wsplit i,.wleg i{background:var(--tx)}.wsplit u,.wleg u{background:var(--up)}
+body.enter .wsplit>*{animation:grow .8s ease backwards;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
+.wleg{display:flex;gap:14px;margin-top:7px;font-size:12px;color:var(--mu)}.wleg i,.wleg u{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
+@media(max-width:900px){#studio{position:fixed;z-index:60;top:auto;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));width:auto;max-height:62vh}}
+.jbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}.jbar h2{margin:0}.jbar .mu{font-size:12.5px}.jwarn{color:var(--dn)}
+.jtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.jmon{display:flex;align-items:center;gap:6px}.jmon b{min-width:150px;text-align:center;font-size:17px}.jmon .ib{padding:0 13px}
 .jseg button{padding:7px 14px;font-size:12.5px;white-space:nowrap}
-.jk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.jk>div{padding:18px clamp(14px,1.6vw,22px) 16px;min-width:0;display:flex;flex-direction:column;gap:4px}.jk>div+div{border-left:1px solid var(--ln)}
-.jl{font-size:12px;color:var(--mu)}
-.jk b.n,.jc b.n{font:500 clamp(22px,2.1vw,30px)/1.15 "IBM Plex Mono",monospace;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jk .ln{display:flex;align-items:center;gap:8px;font:11.5px "IBM Plex Mono",monospace;color:var(--mu);margin-top:2px;min-width:0}
-.jk .ln span{flex:none;min-width:0}.jk .ln em{font-style:normal;margin-left:auto;color:var(--tx);white-space:nowrap}
-.jk .bar{flex:1;height:4px;border-radius:2px;background:var(--sf2);overflow:hidden;min-width:20px}.jk .bar i{display:block;height:100%;border-radius:2px}
-.jk .sp{display:flex;height:5px;border-radius:3px;overflow:hidden;gap:2px;margin:8px 0 2px;background:var(--sf2)}.jk .sp i{display:block;height:100%}
-.jc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln)}
-.jc>div{padding:16px clamp(14px,1.6vw,22px) 14px;min-width:0}.jc>div+div{border-left:1px solid var(--ln)}
-.jc .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.jc .jl{display:block}
-.jc b.n{display:block;margin:4px 0 6px}
+.jk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.jk>div{border:1px solid var(--ln);border-radius:14px;background:var(--sf);padding:14px 18px;min-width:0}
+.jk small{display:block;font-size:12px;color:var(--mu)}.jk b{display:block;font-size:clamp(18px,2vw,24px);margin:4px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jk span{font-size:12px;color:var(--mu)}
+.jmain{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.jmain>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.jch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 18px 6px}.jch h2{margin:0;font-size:14px}
+#jc1{padding:4px 18px 14px}
 .jcw{position:relative}.jcw svg{display:block;width:100%;height:96px}
 .jcx{position:absolute;top:0;bottom:0;width:1px;background:var(--mu);opacity:.55;pointer-events:none;display:none}
-.jtip{position:absolute;top:-4px;transform:translate(-50%,-100%);background:var(--sf2);border:1px solid var(--ln2);border-radius:8px;padding:5px 9px;font:500 11.5px "IBM Plex Mono",monospace;white-space:nowrap;pointer-events:none;display:none;z-index:2}
-.jtip span{color:var(--mu);margin-right:8px}.jcw.hv .jcx,.jcw.hv .jtip{display:block}
-.jc .ax{display:flex;justify-content:space-between;font:10.5px "IBM Plex Mono",monospace;color:var(--mu);margin-top:5px}
-.jwd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;height:96px}
-.jwd div{display:grid;grid-template-rows:1fr 1fr auto auto;min-width:0;text-align:center}
-.jwd i{display:block;width:100%;border-radius:2px}.jwd i.a{align-self:end;background:var(--up)}.jwd i.b{align-self:start;background:var(--dn)}
-.jwd span{font:10px "IBM Plex Mono",monospace;color:var(--mu);padding-top:4px;border-top:1px solid var(--ln2)}.jwd em{display:block;font:normal 9.5px "IBM Plex Mono",monospace;padding-top:2px;white-space:nowrap;overflow:hidden}
-.jch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,1.6vw,22px);border-bottom:1px solid var(--ln)}
-.jch h2{margin:0;font-size:15px}.jch .mid{display:flex;align-items:center;gap:6px}.jch .mid b{min-width:132px;text-align:center;font-weight:500;font-size:14px}.jch .ib{padding:0 12px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.05fr)}
-.cal .hd{font-size:12px;color:var(--mu);text-align:center;padding:10px 0;border-bottom:1px solid var(--ln)}
-.cd,.cw{position:relative;min-height:84px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);min-width:0}
-.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:20px 6px 8px;background:none;color:var(--tx);font:inherit;cursor:pointer;border-radius:0;border-top:0;border-left:0}
-.cd>span{position:absolute;top:7px;right:9px;font:500 11px "IBM Plex Mono",monospace;color:var(--mu)}
-.cd b{font:500 13px "IBM Plex Mono",monospace;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.cd small{font-size:11px;color:var(--mu);white-space:nowrap}
-.cd.up{background:color-mix(in srgb,var(--up) var(--t),transparent)}.cd.up b{color:var(--up)}
-.cd.dn{background:color-mix(in srgb,var(--dn) var(--t),transparent)}.cd.dn b{color:var(--dn)}
-.cd.o{pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ln) 55%,transparent) 6px 7px)}
-.cd .ps{display:none}.cd:hover{background-color:var(--sf2)}.cd.up:hover{background:color-mix(in srgb,var(--up) calc(var(--t) + 6%),transparent)}.cd.dn:hover{background:color-mix(in srgb,var(--dn) calc(var(--t) + 6%),transparent)}
-.cd.td>span{color:var(--bg);background:var(--tx);border-radius:99px;padding:1px 6px;top:5px;right:6px}
-.cd.on{outline:2px solid var(--tx);outline-offset:-5px;border-radius:10px}
+.jtip{position:absolute;top:-4px;transform:translate(-50%,-100%);background:var(--sf2);border:1px solid var(--ln2);border-radius:8px;padding:5px 9px;font-size:11.5px;white-space:nowrap;pointer-events:none;display:none;z-index:2}.jtip span{color:var(--mu);margin-right:8px}.jcw.hv .jcx,.jcw.hv .jtip{display:block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:6px 10px 10px}
+.cal .hd{font-size:11.5px;color:var(--mu);text-align:center;padding:4px 0}
+.cd{position:relative;min-height:66px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:3px;padding:7px 8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.cd.o{border-color:transparent;pointer-events:none}.cd>span{font-size:11px;color:var(--mu)}
+.cd b{font-size:12.5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.cd .ps{display:none}
+.cd.up{background:color-mix(in srgb,var(--up) 12%,transparent);border-color:color-mix(in srgb,var(--up) 30%,transparent)}.cd.up b{color:var(--up)}
+.cd.dn{background:color-mix(in srgb,var(--dn) 12%,transparent);border-color:color-mix(in srgb,var(--dn) 30%,transparent)}.cd.dn b{color:var(--dn)}
+.cd:hover{border-color:var(--mu)}.cd.td>span{color:var(--tx);font-weight:700;text-decoration:underline}.cd.on{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)}
+.cd.nt:after{content:"";position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--tx)}
 .cd:focus-visible,.jcw:focus-visible,.ib:focus-visible{outline:2px solid var(--tx);outline-offset:-3px}
-.cw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:0;background:var(--sf2)}
-.cw b{font:500 13px "IBM Plex Mono",monospace}.cw small{font-size:11px;color:var(--mu)}
-.cal>.cd:nth-child(8n),.cal>.cw:nth-last-child(1){border-bottom-width:1px}
-.jdh{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:16px clamp(14px,1.6vw,22px) 12px}
-.jdh h2{margin:0;font-size:15px}.jdh .r{font:500 18px "IBM Plex Mono",monospace}
-.jdk{display:flex;flex-wrap:wrap;gap:6px 34px;padding:0 clamp(14px,1.6vw,22px) 14px}
-.jdk div{min-width:0}.jdk small{display:block;font-size:11.5px;color:var(--mu)}.jdk b{display:block;font:500 14px "IBM Plex Mono",monospace;margin-top:1px;white-space:nowrap}
-.jbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(4px,1fr);gap:3px;height:48px;margin:0 clamp(14px,1.6vw,22px) 12px}
-.jbars div{display:grid;grid-template-rows:1fr 1fr;min-width:0}.jbars i{display:block;border-radius:2px}.jbars i.a{align-self:end;background:var(--up)}.jbars i.b{align-self:start;background:var(--dn)}
-.jtl{max-height:520px;overflow:auto;border-top:1px solid var(--ln)}
-.jt{display:grid;grid-template-columns:58px minmax(0,1.1fr) minmax(0,1fr) 72px 84px 110px;gap:10px;align-items:center;padding:10px clamp(14px,1.6vw,22px);border-bottom:1px solid var(--ln);font-size:13px}
-.jt:last-child{border-bottom:0}.jt .t,.jt .h,.jt .w{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jt .t,.jt .h{font-family:"IBM Plex Mono",monospace;font-size:12px}
-.jt>b:last-child{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:500}.jt .pill{justify-self:start}.jt small{display:none}
-.jt.hdr{color:var(--mu);font-size:11.5px;padding-top:8px;padding-bottom:8px;position:sticky;top:0;background:var(--sf);z-index:1}.jt.hdr span:last-child{text-align:right}
-.jnote{font-size:12px;color:var(--mu);margin:0;padding:0 clamp(14px,1.6vw,22px) 14px}.jnote.dn{color:var(--dn)}
-@media(max-width:1100px){.jk{grid-template-columns:repeat(3,minmax(0,1fr))}.jk>div:nth-child(n+4){border-top:1px solid var(--ln)}.jk>div:nth-child(4){border-left:0}.jc{grid-template-columns:repeat(2,minmax(0,1fr))}.jc>div:nth-child(n+3){border-top:1px solid var(--ln)}.jc>div:nth-child(3){border-left:0}}
-@media(max-width:640px){.tabs{flex-wrap:wrap}.vw{margin-left:0;width:100%}
- .jk{grid-template-columns:repeat(2,minmax(0,1fr))}.jk>div:nth-child(n+3){border-top:1px solid var(--ln)}.jk>div:nth-child(odd){border-left:0}.jk>div:nth-child(3){border-left:0}.jk>div:nth-child(5){grid-column:1/-1}
- .jc{grid-template-columns:minmax(0,1fr)}.jc>div+div{border-left:0;border-top:1px solid var(--ln)}
- .cal{grid-template-columns:repeat(7,minmax(0,1fr))}.cal .hw{display:none}.cd,.cw{min-height:50px}.cd{padding:15px 2px 4px;gap:1px}.cd .pv,.cd small{display:none}.cd .ps{display:block;font-size:10.5px}.cd>span{top:3px;right:4px;font-size:9.5px}.cd.td>span{top:2px;right:2px;padding:0 4px}
- .cw{grid-column:1/-1;flex-direction:row;justify-content:space-between;min-height:0;padding:7px 12px;border-right:0}.cw.z{display:none}
- .jch .mid b{min-width:0}.jch{flex-wrap:wrap}
- .jt{grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px}.jt .t,.jt .h,.jt .w{display:none}.jt small{display:block;color:var(--mu);font-size:11.5px}.jt.hdr{display:none}}
+.jdh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px 8px}.jdh h2{margin:0;font-size:15px}.jdh .r{font-size:18px;font-weight:700}
+.jds{margin:0;padding:0 18px 10px;font-size:12.5px;color:var(--mu)}
+.jnt{padding:0 18px 16px}.jnt label{display:block;font-size:12px;color:var(--mu);margin-bottom:6px}.jnt textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;resize:vertical;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;font:13px/1.45 inherit;font-family:inherit}.jnt textarea:focus{outline:0;border-color:var(--mu)}.jnt small{font-size:11px;color:var(--mu)}
+.jtl{max-height:420px;overflow:auto;border-top:1px solid var(--ln);scrollbar-width:none}.jtl::-webkit-scrollbar{display:none}
+.jt{display:flex;justify-content:space-between;gap:10px;padding:10px 18px;border-bottom:1px solid var(--ln);font-size:13px}.jt:last-child{border-bottom:0}.jt small{display:block;color:var(--mu);font-size:11.5px}.jt>span:last-child{text-align:right;flex:none}
+.jnote{font-size:12px;color:var(--mu);margin:0;padding:0 18px 14px}
+@media(max-width:1100px){.jmain{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.tabs{flex-wrap:wrap}.vw{margin-left:0;width:100%}.jk{grid-template-columns:1fr 1fr;gap:8px}.jk>div{padding:12px}.jmon{width:100%;justify-content:space-between}
+ .cal{gap:3px;padding:4px 6px 8px}.cd{min-height:48px;padding:4px;align-items:center}.cd .pv{display:none}.cd .ps{display:block;font-size:10.5px}.cd.nt:after{top:3px;right:3px}}
 
 /* ---- 2026 refresh: same black, clearer layers ---- */
 :root{--sf:#08090a;--sf2:#111214;--ln:#1a1c1f;--ln2:#2b2e33;--mu:#8b9096;--glow:inset 0 1px 0 rgba(255,255,255,.045)}
@@ -658,7 +658,7 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 <section class="sec sbx" id="sbx" aria-label="Sandboxes">
   <div class="sbh">
     <p class="ey"><span>Sandbox</span><span id="ck"></span></p><span class="sp"></span>
-    <div class="btns"><button id="stb" class="ib" aria-expanded="true" aria-controls="studio" title="Sandbox settings"></button><button id="cust" class="ib" title="Trading rules"></button><button id="shuf" class="ib" title="Put every agent back in place"></button><button id="max" class="ib" title="Expand sandbox"></button></div>
+    <div class="btns"><button id="cust" class="ib" title="Trading rules"></button><button id="shuf" class="ib" title="Put every agent back in place"></button><button id="max" class="ib" title="Expand sandbox"></button><button id="stb" class="ib cog" aria-expanded="false" aria-controls="studio" title="Sandbox settings" aria-label="Sandbox settings"></button></div>
   </div>
   <div class="studio" id="studio"></div>
   <div class="nv" id="nvw"><canvas id="nv" aria-label="Network of trading agents"></canvas><div class="nvt" id="nvt"></div></div>
@@ -1126,16 +1126,21 @@ const tg=(k,l)=>`<button class="tg${V[k]?' on':''}" data-t="${k}" aria-pressed="
 function fillSb(){const i=g('sbn');if(!i||typeof SERVER==='undefined')return;const x=SERVER.current();if(!x)return;
  if(i.dataset.id!==x.id||(document.activeElement!==i&&i.value===i.dataset.was)){i.dataset.id=x.id;i.value=i.dataset.was=x.name}
  g('sbm').textContent=x.real?'Trading with real money':'Trading with practice money';g('sbw').textContent=x.real?'Switch wallet or go practice':'Switch to real money'}
-function drawStudio(){setTimeout(fillSb);g('studio').innerHTML=
- `<div class="grp"><span class="lbl">This sandbox</span><div class="sbrow"><input id="sbn" type="text" maxlength="20" autocomplete="off" aria-label="Sandbox name"><button class="ib" id="sbs-save">Save name</button></div><p class="hint" id="sbm"></p><button class="ib" id="sbw">Switch to real money</button></div>
- <div class="grp"><span class="lbl">Appearance</span>${seg('theme','Theme',[['dark','Dark'],['light','Light']])}${seg('style','Agent shape',[['robot','Robots'],['ring','Circle'],['square','Square'],['hex','Hexagon']])}${rng('size','Agent size')}</div>
- <div class="grp"><span class="lbl">Layout</span>${seg('layout','Arrangement',[['circle','Circle'],['pipeline','Pipeline'],['grid','Grid']])}${seg('lines','Connections',[['straight','Straight'],['curved','Curved']])}${rng('height','Sandbox height')}</div>
- <div class="grp"><span class="lbl">Motion</span>${rng('hop','Signal speed')}<div class="tgs">${tg('flow','Moving lines')}${tg('fx','Effects')}</div></div>
- <div class="grp"><span class="lbl">Show</span><div class="tgs">${tg('grid','Grid')}${tg('labels','Names')}${tg('stats','Scores')}${tg('bubbles','Stop reasons')}${tg('tokens','Coin tags')}${tg('watched','Watched coins')}${tg('history','Trade history')}</div><p class="hint">Settings are saved in this browser.</p><button class="ib" id="vreset" style="margin-top:12px">Restore view defaults</button></div>
- <div class="grp"><span class="lbl">Active agents</span><div class="tgs">${AGENTS.map((a,i)=>`<button class="tg${V.off.includes(a.k)?'':' on'}" data-a="${a.k}" aria-pressed="${!V.off.includes(a.k)}"${a.k==='K'||REAL?' disabled title="Always on'+(REAL?' with real money':': protects cash and position limits')+'"':''}>${i+1} ${a.name[0]+a.name.slice(1).toLowerCase()}</button>`).join('')}</div><p class="hint">${REAL?'With real money every check always runs.':'Practice only: a switched-off agent lets every coin through, which changes what gets bought. Risk gate stays on.'}</p></div>`}
+let stab='box';
+const sw=(k,l)=>`<button class="tsw${V[k]?' on':''}" data-t="${k}" role="switch" aria-checked="${!!V[k]}"><span>${l}</span><i></i></button>`;
+function drawStudio(){setTimeout(fillSb);
+ const pane={
+  box:`<label class="sl" for="sbn">Sandbox name</label><div class="sbrow"><input id="sbn" type="text" maxlength="20" autocomplete="off"><button class="ib" id="sbs-save">Save</button></div>
+   <div class="stm"><p id="sbm"></p><button class="ib" id="sbw">Switch to real money</button></div>`,
+  look:`${seg('theme','Theme',[['dark','Dark'],['light','Light']])}${seg('style','Agent shape',[['robot','Robots'],['ring','Circle'],['square','Square'],['hex','Hexagon']])}${seg('layout','Arrangement',[['circle','Circle'],['pipeline','Pipeline'],['grid','Grid']])}${seg('lines','Connections',[['straight','Straight'],['curved','Curved']])}${rng('size','Agent size')}${rng('height','Sandbox height')}${rng('hop','Signal speed')}`,
+  show:`${sw('flow','Moving lines')}${sw('fx','Effects')}${sw('grid','Grid')}${sw('labels','Names')}${sw('stats','Scores')}${sw('bubbles','Stop reasons')}${sw('tokens','Coin tags')}${sw('watched','Watched coins')}${sw('history','Trade history')}`,
+  agents:`<p class="hint">${REAL?'With real money every check always runs.':'Practice only: a switched-off agent lets every coin through. The risk gate stays on.'}</p>${AGENTS.map((a,i)=>{const on=!V.off.includes(a.k);return`<button class="tsw${on?' on':''}" data-a="${a.k}" role="switch" aria-checked="${on}"${a.k==='K'||REAL?' disabled':''}><span>${a.name[0]+a.name.slice(1).toLowerCase()}</span><i></i></button>`}).join('')}`};
+ g('studio').innerHTML=`<div class="stt" role="tablist">${[['box','Sandbox'],['look','Look'],['show','Show'],['agents','Agents']].map(([k,t])=>`<button role="tab" data-st="${k}" aria-selected="${stab===k}" class="${stab===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="stp">${pane[stab]}</div>${stab==='look'||stab==='show'?'<div class="stf"><span>Saved in this browser</span><button id="vreset">Restore defaults</button></div>':''}`}
 g('studio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.st){stab=d.st;drawStudio();return}
  if(b.id==='sbw')return SERVER.wallets(SERVER.current()&&SERVER.current().real?'':'real');
- if(b.id==='sbs-save'){const i=g('sbn');return SERVER.rename(i.value).then(ok=>{if(ok){i.dataset.was=i.value;b.textContent='Saved';setTimeout(()=>{b.textContent='Save name'},1500)}})}
+ if(b.id==='sbs-save'){const i=g('sbn');return SERVER.rename(i.value).then(ok=>{if(ok){i.dataset.was=i.value;b.textContent='Saved';setTimeout(()=>{b.textContent='Save'},1500)}})}
  if(d.v)V[d.v]=d.o;else if(d.t)V[d.t]=!V[d.t];else if(d.a)V.off=V.off.includes(d.a)?V.off.filter(x=>x!==d.a):[...V.off,d.a];else if(b.id==='vreset')V={...VD,off:V.off,open:V.open};else return;
  saveV();drawStudio();NV.apply();if(S)render();if(d.a)SERVER.rules();
  const again=g('studio').querySelector(d.v?`[data-v="${d.v}"][data-o="${d.o}"]`:d.t?`[data-t="${d.t}"]`:d.a?`[data-a="${d.a}"]`:'#vreset');if(again)again.focus({preventScroll:true})});
@@ -1265,7 +1270,11 @@ g('stp').onclick=()=>dlg('Stop the bot?','<p class="mu">All open positions are s
 g('cust').onclick=openCustomize;g('shuf').onclick=()=>NV.resetLayout();setRun();
 const setStudio=o=>{g('studio').hidden=!o;if(o)setTimeout(fillSb);g('stb').classList.toggle('on',o);g('stb').setAttribute('aria-expanded',o)};
 const setMax=o=>{g('sbx').classList.toggle('max',o);document.body.style.overflow=o?'hidden':'';g('max').innerHTML=IC.full+'<span>'+(o?'Close':'Expand')+'</span>'};
-g('stb').innerHTML=IC.grid+'<span>Sandbox settings</span>';setStudio(V.open===true);g('stb').onclick=()=>{V.open=g('studio').hidden;setStudio(V.open);saveV()};
+g('stb').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>';
+setStudio(false);g('stb').onclick=()=>{g('studio').style.setProperty('--top',g('sbx').querySelector('.sbh').offsetHeight+6+'px');setStudio(g('studio').hidden)};
+/* a click anywhere else, or Escape, closes it (the path is read, as the panel redraws itself on a click) */
+document.addEventListener('click',e=>{const p=e.composedPath();if(!g('studio').hidden&&!p.includes(g('studio'))&&!p.includes(g('stb'))&&!p.includes(g('dlg')))setStudio(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('studio').hidden&&!g('dlg').open)setStudio(false)});
 setMax(false);g('max').onclick=()=>setMax(!g('sbx').classList.contains('max'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('dr').classList.contains('on')&&g('sbx').classList.contains('max'))setMax(false)},true);
 g('rst').innerHTML=IC.reset+'<span>Reset</span>';g('cust').innerHTML=IC.tune+'<span>Trading rules</span>';g('shuf').innerHTML=IC.reset+'<span>Reset layout</span>';g('rst').onclick=()=>SERVER.reset();
@@ -1551,10 +1560,11 @@ const WV=(()=>{
    h=`<div class="wl"><div><div class="dcard"><div class="wtop"><span>${esc(name)} · total value</span><span class="bd${live?' real':''}">${live?'LIVE':'PRACTICE'}</span></div>
      <b class="wbig">${total==null?'unavailable':$(total)}</b><span class="mu">${live?'SOL in your bot wallet plus open positions':'Practice money, nothing real'}</span>
      ${live&&r.note?`<p class="dn">${esc(r.note)}</p>`:''}<div class="wact">${acts}</div>
+     ${total>0?`<div class="wsplit" title="Where the money is"><i style="width:${free/total*100}%"></i><u style="width:${held/total*100}%"></u></div><div class="wleg"><span><i></i>Free ${Math.round(free/total*100)}%</span><span><u></u>In positions ${Math.round(held/total*100)}%</span></div>`:''}
      <div class="wst">${stat('Free to trade',free==null?'–':$(free))}${stat('In positions',$(held))}${stat('Today',sg(S.today),tone(S.today))}${stat('All-time result',sg(S.real+unr),tone(S.real+unr))}</div></div>
     <div class="dcard"><div class="wtabs" role="tablist"><button data-t="pos" role="tab" aria-selected="${tab==='pos'}" class="${tab==='pos'?'on':''}">Positions (${S.pos.length})</button><button data-t="his" role="tab" aria-selected="${tab==='his'}" class="${tab==='his'?'on':''}">History (${S.exits})</button></div>${tab==='pos'?holdings():history()}</div></div>
     <div>${side(live)}</div></div>`}
-  if(h!==html||!el.firstChild){html=h;el.innerHTML=h}}
+  if(h!==html||!el.firstChild){const first=!el.querySelector('.wl');html=h;el.innerHTML=h;if(first&&W)setTimeout(ANIM,0)}}
  g('wv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t){tab=d.t;return paint()}
   if(d.acc){const first=SB.list[0]&&SB.list[0].id,id=d.acc===first?'':d.acc;if(id!==SBID){pick(id);paint()}return}
@@ -1791,6 +1801,14 @@ return{rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async 
  away(){g('wlt').onclick=WALLET.open;delete g('wlt').dataset.srv;status('not connected');const el=g('trader');el.hidden=false;el.innerHTML='<h2>No bot on this address</h2><p class="mu">The bot runs on your own server. Open the dashboard from your server address (http://IP:PORT) to see and control it. Setup is in README.md.</p>';S.vd='open this dashboard from your server address';render();
   document.querySelector('.note').textContent='This address only shows the dashboard. A connected wallet is view only.'}}})();
 /* ---- journal: a calendar with the result of every day, from the day totals the bot keeps ---- */
+/* a short entrance when a page opens: cards rise, numbers count up, the chart line draws itself */
+const ANIM=(()=>{const calm=matchMedia('(prefers-reduced-motion: reduce)');let t=0,run=0;
+ function count(el,id){const full=el.textContent,m=full.match(/\d[\d,]*(\.\d+)?/);if(!m)return;const to=+m[0].replace(/,/g,''),dec=m[1]?m[1].length-1:0,t0=performance.now();let last=full;
+  const step=now=>{/* the page drew something newer: leave it alone */
+   if(el.textContent!==last)return;const k=id===run?Math.min(1,(now-t0)/600):1,v=to*(1-Math.pow(1-k,3));
+   el.textContent=last=k<1?full.replace(m[0],v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})):full;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+ return()=>{if(calm.matches||document.hidden)return;const id=++run,b=document.body;b.classList.remove('enter');void b.offsetWidth;b.classList.add('enter');clearTimeout(t);t=setTimeout(()=>b.classList.remove('enter'),900);
+  document.querySelectorAll('#mini b,#hud .kpis b,#wv .wbig,#jr .jk b').forEach(el=>{if(!el.firstElementChild&&el.offsetParent)count(el,id)})}})();
 const JOURNAL=(()=>{
 const VWK='agentdesk:view';let view='sandbox';
 /* each page has its own address (#/rules and so on), so links, reload and the back button work */
@@ -1812,7 +1830,7 @@ const rate=(a,b)=>b?Math.round(a/b*100)+'%':dash;
 function show(v,back){const moved=v!==view;view=v;mark();SERVER.walletView(v==='wallet');SERVER.rulesView(v==='rules');
  try{localStorage.setItem(VWK,v)}catch(e){}
  if(!back&&moved)history.pushState(null,'','#/'+PAGES[v][0]);
- if(moved)window.scrollTo(0,0);
+ if(moved){window.scrollTo(0,0);setTimeout(ANIM,0)}
  if(v==='dash'||v==='sandbox')render(); /* charts need drawing once their page is visible */
  if(v==='journal'){paint();load()}}
 addEventListener('popstate',()=>{const v=fromHash()||'sandbox';if(v!==view)show(v,true)});
@@ -1840,89 +1858,63 @@ function lineChart(el,pts,labels,aria,col){const w=600,h=96,lo=Math.min(0,...pts
  box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();at(Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(n-1)))});
  box.addEventListener('pointerleave',()=>box.classList.remove('hv'));box.addEventListener('blur',()=>box.classList.remove('hv'));
  let k=n-1;box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){k=Math.min(n-1,Math.max(0,k+(e.key==='ArrowLeft'?-1:1)));at(k);e.preventDefault()}})}
-/* result of each day as bars */
-function barChart(el,vals,labels,aria){const w=600,h=96,mx=Math.max(1e-9,...vals.map(Math.abs)),n=vals.length,bw=w/n,m=h/2;
- el.innerHTML=`<div class="jcw" role="img" aria-label="${esc(aria)}"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${m}" y2="${m}" stroke="var(--ln2)" vector-effect="non-scaling-stroke"/>`+
-  vals.map((v,i)=>{const bh=v?Math.max(1.5,Math.abs(v)/mx*(m-3)):0;return`<rect x="${(i*bw+bw*.18).toFixed(1)}" width="${(bw*.64).toFixed(1)}" y="${v>=0?m-bh:m}" height="${bh.toFixed(1)}" fill="${v>=0?'var(--up)':'var(--dn)'}"><title>${esc(labels[i])}: ${esc(sgd(v))}</title></rect>`}).join('')+'</svg></div>'}
 const BLANK={p:0,n:0,w:0,gw:0,gl:0,hi:0,lo:0,t:0};
-const cell=(l,big,cls,extra)=>`<div><span class="jl">${l}</span><b class="n ${cls||''}">${big}</b>${extra||''}</div>`;
-const ln=(l,v,cls)=>`<div class="ln"><span>${l}</span><em class="${cls||''}">${v}</em></div>`;
-function frame(){g('jr').innerHTML=`<div class="jp jbar" style="padding:14px clamp(14px,1.6vw,22px)"><div><h2>Journal</h2><span class="mu" id="jrs"></span></div>
+/* your own note for a day, kept in this browser per sandbox */
+const NK=()=>'agentdesk:notes:'+(SBID||'main');
+const notes=()=>{try{return JSON.parse(localStorage.getItem(NK()))||{}}catch(e){return{}}};
+const setNote=(k,v)=>{const n=notes();if(v.trim())n[k]=v.slice(0,2000);else delete n[k];try{localStorage.setItem(NK(),JSON.stringify(n))}catch(e){}};
+function frame(){g('jr').innerHTML=`<div class="jtop"><div class="jmon"><button class="ib" id="jrp" aria-label="Previous month">‹</button><b id="jrm"></b><button class="ib" id="jrx" aria-label="Next month">›</button><button class="ib" id="jrt">Today</button></div>
  <div class="seg jseg" role="group" aria-label="Numbers for" id="jsc"><button data-sc="month">This month</button><button data-sc="all">All time</button></div></div>
- <section class="jp"><div class="jk" id="jk"></div><div class="jc" id="jc"></div></section>
- <section class="jp"><div class="jch"><h2>Trading calendar</h2><div class="mid"><button class="ib" id="jrp" aria-label="Previous month">‹</button><b id="jrm"></b><button class="ib" id="jrx" aria-label="Next month">›</button></div><button class="ib" id="jrt">Today</button></div><div class="cal" id="cal"></div></section>
- <section class="jp" id="jrd" aria-live="polite"></section>
- <section class="jp yr" id="jry"></section>`}
-g('jr').addEventListener('click',e=>{const q=e.target.closest('.yrg [data-day]');if(q&&J){sel=q.dataset.day;month=sel.slice(0,7);paint();loadDay(true);g('jrd').scrollIntoView({behavior:'smooth',block:'nearest'});return}const b=e.target.closest('button');if(!b||!J)return;
+ <div class="jk" id="jk"></div><div class="jfx" id="jfx"></div>
+ <div class="jmain"><div><section class="jp"><div class="cal" id="cal" style="padding-top:12px"></div></section>
+  <section class="jp"><div class="jch"><h2>Running total</h2><b id="jct"></b></div><div id="jc1"></div></section><p class="jnote" id="jrs" style="padding:0"></p></div>
+ <section class="jp"><div id="jrd" aria-live="polite"></div></section></div>`}
+g('jr').addEventListener('input',e=>{if(e.target.id!=='jnote')return;setNote(e.target.dataset.day,e.target.value);const c=g('cal').querySelector(`[data-day="${e.target.dataset.day}"]`);if(c)c.classList.toggle('nt',!!e.target.value.trim())});
+g('jr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!J)return;
  if(b.dataset.sc){scope=b.dataset.sc;paint();return}
- if(b.dataset.day){sel=b.dataset.day;paintCal();paintDay();loadDay(true);return}
+ if(b.dataset.day){sel=b.dataset.day;paintCal();paintDay();loadDay(true);if(innerWidth<=1100)g('jrd').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  const[y,m]=month.split('-').map(Number);
  if(b.id==='jrp'||b.id==='jrx'){const t=new Date(Date.UTC(y,m-1+(b.id==='jrp'?-1:1),1));month=ymd(t.getUTCFullYear(),t.getUTCMonth()+1,1).slice(0,7);paint()}
  if(b.id==='jrt'){month=J.today.slice(0,7);sel=J.today;paint();loadDay(true)}});
 function paint(){if(view!=='journal')return;const el=g('jr');
  if(checked&&!SERVER.online()){delete el.dataset.f;el.innerHTML='<div class="jp jbar" style="padding:18px 22px"><div><h2>Journal</h2><span class="mu">The journal comes from the bot on your server. Open the dashboard from your server address to see it.</span></div></div>';return}
  if(!J){delete el.dataset.f;el.innerHTML=`<div class="jp jbar" style="padding:18px 22px"><div><h2>Journal</h2><span class="mu${err?' jwarn':''}">${err?esc(err):'loading…'}</span></div></div>`;return}
- if(!el.dataset.f){el.dataset.f=1;frame()}
+ const first=!el.dataset.f;if(first){el.dataset.f=1;frame();setTimeout(ANIM,0)}
  const where=J.store==='supabase'?'every trade is saved in Supabase':`the server file keeps the last ${J.kept} trades`;
  g('jrs').innerHTML=`Days in ${esc(J.tz)} · ${where}`+(J.storeError?`<span class="jwarn"> · ${esc(J.storeError)}${J.unsaved?` (${J.unsaved} trades waiting)`:''}</span>`:'');
  g('jsc').querySelectorAll('button').forEach(b=>{const on=b.dataset.sc===scope;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- const[y,m]=month.split('-').map(Number);g('jrm').textContent=MON[m-1]+' '+y;paintTop();paintCal();paintDay();paintYear()}
-/* the last 26 weeks at a glance, a square per day */
-function paintYear(){const end=new Date(J.today+'T12:00:00Z'),start=new Date(end);start.setUTCDate(end.getUTCDate()-((end.getUTCDay()+6)%7)-25*7);
- const keys=[];for(const d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+1))keys.push(d.toISOString().slice(0,10));
- const mx=Math.max(1e-9,...keys.map(k=>Math.abs((J.days[k]||BLANK).p))),act=keys.filter(k=>J.days[k]),green=act.filter(k=>J.days[k].p>0).length;
- g('jry').innerHTML=`<h2>Last 26 weeks</h2><span class="mu">${act.length} trading day${act.length===1?'':'s'} · ${green} green</span><div class="yrg">${keys.map(k=>{const d=J.days[k];return d?`<i class="${tn(d.p)}" data-day="${k}" style="--t:${Math.round(30+70*Math.sqrt(Math.min(1,Math.abs(d.p)/mx)))}%" title="${nice(k,{day:'numeric',month:'short'})}: ${esc(sgd(d.p))}, ${d.n} trades"></i>`:`<i title="${nice(k,{day:'numeric',month:'short'})}: no trades"></i>`}).join('')}</div>`}
-/* the numbers and charts above the calendar, for this month or for everything */
+ const[y,m]=month.split('-').map(Number);g('jrm').textContent=MON[m-1]+' '+y;paintTop();paintCal();paintDay()}
+/* four numbers and one line, for this month or for everything */
 function paintTop(){const[y,m]=month.split('-').map(Number);let ks;
  if(scope==='all')ks=Object.keys(J.days).sort();
  else{const nd=new Date(Date.UTC(y,m,0)).getUTCDate();ks=Array.from({length:nd},(_,i)=>ymd(y,m,i+1)).filter(k=>k<=J.today||J.days[k])}
- const D=ks.map(k=>J.days[k]||BLANK),act=ks.filter(k=>J.days[k]);
- if(!act.length){g('jk').innerHTML=cell(scope==='all'?'All time':MON[m-1],dash,'mu','<span class="jl">no closed trades yet</span>');g('jc').innerHTML='';return}
- const sum=f=>D.reduce((a,d)=>a+f(d),0),P=sum(d=>d.p),N=sum(d=>d.n),W=sum(d=>d.w),GW=sum(d=>d.gw),GL=sum(d=>d.gl),T=sum(d=>d.t),L=N-W,gd=D.filter(d=>d.p>0).length,rd=D.filter(d=>d.p<0).length;
- const aw=W?GW/W:0,al=L?GL/L:0,am=Math.max(aw,al,1e-9),dp=act.map(k=>J.days[k]);
- const bestK=act.reduce((b,k)=>!b||J.days[k].p>J.days[b].p?k:b,null),worstK=act.reduce((b,k)=>!b||J.days[k].p<J.days[b].p?k:b,null);
- let run=0,best=0;for(const d of dp){run=d.p>0?run+1:0;best=Math.max(best,run)}
- let cur=0;const up=dp[dp.length-1].p>0;for(let i=dp.length-1;i>=0&&(dp[i].p>0)===up;i--)cur++;
- g('jk').innerHTML=
-  cell('Win rate',rate(W,N),'',`<div class="sp" aria-hidden="true"><i style="width:${N?W/N*100:0}%;background:var(--up)"></i><i style="flex:1;background:var(--dn)"></i></div>${ln(W+' won',L+' lost')}`)+
-  cell('Average trade',sgd(N?P/N:0),tn(P),`<div class="ln"><span>Win</span><span class="bar"><i style="width:${aw/am*100}%;background:var(--up)"></i></span><em class="up">${esc(sgd(aw))}</em></div><div class="ln"><span>Loss</span><span class="bar"><i style="width:${al/am*100}%;background:var(--dn)"></i></span><em class="dn">${esc(sgd(-al))}</em></div>`)+
-  cell('Total result',sgd(P),tn(P),ln('Best day',bestK?esc(sgd(J.days[bestK].p)):dash,'up')+ln('Worst day',worstK?esc(sgd(J.days[worstK].p)):dash,'dn'))+
-  cell('Best green streak',`${best} day${best===1?'':'s'}`,best?'up':'',ln('Now',`${cur} ${up?'green':'red'}`,up?'up':'dn')+ln('Green days',`${gd} of ${act.length}`))+
-  cell('Average hold',N?hold(T/N):dash,'',ln('Trades per day',(N/act.length).toFixed(1))+ln('Profit factor',GL>0?(GW/GL).toFixed(2):GW>0?'∞':dash,GL>0?(GW>=GL?'up':'dn'):GW>0?'up':''));
- /* charts */
- const lab=ks.map(k=>nice(k,{weekday:'short',day:'numeric',month:'short'}));let c=0,pk=0,dd=0,mdd=0;const cum=[],dr=[];
- for(const d of D){c+=d.p;pk=Math.max(pk,c);dd=c-pk;mdd=Math.min(mdd,dd);cum.push(c);dr.push(dd)}
- const by=WD.map(()=>({p:0,n:0}));ks.forEach((k,i)=>{if(!J.days[k])return;const wd=(new Date(k+'T12:00:00Z').getUTCDay()+6)%7;by[wd].p+=D[i].p;by[wd].n++});
- const m2=Math.max(1e-9,...by.map(b=>Math.abs(b.p))),ax=`<div class="ax"><span>${nice(ks[0],{day:'numeric',month:'short'})}</span><span>${nice(ks[ks.length-1],{day:'numeric',month:'short'})}</span></div>`;
- g('jc').innerHTML=`<div><div class="hd"><span class="jl">Running total</span></div><b class="n ${tn(P)}">${esc(sgd(P))}</b><div id="jc1"></div>${ax}</div>
-  <div><div class="hd"><span class="jl">Drawdown from the peak</span></div><b class="n ${mdd<-1e-9?'dn':''}">${mdd<-1e-9?esc(sgd(mdd)):$(0)}</b><div id="jc2"></div>${ax}</div>
-  <div><div class="hd"><span class="jl">Result per day</span></div><b class="n ${tn(P/act.length)}">${esc(sgd(P/act.length))}</b><div id="jc3"></div>${ax}</div>
-  <div><div class="hd"><span class="jl">Result by weekday</span></div><b class="n">${esc(WD[by.reduce((b,x,i)=>x.p>by[b].p?i:b,0)])}</b><div class="jwd" id="jc4" title="Best weekday">${by.map((b,i)=>{const pc=Math.round(Math.abs(b.p)/m2*100);return`<div title="${WD[i]}: ${b.n?esc(sgd(b.p))+' over '+b.n+' day'+(b.n>1?'s':''):'no trades'}"><i class="a" style="height:${b.p>0?pc:0}%"></i><i class="b" style="height:${b.p<0?pc:0}%"></i><span>${WD[i].slice(0,2)}</span><em class="${b.n?tn(b.p):'mu'}">${b.n?short(b.p):''}</em></div>`}).join('')}</div></div>`;
- lineChart(g('jc1'),cum,lab,`Running total, now ${sgd(P)}`);
- if(mdd<-1e-9)lineChart(g('jc2'),dr,lab,`Drawdown, worst ${sgd(mdd)}`,'var(--dn)');else g('jc2').innerHTML='<div class="jcw"><svg viewBox="0 0 600 96" preserveAspectRatio="none"><line x1="0" x2="600" y1="92" y2="92" stroke="var(--ln2)"/></svg></div>';
- barChart(g('jc3'),D.map(d=>d.p),lab,'Result per day')}
-function paintCal(){const[y,m]=month.split('-').map(Number),nd=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
- const keys=Array.from({length:nd},(_,i)=>ymd(y,m,i+1)),act=keys.map(k=>J.days[k]).filter(Boolean),mx=Math.max(1e-9,...act.map(d=>Math.abs(d.p)));
- let h=WD.map(d=>`<div class="hd">${d}</div>`).join('')+'<div class="hd hw">Weekly</div>';
- const cells=[...Array(lead).fill(null),...keys];while(cells.length%7)cells.push(null);
- for(let w=0;w<cells.length/7;w++){const row=cells.slice(w*7,w*7+7);let wp=0,wn=0;
-  for(const k of row){if(!k){h+='<div class="cd o"></div>';continue}const d=J.days[k],n=+k.slice(8),cl=(k===sel?' on':'')+(k===J.today?' td':'');
-   if(!d){h+=`<button class="cd${cl}" data-day="${k}" aria-label="${nice(k,{day:'numeric',month:'long'})}, no trades"><span>${n}</span></button>`;continue}
-   wp+=d.p;wn+=d.n;const t=Math.round(4+14*Math.sqrt(Math.min(1,Math.abs(d.p)/mx)));
-   h+=`<button class="cd ${tn(d.p)}${cl}" style="--t:${t}%" data-day="${k}" aria-label="${nice(k,{day:'numeric',month:'long'})}, ${esc(sgd(d.p))}, ${d.n} trades"><span>${n}</span><b class="pv">${sgd(d.p,3)}</b><b class="ps">${short(d.p)}</b><small>${d.n} trade${d.n>1?'s':''}</small></button>`}
-  h+=`<div class="cw${wn?'':' z'}">${wn?`<small class="wl">Week ${w+1}</small><b class="${tn(wp)}">${sgd(wp,3)}</b><small>${wn} trade${wn>1?'s':''}</small>`:'<small>–</small>'}</div>`}
+ const D=ks.map(k=>J.days[k]||BLANK),sum=f=>D.reduce((a,d)=>a+f(d),0),P=sum(d=>d.p),N=sum(d=>d.n),W=sum(d=>d.w),act=D.filter(d=>d.n),gd=act.filter(d=>d.p>0).length;
+ const box=(l,v,sub,cls)=>`<div><small>${l}</small><b class="${cls||''}">${v}</b><span>${sub}</span></div>`;
+ g('jk').innerHTML=box('Result',N?esc(sgd(P)):dash,scope==='all'?'all time':MON[m-1],N?tn(P):'mu')+box('Win rate',rate(W,N),N?`${W} won · ${N-W} lost`:'no trades yet')
+  +box('Green days',act.length?`${gd} of ${act.length}`:dash,'days that made money')+box('Average trade',N?esc(sgd(P/N)):dash,N?`${N} trade${N>1?'s':''}`:'no trades yet',N?tn(P):'mu');
+ const days=ks.filter(k=>J.days[k]),best=days.reduce((b,k)=>!b||J.days[k].p>J.days[b].p?k:b,null),worst=days.reduce((b,k)=>!b||J.days[k].p<J.days[b].p?k:b,null);let streak=0;for(let i=days.length-1;i>=0&&J.days[days[i]].p>0;i--)streak++;
+ const fact=(l,k)=>`<span>${l} <b class="${tn(J.days[k].p)}">${esc(sgd(J.days[k].p))}</b> ${nice(k,{day:'numeric',month:'short'})}</span>`;
+ g('jfx').innerHTML=days.length?fact('Best day',best)+fact('Worst day',worst)+`<span>Green streak <b>${streak} day${streak===1?'':'s'}</b></span>`:'';
+ g('jct').textContent=N?sgd(P):'';g('jct').className=tn(P);
+ let c=0;const cum=D.map(d=>c+=d.p),lab=ks.map(k=>nice(k,{weekday:'short',day:'numeric',month:'short'}));
+ if(N)lineChart(g('jc1'),cum,lab,`Running total, now ${sgd(P)}`);else g('jc1').innerHTML='<p class="jnote" style="padding:0">No closed trades yet.</p>'}
+function paintCal(){const[y,m]=month.split('-').map(Number),nd=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,N=notes();
+ let h=WD.map(d=>`<div class="hd">${d}</div>`).join('')+'<div class="cd o"></div>'.repeat(lead);
+ for(let i=1;i<=nd;i++){const k=ymd(y,m,i),d=J.days[k],cl=(k===sel?' on':'')+(k===J.today?' td':'')+(N[k]?' nt':'');
+  h+=d?`<button style="--i:${i}" class="cd ${tn(d.p)}${cl}" data-day="${k}" aria-label="${nice(k,{day:'numeric',month:'long'})}, ${esc(sgd(d.p))}, ${d.n} trades"><span>${i}</span><b class="pv">${sgd(d.p,3)}</b><b class="ps">${short(d.p)}</b></button>`
+   :`<button class="cd${cl}" data-day="${k}" aria-label="${nice(k,{day:'numeric',month:'long'})}, no trades"><span>${i}</span></button>`}
  g('cal').innerHTML=h}
 function paintDay(){const el=g('jrd');if(!el||!J)return;const k=sel,d=J.days[k];
+ /* a note being typed is not drawn over */
+ const a=document.activeElement;if(a&&a.id==='jnote'&&a.dataset.day===k)return;
  let h=`<div class="jdh"><h2>${nice(k,{weekday:'long',day:'numeric',month:'long'})}</h2>${d?`<span class="r ${tn(d.p)}">${sgd(d.p)}</span>`:''}</div>`;
- if(!d){el.innerHTML=h+'<p class="jnote">No closed trades on this day.</p>';return}
- h+=`<div class="jdk"><div><small>Trades</small><b>${d.n} · ${d.w} won</b></div><div><small>Win rate</small><b>${rate(d.w,d.n)}</b></div><div><small>Best trade</small><b class="${tn(d.hi)}">${sgd(d.hi)}</b></div><div><small>Worst trade</small><b class="${tn(d.lo)}">${sgd(d.lo)}</b></div><div><small>Average trade</small><b class="${tn(d.p)}">${sgd(d.p/d.n)}</b></div><div><small>Average hold</small><b>${hold(d.t/d.n)}</b></div></div>`;
- if(!day||dayKey!==k)h+='<p class="jnote">loading trades…</p>';
- else{const time=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:J.tz,hour:'2-digit',minute:'2-digit'});
-  if(day.trades.length>1){const tr=[...day.trades].reverse(),mx=Math.max(1e-9,...tr.map(t=>Math.abs(t.pnl)));
-   h+='<div class="jbars" aria-hidden="true">'+tr.map(t=>{const p=Math.max(6,Math.round(Math.abs(t.pnl)/mx*100));return`<div title="${esc(t.sym)} ${esc(sgd(t.pnl))}"><i class="a" style="height:${t.pnl>0?p:0}%"></i><i class="b" style="height:${t.pnl<0?p:0}%"></i></div>`}).join('')+'</div>'}
-  if(day.trades.length)h+='<div class="jtl"><div class="jt hdr"><span>Time</span><span>Coin</span><span>Ended by</span><span>Held</span><span>Return</span><span>Result</span></div>'+day.trades.map(t=>`<div class="jt"><span class="t">${time(t.at)}</span><div><b>${esc(t.sym)}</b><small>${time(t.at)} · ${esc(t.why)} · held ${hold(t.dur)}</small></div><span class="w">${esc(t.why)}</span><span class="h">${hold(t.dur)}</span><span class="pill ${t.pnl>0?'out':'ls'}">${(t.pct>=0?'+':'')+t.pct.toFixed(Math.abs(t.pct)>=100?0:1)}%</span><b class="${tn(t.pnl)}">${sgd(t.pnl)}</b></div>`).join('')+'</div>';
-  if(day.missing)h+=`<p class="jnote" style="padding-top:12px">${day.missing} trade${day.missing>1?'s':''} of this day ${day.from==='supabase'?(day.missing>1?'were':'was')+' not found in Supabase':(day.missing>1?'are':'is')+' no longer in the server file'}. ${day.missing>1?'They':'It'} still count${day.missing>1?'':'s'} in the totals.${J.store==='supabase'?'':' With Supabase every trade is kept.'}</p>`;
-  if(day.note)h+=`<p class="jnote dn" style="padding-top:12px">${esc(day.note)}</p>`}
+ h+=d?`<p class="jds">${d.n} trade${d.n>1?'s':''} · ${d.w} won · best ${esc(sgd(d.hi))} · worst ${esc(sgd(d.lo))}</p>`:'<p class="jds">No closed trades on this day.</p>';
+ h+=`<div class="jnt"><label for="jnote">Your note</label><textarea id="jnote" data-day="${k}" maxlength="2000" placeholder="What went well? What would you change?">${esc(notes()[k]||'')}</textarea><small>Saved in this browser only.</small></div>`;
+ if(d){if(!day||dayKey!==k)h+='<p class="jnote">loading trades…</p>';
+  else{const time=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:J.tz,hour:'2-digit',minute:'2-digit'});
+   if(day.trades.length)h+='<div class="jtl">'+day.trades.map(t=>`<div class="jt"><span><b>${esc(t.sym)}</b><small>${time(t.at)} · ${esc(t.why)} · held ${hold(t.dur)}</small></span><span><b class="${tn(t.pnl)}">${esc(sgd(t.pnl))}</b><small>${(t.pct>=0?'+':'')+t.pct.toFixed(1)}%</small></span></div>`).join('')+'</div>';
+   if(day.missing)h+=`<p class="jnote" style="padding-top:12px">${day.missing} older trade${day.missing>1?'s are':' is'} no longer listed, but still counted in the totals.</p>`;
+   if(day.note)h+=`<p class="jnote dn" style="padding-top:12px">${esc(day.note)}</p>`}}
  el.innerHTML=h}
 /* follow the money switch under Balance, the chosen sandbox, and refresh now and then */
 g('cur').addEventListener('click',()=>setTimeout(()=>{if(J){paint()}},0));
@@ -1995,40 +1987,42 @@ document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});doc
 if(location.hash==='#logout'){history.replaceState(null,'',location.pathname);setTimeout(leave,0)}})();
 /* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
 const ONB=(()=>{
-const RISKS=[['low','Low risk','Careful','#4ade80',5,2,'Strictest checks before buying',1],['medium','Medium risk','Balanced','#4da3ff',15,4,'Standard checks before buying',2],['high','High risk','Aggressive','#ff6b81',60,6,'Looser checks, more coins get through',3]];
+const RISKS=[['low','Careful','Low risk',5,2,'Strictest checks before buying'],['medium','Balanced','Medium risk',15,4,'Standard checks before buying'],['high','Aggressive','High risk',60,6,'Looser checks, more coins get through']];
 const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
-const PLANS={plus:['Plus','$9.99',2],max:['Max','$14.99',5]};
+const PLANS={free:['Free','$0',1,['1 sandbox','Real money','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','Real money','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','Real money','Practice money','All rules and robots'],[]]};
 let el=null,info=null,step=0,shown=-1,preview=false,busy=false,anim=0,err='';
-const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'max'};
+const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'free'};
 const skin=n=>SKINS.find(k=>k.n===n)||SKINS[0];
 const bot=(n,size,cls)=>`<canvas class="${cls||''}" data-bot="${n}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
-const card=(on,attr,cls,html)=>`<button type="button" class="${cls}${on?' on':''}" aria-pressed="${on}" ${attr}>${html}</button>`;
-const tick$=t=>`<li>${t}</li>`;
-function body(){
- if(step===0)return`<header><h2>Pick your trading robot</h2><p>Your whole crew wears this look. Change it any time.</p></header>
-  <div class="ob-pick"><div class="ob-stage">${bot(A.skin,440,'ob-hero')}<strong>${A.skin}</strong>
-   <label>Name your sandbox<input id="obn" maxlength="24" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
-  <div class="ob-bots">${PICK.map(n=>card(A.skin===n,`data-skin="${n}" style="--c:${skin(n).c}"`,'ob-bot',bot(n,160)+`<span>${n}</span>`)).join('')}</div></div>`;
- if(step===1)return`<header><h2>How bold should it be?</h2><p>This sets the rules of your first sandbox. You can change them later.</p></header>
-  <div class="ob-risk">${RISKS.map(([id,t,tag,c,buys,open,d,n])=>card(A.risk===id,`data-risk="${id}" style="--c:${c}"`,'ob-r',`<span class="ob-tag">${tag}</span><b>${t}</b><span class="bars">${[1,2,3].map(i=>`<u class="${i<=n?'f':''}"></u>`).join('')}</span><em>${buys}</em><small>buys a day, at most</small><span class="ob-line">${open} trades open at once</span><span class="ob-line">${d}</span>`)).join('')}</div>
-  <p class="ob-warn">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
- if(info.practice)return`<header><h2>How do you want to start?</h2><p>Your plan includes both.</p></header>
-  <div class="ob-two">${card(A.mode==='practice','data-mode="practice" style="--c:#7dffc4"','ob-r',`<span class="ob-tag">No money at risk</span><b>Practice</b><span class="ob-line">Real market prices, pretend money</span>`)}
-  ${card(A.mode==='real','data-mode="real" style="--c:#f5bd4f"','ob-r',`<span class="ob-tag">${info.realOpen?'Starts paused':'Not open yet'}</span><b>Real money</b><span class="ob-line">${info.realOpen?'Your own bot wallet. Nothing is bought until you press Resume.':'Real trading for accounts is not open yet.'}</span>`)}</div>`;
- const p=PLANS[A.plan];
- return`<header><h2>Test it before you risk it</h2><p>Practice lets your robots trade real market prices with pretend money.</p></header>
-  <div class="ob-sell"><section class="ob-pro"><span class="ob-lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked on Free</span>
-   <h3>Practice account</h3><ul>${['Try your rules without losing money','See how low, medium and high risk behave',`Run ${p[2]} sandboxes side by side`,'Switch to real money when you choose'].map(tick$).join('')}</ul>
-   <div class="ob-plans">${Object.entries(PLANS).map(([id,[n,price,k]])=>card(A.plan===id,`data-plan="${id}"`,'ob-plan',`<span>${n}${id==='max'?'<i>Most sandboxes</i>':''}</span><b>${price}<small>/month</small></b><span>${k} sandboxes</span>`)).join('')}</div>
-   <button type="button" class="go" data-go="practice">Unlock practice with ${p[0]}</button><p class="ob-fine">Nothing is charged today. Practice results can differ from real trading.</p></section>
-  <section class="ob-free"><h3>Free</h3><ul>${['1 sandbox','Real money only','No practice account'].map(tick$).join('')}</ul>
-   <p class="ob-fine">${info.realOpen?'Your bot starts paused and buys nothing until you press Resume.':'Real trading for accounts is not open yet.'}</p>
-   <button type="button" data-go="real">Continue on Free</button></section></div>`}
+const card=(on,attr,html,off)=>`<button type="button" class="ob-card${on?' on':''}" aria-pressed="${on}" ${attr}${off?' disabled':''}>${html}</button>`;
+const head=(t,p)=>`<header><h2>${t}</h2><p>${p}</p></header>`;
+const robotStep=()=>head('Pick your trading robot','Your whole crew wears this look. You can change it any time.')+
+ `<div class="ob-pick"><div class="ob-stage">${bot(A.skin,440,'ob-hero')}<strong>${A.skin}</strong><label>Sandbox name<input id="obn" maxlength="20" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
+ <div class="ob-bots">${PICK.map(n=>card(A.skin===n,`data-skin="${n}"`,bot(n,160)+`<span>${n}</span>`)).join('')}</div></div>`;
+const riskStep=()=>head('Choose a risk level','This sets the trading rules of your first sandbox. You can change them later.')+
+ `<div class="ob-3">${RISKS.map(([id,t,tag,buys,open,d])=>card(A.risk===id,`data-risk="${id}"`,`<b>${t}</b><small>${tag}</small><ul><li>At most ${buys} buys a day</li><li>${open} trades open at once</li><li>${d}</li></ul>`)).join('')}</div>
+ <p class="ob-note">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
+const planStep=()=>head('Choose your plan','Live trading works on every plan. Practice with pretend money is part of Plus and Max.')+
+ `<div class="ob-3">${Object.entries(PLANS).map(([id,[n,price,k,yes,no]])=>card(A.plan===id,`data-plan="${id}"`,`<span class="ob-pill">${id==='max'?'Best value':id==='plus'?'Most popular':'Basic'}</span><b>${n}</b><span class="ob-price">${price}<i> / month</i></span><span class="ob-per">${id==='free'?'Live trading only':'$'+(id==='max'?'3.00':'5.00')+' per sandbox'}</span><ul>${yes.map(t=>`<li>${t}</li>`).join('')}${no.map(t=>`<li class="no">${t}</li>`).join('')}</ul>`)).join('')}</div>
+ <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Online payment is not set up yet, so nothing is charged today. You send a request and we switch the plan on.'}</p>`;
+/* practice needs a paid plan: on Free, choosing it asks to upgrade first */
+const locked=paid=>!paid&&A.plan==='free';
+const modeStep=(realOpen,paid)=>head('Practice or live?','How should your first sandbox start?')+
+ `<div class="ob-2">${card(A.mode==='practice','data-mode="practice"',`<span class="ob-pill ${locked(paid)?'y':'g'}">${locked(paid)?'Needs Plus or Max':'No money at risk'}</span><b>Practice</b><small>Test the bot first</small><ul><li>Real market prices, pretend money</li><li>Nothing to deposit</li><li>Try rules before risking SOL</li></ul>`)}
+ ${card(A.mode==='real','data-mode="real"',`<span class="ob-pill y">${realOpen===false?'Not open yet':'Real money'}</span><b>Live</b><small>Trade with your own SOL</small><ul><li>Your own bot wallet</li><li>Starts paused: nothing is bought until you press Resume</li><li>Works on every plan</li></ul>`)}</div>
+ ${A.mode==='practice'&&locked(paid)?`<div class="ob-up" role="alert"><div><b>Upgrade to practice</b><span>You chose Free, which is live only. Pick a plan to unlock practice money.</span></div><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`:''}
+ <div class="ob-sum"><span>Your setup</span>${[A.skin,RISKS.find(r=>r[0]===A.risk)[1],...(paid?[]:[PLANS[A.plan][0]+' plan'])].map(t=>`<i>${esc(t)}</i>`).join('')}</div>`;
+/* accounts that already pay have no plan to choose */
+const names=()=>info.practice?['Robot','Risk','Account']:['Robot','Risk','Plan','Account'];
+const kind=()=>names()[step];
+const body=()=>step===0?robotStep():step===1?riskStep():kind()==='Plan'?planStep():modeStep(info.realOpen,info.practice);
+/* on the last step: nothing chosen yet, or practice without a plan that has it */
+const stuck=()=>kind()==='Account'&&(!A.mode||A.mode==='practice'&&locked(info.practice));
 function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
- const foot=step<2?`<button type="button" class="go" data-next ${busy?'disabled':''}>Continue</button>`:info.practice?`<button type="button" class="go" data-next ${busy||!A.mode?'disabled':''}>Start</button>`:'<span></span>';
- el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step+1}">${['Robot','Risk','Start'].map((n,i)=>`<span class="${i<=step?'f':''}">${n}</span>`).join('')}</div><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
- <div class="ob-body${fresh?' in':''}">${body()}</div><p class="ob-later"><b>Nothing here is final.</b> After setup, click any robot in your sandbox to change its skin or its rules, as often as you like.</p><p class="obe" role="alert">${esc(err)}</p>
- <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':'<span></span>'}${foot}</div></div>`;
+ const N=names(),last=step===N.length-1,label=!last?'Continue':info.practice||A.plan==='free'?'Finish':'Request '+PLANS[A.plan][0];
+ el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="${N.length}" aria-valuenow="${step+1}">${N.map((n,i)=>`<span class="${i<=step?'f':''}">${n}</span>`).join('')}</div><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
+ <div class="ob-body${fresh?' in':''}">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
+ <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':''}<button type="button" class="go" data-next ${busy||stuck()?'disabled':''}>${label}</button></div></div>`;
  if(fresh)el.scrollTop=0;else if(key){const b=el.querySelector(`[${key.name}="${key.value}"]`);if(b)b.focus({preventScroll:true})}draw(performance.now())}
 /* the robots, alive */
 function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const k=skin(c.dataset.bot);NV.paint(c,k,k.c,'★',t)}}
@@ -2036,7 +2030,7 @@ function tick(t){if(!el)return;draw(t);anim=requestAnimationFrame(tick)}
 function close(){cancelAnimationFrame(anim);el.remove();el=null;document.body.style.overflow=''}
 function wear(){const k=skin(A.skin);for(const id of Object.keys(DEFLOOK))setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}
 const plans=()=>'/upgrade?plan='+A.plan;
-async function finish(skipped){const sell=!skipped&&A.mode==='practice'&&!info.practice;
+async function finish(skipped){const sell=!skipped&&!info.practice&&A.plan!=='free';
  if(preview){if(sell)location.href=plans();else close();return}
  busy=true;err='';paint();
  try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();try{localStorage.removeItem('strainai:start')}catch(e){}
@@ -2044,15 +2038,16 @@ async function finish(skipped){const sell=!skipped&&A.mode==='practice'&&!info.p
   if(!skipped&&A.mode==='real'&&info.practice&&info.realOpen)await SERVER.call('/wallets',{to:'real'});
   location.reload()}
  catch(e){busy=false;err=e.message||'Something went wrong. Try again.';if(el)paint()}}
-function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.mode=view.practice?'practice':'';
- /* robot and risk already chosen on /start, before signing up: go straight to the last step */
- if(!demo)try{const s=JSON.parse(localStorage.getItem('strainai:start'));if(s&&PICK.includes(s.skin)&&RISKS.some(r=>r[0]===s.risk)){A.name=String(s.name||'').slice(0,24);A.skin=s.skin;A.risk=s.risk;step=2}}catch(e){}
+function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.mode='';A.plan='free';
+ /* what was already chosen on /start, before signing up: go straight to the last step */
+ if(!demo)try{const s=JSON.parse(localStorage.getItem('strainai:start'));if(s&&PICK.includes(s.skin)&&RISKS.some(r=>r[0]===s.risk)){A.name=String(s.name||'').slice(0,20);A.skin=s.skin;A.risk=s.risk;step=2;
+   if(s.mode==='practice'||s.mode==='real'){A.mode=s.mode;if(PLANS[s.plan])A.plan=s.plan;step=names().length-1}}}catch(e){}
  el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Set up your account');document.body.appendChild(el);document.body.style.overflow='hidden';
  el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
-  if('skip'in d)return finish(true);if(d.go){A.mode=d.go;return finish(false)}
-  if('back'in d){step--;err=''}else if('next'in d){if(step===2)return finish(false);step++}
-  else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.plan)A.plan=d.plan;else return;
+  if('skip'in d)return finish(true);
+  if('back'in d){step--;err=''}else if('next'in d){if(step===names().length-1)return finish(false);step++}
+  else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.up)A.plan=d.up;else if(d.plan)A.plan=d.plan;else return;
   paint()};
  paint();anim=requestAnimationFrame(tick)}
 async function check(){const demo=location.hash==='#welcome';let v=null;
