@@ -22,7 +22,9 @@ Collect at least 100 closed trades (shown on the dashboard). If practice loses m
 
 **Anyone who can read your server's files can empty this account.** A free shared host can, so keep the balance small. Never put the key or `.env` in GitHub, a chat, a screenshot or the web page. To take money out, send it from Phantom (after Stop), or run `node trader.js withdraw <address> <SOL|all> --yes`.
 
-A Privy wallet still works instead: set `PRIVY_APP_ID`, `PRIVY_APP_SECRET`, run `node trader.js create-wallet`, and leave `PHANTOM_PRIVATE_KEY` out.
+**Privy wallet instead (used by the dashboard when set up):** add `PRIVY_APP_ID` and `PRIVY_APP_SECRET` to `.env` and restart. The server makes the bot wallet itself and remembers it in `accounts.json` (back that file up). It takes the place of `PHANTOM_PRIVATE_KEY`, except while the Phantom account still holds open real positions. SOL already in the Phantom account stays there. `node trader.js` commands without the dashboard still use the Phantom key if it is set.
+
+Deposit and withdraw from the dashboard's wallet page. To withdraw, press Stop, choose an amount and paste your wallet address.
 
 ## 3. Switch between practice and real money
 The dashboard can hold several **sandboxes** (tabs above the sandbox, **+ Add** to make one). Each is its own bot with its own wallet, results, lessons and trading rules, and all of them trade at the same time. Open a sandbox's wallet menu (the wallet button in the top bar) and press **Use real money** on the Real money card. It shows the wallet and its balance and asks once. The Real money card is the Phantom account from `PHANTOM_PRIVATE_KEY`; **only one sandbox can use real money** at a time. Trading starts right away. The choice is remembered, so after a restart that sandbox **continues with real money**.

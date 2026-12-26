@@ -56,9 +56,18 @@ const mine=user=>sbs.filter(x=>x.user===user),maxFor=user=>user?accounts.planOf(
 function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return mine(x.user).indexOf(x)<p.max&&(x.real?userReal()&&p.real:p.practice)}
 const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]:mine(user).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
 const realSlot=x=>x.user?'r'+x.id:'real',slotOf=x=>x.real?realSlot(x):x.id;
+/* the owner's bot wallet: with a Privy app set up it is a Privy wallet (made the first time, kept in accounts.json), not the
+   Phantom key. The one exception: real positions the Phantom wallet still holds are sold from it first. */
+function ownerPrivy(){const e=process.env;if(!(e.PRIVY_APP_ID&&e.PRIVY_APP_SECRET))return false;
+ if(!e.PHANTOM_PRIVATE_KEY||accounts.walletOf('owner'))return true;
+ try{const j=JSON.parse(fs.readFileSync(here('trader-state-real.json'),'utf8'));return!(j.pos.length||j.pending)}catch(x){return x.code==='ENOENT'}}
 /* the settings one sandbox's trader runs with */
 async function envFor(x,real){const env={...process.env,TRADER_MODE:real?'real':'practice',TRADER_SLOT:x.id,TRADER_REAL_SLOT:realSlot(x)};
- if(!x.user){env.FEE_REFERRAL_ACCOUNT='';return env}
+ if(!x.user){env.FEE_REFERRAL_ACCOUNT='';
+  if(real&&ownerPrivy()){env.PHANTOM_PRIVATE_KEY='';const set=env.PRIVY_WALLET_ID&&env.WALLET_ADDRESS;
+   const w=await accounts.wallet('owner',async()=>set?{id:env.PRIVY_WALLET_ID,address:env.WALLET_ADDRESS}:T.services(T.settings({...env,TRADER_MODE:'practice'}),fetch).createWallet());
+   if(!set){env.PRIVY_WALLET_ID=w.walletId;env.WALLET_ADDRESS=w.address}}
+  return env}
  env.PHANTOM_PRIVATE_KEY='';env.PRIVY_WALLET_ID='';env.WALLET_ADDRESS='';
  if(real){const w=await accounts.wallet(x.user,()=>T.services(T.settings({...env,TRADER_MODE:'practice'}),fetch).createWallet());env.PRIVY_WALLET_ID=w.walletId;env.WALLET_ADDRESS=w.address}
  return env}
@@ -123,7 +132,7 @@ async function setWallet(x,to,check){if(!['prop','real'].includes(to))throw{code
 let realInfo={at:0,v:null};
 async function realWallet(){if(Date.now()-realInfo.at<15000&&realInfo.v)return realInfo.v;
  const r={type:'real',address:'',bal:null,ready:false,note:''};
- try{const c=T.settings({...process.env,TRADER_MODE:'real'});r.address=c.wallet||'';r.ready=!!c.wallet;if(!r.ready)r.note='No bot wallet yet. Add PHANTOM_PRIVATE_KEY to .env on your server (see REAL_TRADING.md).';
+ try{const c=T.settings(await envFor({id:'practice',user:''},true));r.address=c.wallet||'';r.ready=!!c.wallet;r.privy=!c.signer;if(!r.ready)r.note='No bot wallet yet. Add PRIVY_APP_ID and PRIVY_APP_SECRET to .env on your server (see REAL_TRADING.md).';
   if(r.ready){try{r.bal=(await Promise.race([T.services(c,fetch).balance(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000))]))/1e9}catch(e){r.note='Balance unavailable right now.'}}}
  catch(e){r.note='Real money is not set up: '+e.message}
  realInfo={at:Date.now(),v:r};return r}
@@ -137,8 +146,8 @@ async function userWallet(x){const p=accounts.planOf(x.user),w=accounts.walletOf
  return{sb:x.id,type:x.real?'real':'prop',plan:p.name,practice:p.practice,account:true,fee:process.env.FEE_REFERRAL_ACCOUNT?T.settings(process.env).feeBps/100:0,prop:{start:x.start,bal:x.real?x.start:bal(x)},real,realTaken:o?o.name:''}}
 /* a deposit: the unsigned transfer from the user's own wallet to their bot wallet. The user's wallet app signs and sends
    it, so the server never gets a key of theirs. */
-async function deposit(user,b){if(!user)throw{code:403,msg:'Send SOL to your bot wallet from Phantom.'};
- if(!userReal()||!accounts.planOf(user).real)throw{code:403,msg:NOT_OPEN};
+async function deposit(user,b){
+ if(user&&(!userReal()||!accounts.planOf(user).real))throw{code:403,msg:NOT_OPEN};
  const from=String(b.from||''),l=Math.round(Number(b.amount)*1e9);
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(from))throw{code:400,msg:'That is not a Solana address.'};
  if(!(l>=1e7&&l<=1e12))throw{code:400,msg:'Deposit from 0.01 to 1000 SOL.'};
@@ -146,23 +155,24 @@ async function deposit(user,b){if(!user)throw{code:403,msg:'Send SOL to your bot
   if(from===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Choose your own wallet.'};
   return{to:c.wallet,transaction:T.transferTx(from,c.wallet,l,await api.blockhash())}}
  catch(e){if(e.code&&e.msg)throw e;console.error('deposit failed for account',user,e.message);throw{code:502,msg:'Could not prepare the deposit. Try again in a minute.'}}}
-/* a user takes SOL out of their own wallet, only while their real sandbox is not buying and holds nothing */
+/* the owner or a user takes SOL out of their own bot wallet, only while their real sandbox is not buying and holds nothing */
 const withdrawing=new Set();
-async function withdraw(user,b){if(!user)throw{code:403,msg:'Use: node trader.js withdraw (see REAL_TRADING.md).'};
+async function withdraw(user,b){
  const to=String(b.to||''),all=b.amount==='all';let l=all?0:Math.round(Number(b.amount)*1e9);
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to))throw{code:400,msg:'That is not a Solana address.'};
  if(!all&&!(l>0))throw{code:400,msg:'Enter an amount in SOL, or all.'};
- if(!accounts.walletOf(user))throw{code:409,msg:'You have no wallet yet.'};
+ if(user&&!accounts.walletOf(user))throw{code:409,msg:'You have no wallet yet.'};
  if(withdrawing.has(user))throw{code:409,msg:'A withdrawal is already being sent.'};withdrawing.add(user);
  try{const live=mine(user).find(y=>y.real);
   if(live&&(live.mode==='running'&&allowed(live)||R(live.id).switching))throw{code:409,msg:'Press Stop first, then withdraw.'};
   if(mine(user).some(heldReal))throw{code:409,msg:'Real positions are still open. Press Stop and wait until they are sold.'};
   const c=T.settings(await envFor(mine(user)[0],true)),api=T.services(c,fetch);await T.checkAccess(c,api);
   const have=await api.balance();if(all)l=have-5000;if(!(l>0)||l+5000>have)throw{code:400,msg:'Your balance is too low for that.'};
-  const sig=await api.signAndSend(T.transferTx(c.wallet,to,l,await api.blockhash()));console.log('withdrawal by account',user,l/1e9,'SOL to',to,sig);return{ok:true,signature:sig}}
+  if(to===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Paste your own wallet address.'};
+  const sig=await api.signAndSend(T.transferTx(c.wallet,to,l,await api.blockhash()));realInfo.at=0;console.log('withdrawal by account',user,l/1e9,'SOL to',to,sig);return{ok:true,signature:sig}}
  catch(e){if(e.code&&e.msg)throw e;console.error('withdrawal failed for account',user,e.message);throw{code:502,msg:'The withdrawal did not go through. Check your balance before trying again.'}}
  finally{withdrawing.delete(user)}}
-async function walletInfo(x){if(x.user)return userWallet(x);const o=mine('').find(y=>y.real&&y.id!==x.id);return{sb:x.id,type:x.real?'real':'prop',prop:{start:x.start,bal:x.real?x.start:bal(x)},real:await realWallet(),realTaken:o?o.name:''}}
+async function walletInfo(x){if(x.user)return userWallet(x);const o=mine('').find(y=>y.real&&y.id!==x.id);return{sb:x.id,type:x.real?'real':'prop',cash:true,prop:{start:x.start,bal:x.real?x.start:bal(x)},real:await realWallet(),realTaken:o?o.name:''}}
 async function sandboxAction(b,user){
  if(b.action==='add'){const name=cleanName(b.name),start=Number(b.start);
   if(!name)throw{code:400,msg:'Give the sandbox a name.'};if(!(start>=0.01&&start<=1000))throw{code:400,msg:'Enter a starting balance from 0.01 to 1000 SOL.'};

@@ -1505,14 +1505,13 @@ const CASH=(()=>{
  function depositView(){const r=info.real,list=DEPOSIT.list();
   return field()+chips([['0.05','0.05'],['0.1','0.1'],['0.5','0.5'],['1','1']],'data-q')
    +`<p class="mlab">Pay with a wallet app</p>`+(list.length?`<div class="mwal">${list.map((w,i)=>`<button type="button" data-sel="${i}" class="${i===sel?'on':''}" aria-pressed="${i===sel}">${/^data:image\//.test(w.icon||'')?`<img src="${esc(w.icon)}" alt="">`:''}${esc(w.name)}</button>`).join('')}</div><button type="button" class="mgo" data-pay="1" ${busy?'disabled':''}>${busy?'Waiting for your wallet…':'Send'}</button>`:'<p class="mu">No wallet app found in this browser. Use the address below.</p>')
-   +`<p class="mlab">Or send from any wallet or exchange</p><div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div><p class="mhint">Send only SOL, on the Solana network.</p>`}
+   +`<p class="mlab">Or send from any wallet or exchange</p><div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div><p class="mhint">Send only SOL, on the Solana network.</p>`+(r.privy===false?'<p class="mhint">This address is your Phantom account. For a separate Privy bot wallet, add PRIVY_APP_ID and PRIVY_APP_SECRET to .env on your server and restart.</p>':'')}
  function withdrawView(){const known=DEPOSIT.last();if(!to&&!edit)to=known;
   return`<div class="mbal"><span>Available to withdraw</span><b>${free()==null?'unavailable':esc(solf(free()))}</b></div>`+field()+chips([[10,'10%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']],'data-pc')
    +`<p class="mlab">To</p>`+(!edit&&known&&to===known?`<div class="madr"><code>${esc(known)}</code><button type="button" data-edit="1">Change</button></div><p class="mhint">The wallet you last deposited from.</p>`:`<div class="madr"><input id="mto" type="text" autocomplete="off" placeholder="Solana address" value="${esc(to)}">${known?'<button type="button" data-last="1">Use last</button>':''}</div>`)
    +`<button type="button" class="mgo" data-send="1" ${busy?'disabled':''}>${busy?'Sending…':'Send'}</button><p class="mhint">The bot must be stopped first.</p>${mode==='running'&&SB.cur&&SB.cur.real?'<button type="button" class="mstop" data-stop="1">Stop the bot and sell all positions</button>':''}`}
  function body(){if(!info||of!==SBID)return'<div class="mload"><i></i> Loading your wallet…</div>';
   const r=info.real;if(!r||!r.address)return`<p class="mu">${esc((r&&r.note)||'No wallet yet.')}</p>`;
-  if(!info.account)return`<p class="mu">Your bot wallet is your own Phantom account. ${tab==='dep'?'Send SOL to it in Phantom.':'Press Stop, then send the SOL from Phantom.'}</p>${tab==='dep'?WV.qr(r.address):''}<div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div>`;
   if(tab==='dep'&&!r.ready)return`<p class="mu">${esc(r.note||'Deposits are not open yet.')}</p>`;
   return tab==='dep'?depositView():withdrawView()}
  function paint(){if(!shown())return;const el=g('dlgb'),a=document.activeElement,keep=a&&el.contains(a)&&a.id;
@@ -1616,7 +1615,7 @@ async function needsSol(){if(!SB.cur||!SB.cur.real||S.pos.length)return false;
  const r=w.real;if(!r||r.bal==null||r.bal>=0.021)return false;
  const title=r.bal>0?'Add more SOL':'Deposit your first SOL';
  const text=`<p class="mu">This wallet has ${esc(solf(r.bal))}. The bot keeps 0.02 SOL for fees, so it needs more than that before it can buy.</p>`;
- if(w.account&&r.ready)dlg(title,text,'Deposit',()=>setTimeout(()=>CASH.open('dep')));
+ if((w.account||w.cash)&&r.ready)dlg(title,text,'Deposit',()=>setTimeout(()=>CASH.open('dep')));
  else dlg(title,text+`<p class="mu" style="overflow-wrap:anywhere">Send SOL to ${esc(r.address||'your bot wallet')}</p>`,'OK',()=>{});
  return true}
 const solf=n=>n==null?'unknown':(+n).toLocaleString('en-US',{maximumFractionDigits:4})+' SOL',shortA=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';

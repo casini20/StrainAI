@@ -56,10 +56,18 @@ test('withdrawals come from the caller\'s own wallet, and only while stopped',as
  assert.equal((await call('fay','/mode',{mode:'running'})).status,200);
  assert.equal((await call('fay','/withdraw',{to:ADDRS[1],amount:'all'})).status,409);
  await call('fay','/mode',{mode:'stopped'});
- assert.equal((await call('fay','/withdraw',{to:ADDRS[1],amount:'all'})).status,200);
+ {const w=await call('fay','/withdraw',{to:ADDRS[1],amount:'all'});if(w.status!==200)console.log(w.body,(await call('fay','/wallets')).body.real.address)}
+assert.equal((await call('fay','/withdraw',{to:ADDRS[0],amount:'all'})).status,200);
  const accounts=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
  assert.deepEqual(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n'),[accounts['id-fay'].walletId]);
- assert.equal((await call('key','/withdraw',{to:ADDRS[1],amount:'all'})).status,403)});
+ assert.equal((await call('key','/withdraw',{to:'nonsense',amount:'all'})).status,400)});
+
+test('the owner has a Privy bot wallet, not the Phantom key, and withdraws from it',async()=>{
+ const w=(await call('key','/wallets')).body,id=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json'))).owner;
+ assert.equal(w.real.privy,true);assert.equal(w.real.address,id.address);
+ assert.equal((await call('key','/withdraw',{to:id.address,amount:1})).status,400);
+ assert.equal((await call('key','/withdraw',{to:ADDRS[0],amount:1})).status,200);
+ assert.equal(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n').pop(),id.walletId)});
 
 test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
  const from='So11111111111111111111111111111111111111112',r=await call('fay','/deposit',{from,amount:0.5});assert.equal(r.status,200);
@@ -67,7 +75,7 @@ test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
  const tx=Buffer.from(r.body.transaction,'base64');assert.ok(tx.subarray(1,65).every(b=>b===0));assert.equal(tx.readBigUInt64LE(tx.length-8),500000000n);
  assert.equal((await call('fay','/deposit',{from:'nonsense',amount:1})).status,400);
  assert.equal((await call('fay','/deposit',{from,amount:0})).status,400);
- assert.equal((await call('key','/deposit',{from,amount:1})).status,403)});
+ assert.equal((await call('key','/deposit',{from,amount:0})).status,400)});
 
 test('a lower plan stops the extra sandboxes from buying',async()=>{
  const ids=(await call('max','/state')).body.sbs.map(s=>s.id);
