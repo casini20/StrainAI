@@ -631,6 +631,15 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 #log.more,#log2.more,#pos.more,.lf.more{-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .lf:not(.more){-webkit-mask-image:none;mask-image:none}
 .morebtn{flex:none;align-self:center;position:relative;z-index:2;display:block;width:max-content;height:28px;margin:-28px auto 0;padding:0 14px;border-radius:99px;border:1px solid var(--ln2);background:var(--sf2);font-size:12px;color:var(--tx)}
+/* no pill shapes: squared tags, a side bar for reasons, divided rows for settings */
+.pill,.pill.out,.pill.ls{border:0;border-radius:4px;padding:3px 7px;min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.tag,.tag.bad{border:0;border-left:3px solid var(--ln2);border-radius:0;background:none;padding:0 0 0 8px}.tag.bad{border-left-color:var(--dn)}
+.tags{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--ln);border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
+.tags span{border:0;border-radius:0;background:none;padding:5px 10px;box-shadow:1px 0 0 var(--ln)}
+.use{border:0;border-radius:4px;padding:3px 7px}
+.bd,.chip,.sc .bd,.pfd{border-radius:4px}
+.morebtn,.rulechip,.rulechip em,.rlf>input,.rlf .seg,.rls2 select,.rlauto label{border-radius:6px}
+.vw{border-radius:8px}.vw button{border-radius:6px!important}
 </style>
 </head>
 <body>
