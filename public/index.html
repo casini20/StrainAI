@@ -351,6 +351,15 @@ header #chip,header .bd{display:none}
 .mmsg{margin:0;font-size:13px}.mload{display:flex;align-items:center;gap:10px;padding:34px 0;justify-content:center;opacity:.7}
 .mload i{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mspin .7s linear infinite}@keyframes mspin{to{transform:rotate(360deg)}}
 .sbrow{display:flex;gap:6px;margin-bottom:6px}.sbrow input{flex:1;min-width:0;margin:0}
+.wmh{display:flex;justify-content:space-between;align-items:center;gap:10px}.wmh h3{margin:0}#wmg .wmh button{border:0;background:none;color:var(--mu);padding:4px 8px}
+.wmt{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0;padding:4px;border:1px solid var(--ln);border-radius:12px}
+#wmg .wmt button{border:0;border-radius:8px;background:none;color:var(--mu);padding:9px;font-weight:600}#wmg .wmt button.on{background:var(--sf2);color:var(--tx)}
+.wmt i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-left:4px;vertical-align:middle}
+.wmc p{margin:10px 0 0;font-size:13px}.wmb{display:block;font-size:30px;margin:2px 0 4px}.wmc .madr{margin-top:8px}
+.wm2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.wm2 button{margin:0}
+#wmg .wmc .wmgo,#wmg .wmc .wmsec{width:100%;padding:12px;font-weight:600}#wmg .wmc>.wmgo,#wmg .wmc>.wmsec{margin-top:12px}
+#wmg .wmc .wmgo{background:var(--tx);color:var(--sf);border-color:var(--tx)}.wmc .wms{color:var(--mu);margin-top:18px;padding-top:12px;border-top:1px solid var(--ln)}.wmc .wms.up{color:var(--up)}
+.wmf{display:flex;gap:16px;align-items:center;margin-top:18px;font-size:13px}.wmf span{flex:1}.wmf a{color:var(--mu)}#wmg .wmf button{border:0;background:none;padding:0;color:var(--mu);text-decoration:underline}
 /* wallet page */
 #wv{display:none}body.wv #wv{display:flex;flex-direction:column;gap:14px}body.wv main>.stage,body.wv main>.duo,body.wv #lsn,body.wv .note{display:none!important}
 .wl{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.wl>div{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -553,7 +562,7 @@ dialog{z-index:50}
 #side .vw button:hover{background:var(--sf2);color:var(--tx)}#side .vw button.on{background:var(--sf2);color:var(--tx)}
 #side .vw svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sds{border-top:1px solid var(--ln);padding-top:14px;min-width:0}.sds>.lbl{display:block;padding:0 10px 8px}
-#side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}
+#side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}#side .sbt [data-sb]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#side .sbt [data-sb].drag{cursor:grabbing;border-color:var(--tx);background:var(--sf2);color:var(--tx)}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
@@ -1125,7 +1134,7 @@ function drawStudio(){setTimeout(fillSb);g('studio').innerHTML=
  <div class="grp"><span class="lbl">Show</span><div class="tgs">${tg('grid','Grid')}${tg('labels','Names')}${tg('stats','Scores')}${tg('bubbles','Stop reasons')}${tg('tokens','Coin tags')}${tg('watched','Watched coins')}${tg('history','Trade history')}</div><p class="hint">Settings are saved in this browser.</p><button class="ib" id="vreset" style="margin-top:12px">Restore view defaults</button></div>
  <div class="grp"><span class="lbl">Active agents</span><div class="tgs">${AGENTS.map((a,i)=>`<button class="tg${V.off.includes(a.k)?'':' on'}" data-a="${a.k}" aria-pressed="${!V.off.includes(a.k)}"${a.k==='K'||REAL?' disabled title="Always on'+(REAL?' with real money':': protects cash and position limits')+'"':''}>${i+1} ${a.name[0]+a.name.slice(1).toLowerCase()}</button>`).join('')}</div><p class="hint">${REAL?'With real money every check always runs.':'Practice only: a switched-off agent lets every coin through, which changes what gets bought. Risk gate stays on.'}</p></div>`}
 g('studio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id==='sbw')return SERVER.wallets();
+ if(b.id==='sbw')return SERVER.wallets(SERVER.current()&&SERVER.current().real?'':'real');
  if(b.id==='sbs-save'){const i=g('sbn');return SERVER.rename(i.value).then(ok=>{if(ok){i.dataset.was=i.value;b.textContent='Saved';setTimeout(()=>{b.textContent='Save name'},1500)}})}
  if(d.v)V[d.v]=d.o;else if(d.t)V[d.t]=!V[d.t];else if(d.a)V.off=V.off.includes(d.a)?V.off.filter(x=>x!==d.a):[...V.off,d.a];else if(b.id==='vreset')V={...VD,off:V.off,open:V.open};else return;
  saveV();drawStudio();NV.apply();if(S)render();if(d.a)SERVER.rules();
@@ -1395,10 +1404,30 @@ function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{co
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */
 function pick(id){swapSb(id);ET={};calm=0;closeCoin();LINE.length=0;lastCoin=lastTrade=null;SB.cur=null;dirty=0;ver++;
  RAW=fresh();S=veil();status('loading…');drawStudio();NV.apply();render();load()}
-function tabsPaint(){const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.id:'',first=SB.list[0]&&SB.list[0].id;
- const html=SB.list.map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}</button>`).join('')+(SB.list.length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'');
+/* the order you dragged the sandboxes into, kept in this browser; the server's own list stays as it is */
+const ORD='agentdesk:sbOrder';let sbDrag=false;
+function ordered(){let o=[];try{o=JSON.parse(localStorage.getItem(ORD))||[]}catch(e){}const at=x=>{const i=o.indexOf(x.id);return i<0?1e9:i};return[...SB.list].sort((a,b)=>at(a)-at(b))}
+function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.id:'',first=SB.list[0]&&SB.list[0].id;
+ const html=ordered().map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}</button>`).join('')+(SB.list.length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'');
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
+/* drag a sandbox above or below another one: at once with a mouse, after a short hold on touch screens */
+(()=>{const nav=g('sbt');let b=null,x=0,y=0,hold=0,touch=false,moved=false;
+ const start=()=>{sbDrag=true;moved=true;b.classList.add('drag')};
+ const end=()=>{clearTimeout(hold);if(!b)return;const was=sbDrag;b.classList.remove('drag');b=null;sbDrag=false;if(!was)return;
+  try{localStorage.setItem(ORD,JSON.stringify([...nav.querySelectorAll('[data-sb]')].map(e=>e.dataset.sb)))}catch(e){}
+  delete nav.dataset.k;tabsPaint();WV.paint()};
+ nav.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sb]');if(!t||e.button)return;b=t;x=e.clientX;y=e.clientY;moved=false;touch=e.pointerType==='touch';if(touch)hold=setTimeout(start,300)});
+ addEventListener('pointermove',e=>{if(!b)return;const far=Math.hypot(e.clientX-x,e.clientY-y)>6;
+  if(!sbDrag){if(far){if(touch){clearTimeout(hold);b=null}else start()}return}
+  const col=getComputedStyle(nav).flexDirection==='column',p=col?e.clientY:e.clientX;
+  const next=[...nav.querySelectorAll('[data-sb]')].filter(n=>n!==b).find(n=>{const r=n.getBoundingClientRect();return p<(col?r.top+r.height/2:r.left+r.width/2)})||g('sba');
+  if(b.nextElementSibling!==next)nav.insertBefore(b,next)});
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ nav.addEventListener('touchmove',e=>{if(sbDrag)e.preventDefault()},{passive:false});
+ nav.addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
+ /* letting go after a drag must not also open that sandbox */
+ nav.addEventListener('click',e=>{if(moved){moved=false;e.stopImmediatePropagation();e.preventDefault()}},true)})();
 g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='sba')return addSb();if(b.dataset.sb){const first=SB.list[0]&&SB.list[0].id,id=b.dataset.sb===first?'':b.dataset.sb;if(id!==SBID)pick(id)}});
 g('dlg').addEventListener('close',()=>{g('dlg').style.width=''});
@@ -1441,11 +1470,10 @@ const CASH=(()=>{
  function withdrawView(){const known=DEPOSIT.last();if(!to&&!edit)to=known;
   return`<div class="mbal"><span>Available to withdraw</span><b>${free()==null?'unavailable':esc(solf(free()))}</b></div>`+field()+chips([[10,'10%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']],'data-pc')
    +`<p class="mlab">To</p>`+(!edit&&known&&to===known?`<div class="madr"><code>${esc(known)}</code><button type="button" data-edit="1">Change</button></div><p class="mhint">The wallet you last deposited from.</p>`:`<div class="madr"><input id="mto" type="text" autocomplete="off" placeholder="Solana address" value="${esc(to)}">${known?'<button type="button" data-last="1">Use last</button>':''}</div>`)
-   +`<button type="button" class="mgo" data-send="1" ${busy?'disabled':''}>${busy?'Sending…':'Send'}</button><p class="mhint">The bot must be stopped first.</p>${mode==='running'?'<button type="button" class="mstop" data-stop="1">Stop the bot and sell all positions</button>':''}`}
- function body(){if(!(SB.cur&&SB.cur.real))return'<p class="mu">This sandbox is in practice mode and holds no real SOL.</p><button type="button" class="mgo" data-live="1">Go live</button>';
-  if(!info||of!==SBID)return'<div class="mload"><i></i> Loading your wallet…</div>';
+   +`<button type="button" class="mgo" data-send="1" ${busy?'disabled':''}>${busy?'Sending…':'Send'}</button><p class="mhint">The bot must be stopped first.</p>${mode==='running'&&SB.cur&&SB.cur.real?'<button type="button" class="mstop" data-stop="1">Stop the bot and sell all positions</button>':''}`}
+ function body(){if(!info||of!==SBID)return'<div class="mload"><i></i> Loading your wallet…</div>';
   const r=info.real;if(!r||!r.address)return`<p class="mu">${esc((r&&r.note)||'No wallet yet.')}</p>`;
-  if(!info.account)return`<p class="mu">Your bot wallet is your own Phantom account. ${tab==='dep'?'Send SOL to it in Phantom.':'Press Stop, then send the SOL from Phantom.'}</p><div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div>`;
+  if(!info.account)return`<p class="mu">Your bot wallet is your own Phantom account. ${tab==='dep'?'Send SOL to it in Phantom.':'Press Stop, then send the SOL from Phantom.'}</p>${tab==='dep'?WV.qr(r.address):''}<div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div>`;
   if(tab==='dep'&&!r.ready)return`<p class="mu">${esc(r.note||'Deposits are not open yet.')}</p>`;
   return tab==='dep'?depositView():withdrawView()}
  function paint(){if(!shown())return;const el=g('dlgb'),a=document.activeElement,keep=a&&el.contains(a)&&a.id;
@@ -1471,8 +1499,7 @@ const CASH=(()=>{
   if(d.copy)return navigator.clipboard&&navigator.clipboard.writeText(info.real.address).then(()=>{b.textContent='Copied'},()=>{});
   if(d.sel){sel=+d.sel;return paint()}
   if(d.pay)return pay(sel);if(d.send)return withdraw();
-  if(d.stop){setMode('stopped');return say('Stopping. Withdraw once all positions are sold.',true)}
-  if(d.live)return openWallets()});
+  if(d.stop){setMode('stopped');return say('Stopping. Withdraw once all positions are sold.',true)}});
  g('dlgb').addEventListener('input',e=>{if(e.target.id==='mam'){amt=e.target.value;all=false}if(e.target.id==='mto')to=e.target.value});
  return{open,warm:()=>{if(SB.cur&&SB.cur.real)fetchInfo(false)}}})();
 /* QR codes: qrcode-generator 2.0.4, MIT, (c) Kazuhiko Arase */
@@ -1494,9 +1521,9 @@ const WV=(()=>{
  function history(){const l=S.closed.slice(0,all?50:8);return l.length?l.map(x=>row(x.sym,x.why+' · held '+dur(x.dur),`<small>${x.at?new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}</small>${x.at?new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}`,sg(x.pnl)+`<small class="${tone(x.pnl)}">${x.pct==null?'':(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%'}</small>`,tone(x.pnl))).join('')
    +(S.closed.length>8?`<button class="wmore" data-w="more">${all?'Show less':'Show more'}</button>`:''):'<div class="wempty">No closed trades yet.</div>'}
  function side(live){const r=W.real||{},a=r.address;let h='';
-  if(!live)h+=`<div class="dcard"><h3>Trade with real money</h3><ol class="wsteps"><li>Switch this sandbox to real money.</li><li>Send SOL to your bot wallet.</li><li>Press Start.</li></ol>${a&&r.bal>0?`<p class="whint">Your bot wallet still holds ${esc(solf(r.bal))}. Go live to withdraw it.</p>`:''}</div>`;
+  if(!live)h+=`<div class="dcard"><h3>Trade with real money</h3><ol class="wsteps"><li>Send SOL to your bot wallet.</li><li>Switch this sandbox to real money.</li><li>Press Start.</li></ol>${a&&r.bal>0?`<p class="whint">Your bot wallet still holds ${esc(solf(r.bal))}. Go live to withdraw it.</p>`:''}</div>`;
   else if(a)h+=`<div class="dcard"><h3>Deposit address</h3>${qr(a)}<div class="wadr">${esc(a)}</div><div class="wtwo"><button data-w="copy">${Date.now()-copied<2000?'Copied':'Copy address'}</button><a href="https://solscan.io/account/${encodeURIComponent(a)}" target="_blank" rel="noopener">View on Solscan</a></div><p class="whint">Send only SOL, on the Solana network. Every deposit and withdrawal is listed on Solscan.</p></div>`;
-  h+=`<div class="dcard"><h3>Your sandboxes</h3>${SB.list.map(x=>{const here=SB.cur&&x.id===SB.cur.id,b=x.real?(here&&r.bal!=null?solf(r.bal):''):x.bal!=null?solf(x.bal):'';
+  h+=`<div class="dcard"><h3>Your sandboxes</h3>${ordered().map(x=>{const here=SB.cur&&x.id===SB.cur.id,b=x.real?(here&&r.bal!=null?solf(r.bal):''):x.bal!=null?solf(x.bal):'';
     return`<button class="wsb${here?' on':''}" data-acc="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${x.real?'Real money':'Practice money'}</small></span><b>${esc(b)}</b></button>`}).join('')}</div>`;
   if(live)h+=`<div class="dcard"><h3>Good to know</h3>${W.fee?`<div class="wkv"><span>Fee per buy and per sell</span><b>${esc(String(W.fee))}%</b></div>`:''}<div class="wkv"><span>Kept for network fees</span><b>0.02 SOL</b></div><div class="wkv"><span>To withdraw</span><b>Stop the bot first</b></div></div>`;
   return h}
@@ -1507,7 +1534,7 @@ const WV=(()=>{
   if(!W)h=`<div class="dcard"><h3>Wallet</h3><p class="mu">${esc(err||(on?'Loading your wallet…':'Open the dashboard from your server to see your wallet.'))}</p></div>`;
   else{const live=W.type==='real',r=W.real||{},name=SB.cur?SB.cur.name:'Sandbox',held=S.pos.reduce((a,p)=>a+p.sh*p.t.price,0),unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0);
    const free=live?(r.bal!=null?r.bal:null):S.cash,total=free==null?null:free+held;
-   const acts=live?`<button class="p" data-w="dep">Deposit</button><button data-w="wd">Withdraw</button><button data-w="switch">Settings</button>`:`<button class="p" data-w="switch">Go live</button>`;
+   const acts=live?`<button class="p" data-w="dep">Deposit</button><button data-w="wd">Withdraw</button><button data-w="switch">Settings</button>`:`<button class="p" data-w="switch">Go live</button><button data-w="reset">Reset balance</button>`;
    h=`<div class="wl"><div><div class="dcard"><div class="wtop"><span>${esc(name)} · total value</span><span class="bd${live?' real':''}">${live?'LIVE':'PRACTICE'}</span></div>
      <b class="wbig">${total==null?'unavailable':$(total)}</b><span class="mu">${live?'SOL in your bot wallet plus open positions':'Practice money, nothing real'}</span>
      ${live&&r.note?`<p class="dn">${esc(r.note)}</p>`:''}<div class="wact">${acts}</div>
@@ -1518,10 +1545,11 @@ const WV=(()=>{
  g('wv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t){tab=d.t;return paint()}
   if(d.acc){const first=SB.list[0]&&SB.list[0].id,id=d.acc===first?'':d.acc;if(id!==SBID){pick(id);paint()}return}
+  if(d.w==='reset')return SERVER.reset();
   if(d.w==='more'){all=!all;return paint()}
-  if(d.w==='dep')return CASH.open('dep');if(d.w==='wd')return CASH.open('wd');if(d.w==='switch')return openWallets();
+  if(d.w==='dep')return CASH.open('dep');if(d.w==='wd')return CASH.open('wd');if(d.w==='switch')return openWallets(W.type==='real'?'':'real');
   if(d.w==='copy'&&navigator.clipboard)navigator.clipboard.writeText(W.real.address).then(()=>{copied=Date.now();paint();setTimeout(paint,2100)},()=>{})});
- return{show(v){shown=v;at=0;paint()},paint}})();
+ return{show(v){shown=v;at=0;paint()},paint,qr}})();
 /* the wallet button in the header and its menu. The amount is the free SOL from the state the page already reads. */
 const MENU=(()=>{
  const el=document.createElement('div');el.id='wm';el.hidden=true;el.setAttribute('role','menu');document.body.appendChild(el);
@@ -1538,7 +1566,7 @@ const MENU=(()=>{
    +item('set',live()?'Wallet settings':'Go live',live()?'Address, practice or live':'Trade with real SOL');
   el.hidden=false;const r=g('wlt').getBoundingClientRect();el.style.top=r.bottom+8+'px';el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px'}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;close();
-  if(m==='dep'||m==='wd')return CASH.open(m);if(m==='page')return JOURNAL.show('wallet');openWallets()});
+  if(m==='dep'||m==='wd')return CASH.open(m);if(m==='page')return JOURNAL.show('wallet');openWallets(live()?'':'real')});
  addEventListener('click',e=>{if(!el.hidden&&!el.contains(e.target)&&!g('wlt').contains(e.target))close()});
  addEventListener('keydown',e=>{if(e.key==='Escape')close()});addEventListener('resize',close);addEventListener('scroll',close,{passive:true});
  return{open,label}})();
@@ -1553,28 +1581,37 @@ async function needsSol(){if(!SB.cur||!SB.cur.real||S.pos.length)return false;
  return true}
 const solf=n=>n==null?'unknown':(+n).toLocaleString('en-US',{maximumFractionDigits:4})+' SOL',shortA=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
 const showDlg=()=>{const d=g('dlg');if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')},closeDlg=()=>{const d=g('dlg');d.close?d.close():d.removeAttribute('open')};
-function openWallets(){if(!key&&!token)return ask();werr='';showDlg();wpaint();wfetch()}
+let wtab='';
+/* t: 'real' or 'prop' opens on that side; otherwise the one in use */
+function openWallets(t){if(!key&&!token)return ask();werr='';wtab=t==='real'||t==='prop'?t:'';WL=null;showDlg();wpaint();wfetch()}
 async function wfetch(){try{WL=await call('/wallets');werr=''}catch(e){werr=e.message}if(g('wmg'))wpaint()}
 const after=()=>{lastCoin=lastTrade=null;load()};
 function wpaint(){const el=g('dlgb');if(!el)return;const cur=SB.cur||{name:'Sandbox'};
- const head=`<div id="wmg"><h3>Wallet · ${esc(cur.name)}</h3><p class="mu">Each sandbox trades with one wallet: pretend (prop) money, or your real ${WL&&WL.account?'':'Phantom '}bot wallet.</p>`;
- if(!WL)return el.innerHTML=head+(werr?`<p class="dn">${esc(werr)}</p>`:'<p class="mu">Loading…</p>')+'<div class="dact"><button id="wx">Close</button></div></div>';
- const real=WL.type==='real',r=WL.real,p=WL.prop,account=token?'<a href="/login#account" style="color:var(--tx);margin-right:auto">Account</a>':'';
- el.innerHTML=head+(WL.account&&!WL.practice?'':`<div class="wc${real?'':' on'}"><div class="wh"><b>Prop money</b><span class="bd">PROP</span>${real?'':'<span class="act">● In use</span>'}</div>
-  <div class="wm">Balance <b>${esc(solf(p.bal))}</b> · started with ${esc(solf(p.start))}</div>
-  <div class="dact">${real?'<button data-use="prop" class="p">Use prop money</button>':'<button data-rst="1">Reset balance</button>'}</div></div>`)+`
-  ${r?`<div class="wc${real?' on':''}"><div class="wh"><b>Real money</b><span class="bd real">REAL</span>${real?'<span class="act">● In use</span>':''}</div>
-  ${r.address?`<div class="wm" style="overflow-wrap:anywhere">${WL.account?'Your bot wallet, send SOL here: '+esc(r.address):'Phantom account '+esc(shortA(r.address))} · <b>${esc(solf(r.bal))}</b></div>`:''}${r.note?`<p class="mu" style="margin:6px 0">${esc(r.note)}</p>`:''}${WL.fee?`<p class="mu" style="margin:6px 0">Fee on real trades: ${esc(String(WL.fee))}% on each buy and each sell.</p>`:''}${!real&&WL.realTaken?`<p class="mu" style="margin:6px 0">"${esc(WL.realTaken)}" is using it. Only one sandbox can trade real money for now.</p>`:''}
-  <div class="dact">${r.ready&&!real&&!WL.realTaken?'<button data-use="real" class="p">Use real money</button>':''}${WL.account&&r.address&&r.ready?'<button data-dep="1" class="p">Deposit</button>':''}${WL.account&&r.address?'<button data-wd="1">Withdraw</button>':''}${WL.account?'':'<button data-view="1">Connect Phantom (view only)</button>'}</div></div>`:''}
-  ${werr?`<p class="dn">${esc(werr)}</p>`:''}<div class="dact">${account}<button id="wx">Close</button><button data-ren="1">Rename sandbox</button>${SB.list.length>1&&!real?'<button data-del="1">Remove sandbox</button>':''}</div></div>`}
+ const head=`<div id="wmg"><div class="wmh"><h3>Wallet · ${esc(cur.name)}</h3><button type="button" id="wx" aria-label="Close">✕</button></div>`;
+ if(!WL)return el.innerHTML=head+(werr?`<p class="dn">${esc(werr)}</p>`:'<p class="mu">Loading your wallet…</p>')+'</div>';
+ const real=WL.type==='real',r=WL.real,p=WL.prop,both=!(WL.account&&!WL.practice),view=!both?'real':wtab||WL.type,onReal=view==='real';
+ const tabs=both?`<div class="wmt" role="tablist">${[['prop','Practice'],['real','Real money']].map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${view===k}" class="${view===k?'on':''}">${t}${(k==='real')===real?' <i title="In use"></i>':''}</button>`).join('')}</div>`:'';
+ const using=onReal===real,state=`<p class="wms${using?' up':''}">${using?'● This sandbox trades with this now':'This sandbox is not using this yet'}</p>`;
+ let body='';
+ if(!onReal)body=`<span class="mu">Practice balance</span><b class="wmb">${esc(solf(p.bal))}</b><p class="mu">Pretend money to test the bot. Started with ${esc(solf(p.start))}.</p>${state}`
+   +(real?'<button type="button" class="wmgo" data-use="prop">Switch to practice</button>':'<button type="button" class="wmsec" data-rst="1">Reset balance</button>');
+ else if(!r||!r.address)body=`<p class="mu">${esc((r&&r.note)||'No wallet yet.')}</p>`;
+ else{const taken=!real&&WL.realTaken,low=r.bal!=null&&r.bal<0.021;
+   body=`<span class="mu">In your bot wallet</span><b class="wmb">${esc(solf(r.bal))}</b>
+   <div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div>
+   <div class="wm2"><button type="button" class="wmgo" data-dep="1">Deposit</button><button type="button" class="wmsec" data-wd="1">Withdraw</button></div>
+   ${r.note?`<p class="dn">${esc(r.note)}</p>`:''}${low?'<p class="mu">Deposit more than 0.02 SOL, the bot keeps that for network fees.</p>':''}${WL.fee?`<p class="mu">Fee: ${esc(String(WL.fee))}% on each buy and each sell.</p>`:''}${state}
+   ${taken?`<p class="mu">"${esc(WL.realTaken)}" is using real money. Only one sandbox can at a time.</p>`:!real&&r.ready?'<button type="button" class="wmgo" data-use="real">Start using real money</button>':''}`}
+ el.innerHTML=head+tabs+`<div class="wmc">${body}</div>${werr?`<p class="dn">${esc(werr)}</p>`:''}<div class="wmf">${token?'<a href="/login#account">Account</a>':''}<span></span><button type="button" data-ren="1">Rename sandbox</button>${SB.list.length>1&&!real?'<button type="button" data-del="1">Remove sandbox</button>':''}</div></div>`}
 g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('#wmg'))return;const d=b.dataset;
  if(b.id==='wx')return closeDlg();
- if(d.view){closeDlg();return WALLET.open()}
+ if(d.tab){wtab=d.tab;return wpaint()}
+ if(d.copy)return navigator.clipboard&&navigator.clipboard.writeText(WL.real.address).then(()=>{b.textContent='Copied'},()=>{});
  if(d.rst){closeDlg();return SERVER.reset()}
  if(d.dep)return CASH.open('dep');
  if(d.wd)return CASH.open('wd');
  if(d.use==='real'){try{const w=await call('/wallets',{to:'real',check:true});
-   dlg('Switch to real money?',`<p class="mu">'+(token?'After switching, press Resume to start trading with real SOL from this wallet.':'This sandbox will start trading right away with real SOL from this wallet.')+' You can lose all of it.</p><p style="overflow-wrap:anywhere">${esc(w.wallet)}<br><b>${esc((+w.balance).toFixed(5))} SOL</b></p>`,'Use real money',async()=>{if(await post('/wallets',{to:'real'}))after()})}
+   dlg('Switch to real money?',`<p class="mu">${token?'After switching, press Resume to start trading with real SOL from this wallet.':'This sandbox will start trading right away with real SOL from this wallet.'} You can lose all of it.</p><p style="overflow-wrap:anywhere">${esc(w.wallet)}<br><b>${esc((+w.balance).toFixed(5))} SOL</b></p>`,'Use real money',async()=>{if(await post('/wallets',{to:'real'})){after();setTimeout(()=>openWallets('real'))}})}
   catch(x){tell('Not done',x.message)}return}
  if(d.use==='prop'){if(await post('/wallets',{to:'prop'})){closeDlg();after()}return}
  if(d.ren){const nm=SB.cur?SB.cur.name:'';dlg('Rename sandbox',`<label>Name<input id="wn2" type="text" maxlength="20" value="${esc(nm)}" autocomplete="off"></label>`,'Save',async()=>{if(await post('/sandboxes',{action:'rename',name:g('wn2').value}))load()});return}
