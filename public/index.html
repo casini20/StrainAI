@@ -562,7 +562,7 @@ dialog{z-index:50}
 #side .vw button:hover{background:var(--sf2);color:var(--tx)}#side .vw button.on{background:var(--sf2);color:var(--tx)}
 #side .vw svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sds{border-top:1px solid var(--ln);padding-top:14px;min-width:0}.sds>.lbl{display:block;padding:0 10px 8px}
-#side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}#side .sbt [data-sb]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#side .sbt [data-sb].drag{cursor:grabbing;border-color:var(--tx);background:var(--sf2);color:var(--tx)}
+#side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}#side .sbt [data-sb]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#side .sbt [data-sb].drag{position:relative;z-index:2;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:grabbing;border-color:var(--tx);background:var(--sf2);color:var(--tx)}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
@@ -1412,17 +1412,30 @@ function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cu
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
 /* drag a sandbox above or below another one: at once with a mouse, after a short hold on touch screens */
-(()=>{const nav=g('sbt');let b=null,x=0,y=0,hold=0,touch=false,moved=false;
- const start=()=>{sbDrag=true;moved=true;b.classList.add('drag')};
- const end=()=>{clearTimeout(hold);if(!b)return;const was=sbDrag;b.classList.remove('drag');b=null;sbDrag=false;if(!was)return;
-  try{localStorage.setItem(ORD,JSON.stringify([...nav.querySelectorAll('[data-sb]')].map(e=>e.dataset.sb)))}catch(e){}
-  delete nav.dataset.k;tabsPaint();WV.paint()};
- nav.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sb]');if(!t||e.button)return;b=t;x=e.clientX;y=e.clientY;moved=false;touch=e.pointerType==='touch';if(touch)hold=setTimeout(start,300)});
- addEventListener('pointermove',e=>{if(!b)return;const far=Math.hypot(e.clientX-x,e.clientY-y)>6;
-  if(!sbDrag){if(far){if(touch){clearTimeout(hold);b=null}else start()}return}
-  const col=getComputedStyle(nav).flexDirection==='column',p=col?e.clientY:e.clientX;
-  const next=[...nav.querySelectorAll('[data-sb]')].filter(n=>n!==b).find(n=>{const r=n.getBoundingClientRect();return p<(col?r.top+r.height/2:r.left+r.width/2)})||g('sba');
-  if(b.nextElementSibling!==next)nav.insertBefore(b,next)});
+(()=>{const nav=g('sbt');let b=null,x=0,y=0,hold=0,touch=false,moved=false,col=true,from=0;
+ const tabs=()=>[...nav.querySelectorAll('[data-sb]')],pos=n=>col?n.offsetTop:n.offsetLeft,size=n=>col?n.offsetHeight:n.offsetWidth;
+ const shift=d=>col?`translate(0,${d}px)`:`translate(${d}px,0)`;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,time=still?0:180,ease='cubic-bezier(.2,.8,.2,1)';
+ const start=()=>{sbDrag=true;moved=true;col=getComputedStyle(nav).flexDirection==='column';from=pos(b);b.classList.add('drag')};
+ /* the others slide from where they were to their new place */
+ const move=(t,before)=>{const rest=[...nav.children].filter(n=>n!==t),was=rest.map(n=>n.getBoundingClientRect());nav.insertBefore(t,before);
+  rest.forEach((n,i)=>{const r=n.getBoundingClientRect(),dx=was[i].left-r.left,dy=was[i].top-r.top;if(dx||dy)n.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:time,easing:ease})})};
+ const end=()=>{clearTimeout(hold);const t=b;b=null;if(!t||!sbDrag)return;
+  const now=t.style.transform||'none';t.style.transform='';
+  /* it glides into its place, and only then is the list drawn again */
+  const done=()=>{if(!sbDrag)return;t.classList.remove('drag');sbDrag=false;
+   try{localStorage.setItem(ORD,JSON.stringify(tabs().map(e=>e.dataset.sb)))}catch(e){}
+   delete nav.dataset.k;tabsPaint();WV.paint()};
+  t.animate([{transform:now},{transform:'none'}],{duration:time,easing:ease}).finished.then(done,done)};
+ nav.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sb]');if(!t||e.button||sbDrag)return;b=t;x=e.clientX;y=e.clientY;moved=false;touch=e.pointerType==='touch';if(touch)hold=setTimeout(start,300)});
+ addEventListener('pointermove',e=>{if(!b)return;
+  if(!sbDrag){if(Math.hypot(e.clientX-x,e.clientY-y)>6){if(touch){clearTimeout(hold);b=null;return}start()}else return}
+  /* the held sandbox follows the pointer along the list, and takes a place once it is past a neighbour's middle */
+  const all=tabs(),first=all[0],last=all[all.length-1];
+  const at=Math.max(pos(first),Math.min(from+(col?e.clientY-y:e.clientX-x),pos(last)+size(last)-size(b))),others=all.filter(n=>n!==b);
+  const next=others.find(n=>{const mid=pos(n)+size(n)/2;return pos(n)>pos(b)?at+size(b)<mid:at<mid})||g('sba');
+  if(b.nextElementSibling!==next)move(b,next);
+  b.style.transform=shift(at-pos(b))});
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
  nav.addEventListener('touchmove',e=>{if(sbDrag)e.preventDefault()},{passive:false});
  nav.addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
