@@ -18,7 +18,8 @@ function fromSupabase(env,fetchFn){
   const P={};/* max_live is optional in the table: without it, only max may run all its sandboxes live */
   for(const p of plans){const max=Math.min(20,Math.max(1,p.max_sandboxes|0));P[p.name]={max,live:Math.min(max,p.max_live>0?p.max_live|0:p.name==='max'?max:1),practice:p.practice===true,real:p.real===true}}
   if(!P.free)throw new Error('the plans table has no "free" row');return{plans:P,users:new Map(users.map(u=>[u.user_id,u.plan]))}}}
-function create(dir,env=process.env,fetchFn=fetch){
+/* paid(id): {plan} for an account with a running paid period, else null (billing.js) */
+function create(dir,env=process.env,fetchFn=fetch,paid=()=>null){
  const PF=path.join(dir,'plans.json'),AF=path.join(dir,'accounts.json');
  const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),read=fromSupabase(env,fetchFn);
  let plans={},seen=-1,remote=null,warned='';
@@ -26,7 +27,11 @@ function create(dir,env=process.env,fetchFn=fetch){
  let first=refresh();if(read)setInterval(refresh,30000).unref();
  /* true once the plans are known; while they are not, it tries again */
  async function ready(){if(!read)return true;await first;if(!remote)await(first=refresh());return!!remote}
- function planOf(id){
+ /* the plan set by hand, or the one paid for when that is bigger */
+ function planOf(id){const own=setPlan(id),p=paid(id);if(!p)return own;
+  const all=read&&remote?remote.plans:PLANS,bought=has(all,p.plan)?all[p.plan]:PLANS[p.plan];
+  return bought&&bought.max>own.max?{name:p.plan,...bought}:own}
+ function setPlan(id){
   if(read){const all=remote?remote.plans:PLANS,n=remote&&remote.users.get(id),name=n&&has(all,n)?n:'free';return{name,...all[name]}}
   try{const m=fs.statSync(PF).mtimeMs;if(m!==seen){seen=m;plans=JSON.parse(fs.readFileSync(PF,'utf8'))||{}}}
   catch(e){if(e.code==='ENOENT'){plans={};seen=-1}else console.error('plans.json is not valid, keeping the last good plans:',e.message)}

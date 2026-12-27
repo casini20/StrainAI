@@ -11,6 +11,8 @@
     { "source": "/rulesets", "destination": "https://dental-finch-pouring.ngrok-free.dev/rulesets" },
     { "source": "/settings", "destination": "https://dental-finch-pouring.ngrok-free.dev/settings" },
     { "source": "/mode", "destination": "https://dental-finch-pouring.ngrok-free.dev/mode" },
+    { "source": "/checkout/:plan", "destination": "/checkout/index.html" },
+    { "source": "/billing", "destination": "https://dental-finch-pouring.ngrok-free.dev/billing" },
     { "source": "/onboard", "destination": "https://dental-finch-pouring.ngrok-free.dev/onboard" },
     { "source": "/deposit", "destination": "https://dental-finch-pouring.ngrok-free.dev/deposit" },
     { "source": "/withdraw", "destination": "https://dental-finch-pouring.ngrok-free.dev/withdraw" },

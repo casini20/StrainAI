@@ -27,7 +27,20 @@ const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
    for the owner, otherwise the account id. The owner signs in with that account. */
-const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname),USER_MAXS=20;
+const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname,process.env,fetch,id=>bills.active(id)),USER_MAXS=20;
+/* paying for a plan with crypto. SOL, USDC and USDT go to PLAN_WALLET (or the wallet that gets the preset fees),
+   bitcoin to PLAN_WALLET_BTC and ether to PLAN_WALLET_ETH. A coin without an address is not offered. */
+const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),
+ paypal:{clientId:(process.env.PAYPAL_CLIENT_ID||'').trim(),secret:(process.env.PAYPAL_CLIENT_SECRET||'').trim(),sandbox:process.env.PAYPAL_ENV==='sandbox'},
+ rate:async coin=>{const r=await fetch(`https://api.coinbase.com/v2/exchange-rates?currency=${coin}`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('no rate');return Number((await r.json()).data.rates.USD)}});
+setInterval(()=>bills.sweep(),60000).unref();
+async function billingAction(b,user){if(!user)throw{code:400,msg:'Sign in with your own account to buy a plan.'};
+ try{if(b.action==='order')return await bills.order(user,String(b.plan),String(b.bill),String(b.coin||'sol'),b.code);
+  if(b.action==='quote')return bills.quote(user,String(b.plan),String(b.bill),b.code);
+  if(b.action==='paypal-start')return await bills.start(user,String(b.plan),String(b.bill),b.code,b.back);
+  if(b.action==='paypal')return await bills.subscribe(user,b.id);
+  return await bills.check(user,String(b.order))}
+ catch(e){if(e.code&&e.msg)throw e;console.error('plan payment:',e.message);throw{code:502,msg:String(b.action).startsWith('paypal')?'PayPal could not be reached. If you paid, leave this page open: it keeps checking.':'The blockchain could not be reached. If you paid, nothing is lost: we keep checking.'}}}
 /* other accounts trade real money only when you switch it on, each with its own Privy wallet, never yours */
 const userReal=()=>process.env.USER_REAL_TRADING==='1'&&!!(process.env.PRIVY_APP_ID&&process.env.PRIVY_APP_SECRET);
 const NOT_OPEN='Real money is not open yet for accounts.';
@@ -383,7 +396,7 @@ const server=http.createServer(async(req,res)=>{try{
  if((path==='/'||path==='/dashboard')&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=page.gz=page.gz||zlib.gzipSync(page.raw);head['Content-Encoding']='gzip'}res.writeHead(200,head);return res.end(out)}
  /* the public landing page */
- if(/^\/(welcome|start|login|profile|upgrade)\/?$/.test(path)&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
+ if((/^\/(welcome|start|login|profile|upgrade|checkout)\/?$/.test(path)||/^\/checkout\/(plus|max)-(monthly|yearly)$/.test(path))&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});return res.end(fs.readFileSync(f))}
  if(path==='/server'&&req.method==='GET')return send(res,200,{server:true,push:true,accounts:!!OWNER});
  if(FILES[path]&&req.method==='GET'){const f=here('public'+path);if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
@@ -394,6 +407,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(user&&!await accounts.ready())return send(res,503,{error:'Plans cannot be read right now. Try again in a minute.'});
  welcome(user);
  const q=new URLSearchParams(req.url.split('?')[1]||'');
+if(path==='/billing'&&req.method==='GET'){if(q.get('order'))return send(res,200,await billingAction({order:q.get('order')},user));const p=user&&bills.active(user);return send(res,200,{coins:bills.coins(),paypal:bills.paypalOn(),account:!!user,plan:user?accounts.planOf(user).name:'',until:p?p.until:0})}
  if(path==='/onboard'&&req.method==='GET')return send(res,200,onboardView(user));
  if(path==='/state'&&req.method==='GET')return sendState(req,res,getSb(q.get('sb'),user));
  if(path==='/wallets'&&req.method==='GET')return send(res,200,await walletInfo(getSb(q.get('sb'),user)));
@@ -405,6 +419,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(req.method==='POST'){const b=await body(req);
   if(path==='/rulesets'){return send(res,200,await setsAction(b,user))}
   if(path==='/unlearn'){const t=R(getSb(b.sb,user).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
+  if(path==='/billing')return send(res,200,await billingAction(b,user));
   if(path==='/onboard')return send(res,200,onboard(user,b));
   if(path==='/settings'){setRules(getSb(b.sb,user),b);return send(res,200,{ok:true})}
   if(path==='/mode'){const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}

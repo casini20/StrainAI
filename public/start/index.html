@@ -178,7 +178,7 @@ const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span
 const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
  billSwitch()+`<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','Max 1 with real money','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 with real money','Practice money'])}</div>
  ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
- <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Nothing is charged today. You send a request and we switch the plan on.'}</p>`;
+ <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'You pay after your account is set up. Nothing is charged yet.'}</p>`;
 /* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
 const locked=paid=>!paid&&A.plan==='free';
 const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');

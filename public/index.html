@@ -2174,7 +2174,7 @@ const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span
 const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
  billSwitch()+`<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','Max 1 with real money','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 with real money','Practice money'])}</div>
  ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
- <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Nothing is charged today. You send a request and we switch the plan on.'}</p>`;
+ <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'You pay after your account is set up. Nothing is charged yet.'}</p>`;
 /* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
 const locked=paid=>!paid&&A.plan==='free';
 const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');
@@ -2190,7 +2190,7 @@ const body=()=>step===0?robotStep():step===1?riskStep():kind()==='Plan'?planStep
 /* on the last step: nothing chosen yet, or practice without a plan that has it */
 const stuck=()=>kind()==='Account'&&(!A.mode||A.mode==='practice'&&locked(info.practice));
 function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
- const N=names(),last=step===N.length-1,label=!last?(kind()==='Plan'?'Continue with '+PLANS[A.plan][0]:'Continue'):info.practice||A.plan==='free'?'Finish':'Request '+PLANS[A.plan][0]+' · '+price(A.plan)+'/mo';
+ const N=names(),last=step===N.length-1,label=!last?(kind()==='Plan'?'Continue with '+PLANS[A.plan][0]:'Continue'):info.practice||A.plan==='free'?'Finish':'Pay for '+PLANS[A.plan][0]+' · '+price(A.plan)+'/mo';
  el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="${N.length}" aria-valuenow="${step+1}">${N.map((n,i)=>`<span class="${i<=step?'f':''}"><i>${i+1}</i>${n}</span>`).join('')}</div><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
  <div class="ob-body${fresh?' in':''}">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
  <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':''}<button type="button" class="go" data-next ${busy||stuck()?'disabled':''}>${label}</button></div></div>`;
@@ -2200,7 +2200,7 @@ function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const k
 function tick(t){if(!el)return;draw(t);anim=requestAnimationFrame(tick)}
 function close(){cancelAnimationFrame(anim);el.remove();el=null;document.body.style.overflow=''}
 function wear(){const k=skin(A.skin);for(const id of Object.keys(DEFLOOK))setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}
-const plans=()=>'/upgrade?plan='+A.plan+'&bill='+(yearly()?'yearly':'monthly');
+const plans=()=>'/checkout/'+A.plan+'-'+(yearly()?'yearly':'monthly');
 async function finish(skipped){const sell=!skipped&&!info.practice&&A.plan!=='free';
  if(preview){if(sell)location.href=plans();else close();return}
  busy=true;err='';paint();

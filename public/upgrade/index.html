@@ -45,26 +45,19 @@ h1,.sub,.faq{animation:rise .4s ease backwards}
    <a class="free" href="/dashboard">Go to dashboard</a></section>
   <section class="plan pop"><span class="tag">Most popular</span><h2>Plus</h2><div class="price" data-m="$9.99" data-y="$8.49"><b>$8.49</b><small> / month</small></div><p class="year" data-y="Billed annually, $101.88 a year">Billed annually, $101.88 a year</p><p class="per" data-m="$5.00 per sandbox" data-y="$4.25 per sandbox a month">$4.25 per sandbox a month</p>
    <ul><li>2 sandboxes</li><li>Max 1 with real money</li><li>Practice money</li><li>All rules and robots</li></ul>
-   <button type="button" data-plan="plus">Request Plus</button></section>
+   <button type="button" data-plan="plus">Get Plus</button></section>
   <section class="plan val"><span class="tag">Best value</span><h2>Max</h2><div class="price" data-m="$14.99" data-y="$12.74"><b>$12.74</b><small> / month</small></div><p class="year" data-y="Billed annually, $152.88 a year">Billed annually, $152.88 a year</p><p class="per" data-m="$3.00 per sandbox" data-y="$2.55 per sandbox a month">$2.55 per sandbox a month</p>
    <ul><li>5 sandboxes</li><li><b>All 5 with real money</b></li><li>Practice money</li><li>All rules and robots</li></ul>
-   <button type="button" data-plan="max">Request Max</button></section>
+   <button type="button" data-plan="max">Get Max</button></section>
  </div>
- <p id="msg" role="status"></p>
- <div class="faq"><h2>Good to know</h2>
+  <div class="faq"><h2>Good to know</h2>
   <details><summary>What is practice money?</summary><p>The bot trades real market prices with pretend SOL, so you can test your rules without risking anything. Real results can differ.</p></details>
   <details><summary>How do several real-money sandboxes work?</summary><p>Each real-money sandbox has its own wallet and its own SOL, so one bot never spends another's money. You deposit and withdraw per sandbox.</p></details>
-  <details><summary>Can I change plan later?</summary><p>Yes. Send a new request and it replaces the one you sent before.</p></details>
+  <details><summary>Can I change plan later?</summary><p>Yes. Pay for the other plan at any time. A plan runs until the end of the period you paid for and does not renew by itself.</p></details>
   <details><summary>Is there a fee on trades?</summary><p>Real-money trades can carry a small fee on each buy and sell. Your wallet page shows the rate.</p></details></div>
- <p class="note">Online payment is not set up yet, so you are not charged now. We switch your plan on after your request.<br>Real-money trading for accounts may not be open yet.</p>
+ <p class="note">You pay on the next screen. Your plan switches on when the payment arrives.<br>Real-money trading for accounts may not be open yet.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-/* the publishable key is meant to be public; never put a secret key here */
-const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
-const say=t=>document.getElementById('msg').textContent=t,buttons=document.querySelectorAll('[data-plan]');
-let user=null;
-const asked=(p,c)=>say('You asked for '+(p==='max'?'Max':'Plus')+(c?', billed '+c:'')+'. We will switch it on.');
 let bill=new URLSearchParams(location.search).get('bill')==='monthly'?'monthly':'yearly';
 function showBill(){const y=bill==='yearly';
  document.querySelectorAll('[data-bill]').forEach(b=>{const on=b.dataset.bill===bill;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -72,20 +65,9 @@ function showBill(){const y=bill==='yearly';
  document.querySelectorAll('.per[data-y]').forEach(p=>p.textContent=p.dataset[y?'y':'m']);
  document.querySelectorAll('.year').forEach(p=>p.textContent=y?p.dataset.y:'Billed monthly')}
 document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{bill=b.dataset.bill;showBill()});showBill();
-/* the billing period goes with the request; a database without that column yet still takes the plan */
-const send=async plan=>{const put=async row=>{let r=await sb.from('upgrade_requests').insert(row);if(r.error&&r.error.code==='23505')r=await sb.from('upgrade_requests').update(row).eq('user_id',user.id);return r};
- const r=await put({plan,billing:bill});return r.error?put({plan}):r};
-buttons.forEach(b=>b.onclick=async()=>{if(!sb){say('Could not load. Reload and try again.');return}
- if(!user){location.href='/login#register';return}
- buttons.forEach(x=>x.disabled=true);
- /* one request per account: a second one changes the plan asked for */
- const r=await send(b.dataset.plan);
- buttons.forEach(x=>x.disabled=false);
- if(r.error)say('That did not work. Try again in a moment.');else asked(b.dataset.plan,bill)});
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const c=new URLSearchParams(location.search).get('code');location.href='/checkout/'+b.dataset.plan+'-'+bill+(c?'?code='+encodeURIComponent(c):'')});
 const want=new URLSearchParams(location.search).get('plan');
 if(want==='plus'||want==='max')document.querySelectorAll('.plan').forEach(c=>{const b=c.querySelector('button');c.classList.toggle('top',!!b&&b.dataset.plan===want)});
-(async()=>{if(!sb)return;const{data}=await sb.auth.getSession();user=data.session&&data.session.user;if(!user)return;
- const r=await sb.from('upgrade_requests').select('plan').maybeSingle();if(r.data)asked(r.data.plan)})();
 </script>
 </body>
 </html>
