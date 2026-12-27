@@ -349,6 +349,19 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 #sbx.max .nv{flex:1 1 0;height:auto;min-height:0}
 /* panels opened from the expanded sandbox (trading rules, a robot, a coin) sit above it */
 body:has(#sbx.max) .ov{z-index:110}body:has(#sbx.max) .dr{z-index:111}
+/* multi view */
+#mv{display:none}body.mv #mv{display:block}body.mv main>:not(#mv),body.mv .note{display:none!important}
+.mvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
+.mvt,.mvadd{height:560px;border-radius:14px;min-width:0}.mvt{display:flex;flex-direction:column;border:1px solid var(--ln2);overflow:hidden;background:#000}
+.mvh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);font-size:13px}.mvh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mvh small{color:var(--mu);white-space:nowrap}.mvh span{margin-left:auto;white-space:nowrap;font:500 12px "IBM Plex Mono",monospace}
+.mvh button{border:1px solid var(--ln2);border-radius:8px;background:none;color:var(--tx);padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.mvt iframe{flex:1;width:100%;border:0;background:#000}
+.mvadd{display:grid;border:2px dashed var(--ln2);overflow:auto}
+.mvplus{border:0;background:none;color:var(--mu);font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.mvplus i{font-style:normal;font-size:44px;font-weight:300;line-height:1;width:76px;height:76px;display:grid;place-items:center;border:2px solid var(--ln2);border-radius:50%}.mvplus:hover{color:var(--tx)}.mvplus:hover i{border-color:#3ddc97;color:#3ddc97}
+.mvm{align-self:center;justify-self:center;width:min(280px,90%);display:flex;flex-direction:column;gap:8px;padding:16px 0}.mvm b{text-align:center;margin-bottom:4px}.mvm p{color:var(--mu);font-size:13px;text-align:center;margin:0}
+.mvm button{display:flex;justify-content:space-between;border:1px solid var(--ln2);border-radius:10px;background:none;color:var(--tx);padding:12px;font:inherit;font-size:13px;cursor:pointer}.mvm button:hover{border-color:#3ddc97}.mvm small{color:var(--mu)}.mvm .mvc{border:0;justify-content:center;color:var(--mu)}
+/* one tile of multi view: the robots only */
+html.embed,html.embed body{overflow:hidden}html.embed #sbx{position:fixed;inset:0;z-index:100;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}html.embed #sbx>:not(.nv){display:none!important}html.embed #sbx .nv{flex:1 1 0;height:auto;min-height:0}html.embed .ov{z-index:110}html.embed .dr{z-index:111}
 /* journal */
 .tabs{display:flex;align-items:center;gap:10px;min-width:0}.tabs .sbt{flex:1;min-width:0}
 .vw{flex:none;margin-left:auto}.vw button{padding:9px 18px;font-size:12.5px;white-space:nowrap}
@@ -583,6 +596,7 @@ dialog{z-index:50}
 #side .vw svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sds{border-top:1px solid var(--ln);padding-top:14px;min-width:0}.sds>.lbl{display:block;padding:0 10px 8px}
 #side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}#side .sbt [data-sb]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#side .sbt [data-sb].drag{position:relative;z-index:2;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:grabbing;border-color:var(--tx);background:var(--sf2);color:var(--tx)}
+#mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
@@ -601,6 +615,7 @@ main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.
 @media(max-width:1200px){.adv{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){body{padding-left:0}
  #side{position:static;width:auto;border:0;padding:10px 10px 0;overflow:visible;gap:0;background:none}.sdh,.sds>.lbl{display:none}.sds{border:0;padding:0}
+ .sds{display:flex;gap:8px;align-items:center}#side .sbt{flex:1;min-width:0}#mvb{order:-1;width:auto;flex:none;margin:0;gap:6px;white-space:nowrap}
  #side .sbt{flex-direction:row;overflow-x:auto}#side .sbt button{width:auto;border-color:var(--ln)}
  #side .vw{position:fixed;left:0;right:0;bottom:0;z-index:14;flex-direction:row;background:var(--bg);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
  #side .vw button{flex:1;flex-direction:column;gap:3px;text-align:center;justify-content:center;font-size:11px;padding:6px 2px}
@@ -674,7 +689,7 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 <aside id="side">
   <div class="sdh"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</div>
   <nav class="vw" id="vw" role="tablist" aria-label="Pages"><button data-v="sandbox" role="tab" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="1.3"/><path d="M12 4.8V8"/><rect x="4.5" y="8" width="15" height="12" rx="4"/><path d="M9.5 12.5v2M14.5 12.5v2M2 13v3M22 13v3"/></svg><span>Sandbox</span></button><button data-v="dash" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></button><button data-v="rules" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Rules</span></button><button data-v="journal" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Journal</span></button><button data-v="wallet" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v3M3 6v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 12v4h-4a2 2 0 0 1 0-4z"/></svg><span>Wallet</span></button></nav>
-  <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav></div>
+  <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><button type="button" id="mvb" data-v="multi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 4.500h7v15h-7zM13.500 4.500h7v15h-7z"/></svg><span>Multi view</span></button></div>
 </aside>
 <main>
 <div class="mini" id="mini">
@@ -733,6 +748,7 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 <section class="jr" id="jr" aria-label="Journal"></section>
 <section class="wv" id="wv" aria-label="Wallet"></section>
 <section id="rl" aria-label="Rule presets"></section>
+<section id="mv" aria-label="Multi view"></section>
 </main>
 <p class="note"></p>
 <dialog id="dlg"><div id="dlgb"></div></dialog>
@@ -821,11 +837,13 @@ function render(){
 /* ---- sandbox view settings (saved in this browser) ---- */
 const VD={theme:'dark',layout:'circle',style:'robot',lines:'straight',height:660,size:100,hop:130,grid:true,labels:true,stats:true,bubbles:false,fx:true,flow:true,tokens:true,watched:true,history:false,off:[]};
 /* the sandbox shown (the first one keeps the old storage names; the others add its id) */
-const SBK='agentdesk:sandbox';let SBID='';try{SBID=localStorage.getItem(SBK)||''}catch(e){}if(!/^p[0-9a-f]{6}$/.test(SBID))SBID='';
+/* ?embed=<sandbox> is one tile of Multi view: only that sandbox, and nothing about it is remembered */
+const EMBED=new URLSearchParams(location.search).get('embed');if(EMBED!==null)document.documentElement.classList.add('embed');
+const SBK='agentdesk:sandbox';let SBID='';try{SBID=EMBED!==null?EMBED:localStorage.getItem(SBK)||''}catch(e){}if(!/^p[0-9a-f]{6}$/.test(SBID))SBID='';
 let SFX=SBID?':'+SBID:'';
 let VK='agentdesk:view:v2'+SFX;
 let V={...VD,off:[]};try{let s=JSON.parse(localStorage.getItem(VK));if(!s&&SBID){s=JSON.parse(localStorage.getItem('agentdesk:view:v2'));if(s)s={theme:s.theme,fx:s.fx}}if(s)V={...V,...s,off:Array.isArray(s.off)?s.off:[]}}catch(e){}
-V.theme='dark';
+V.theme='dark';if(EMBED!==null)V.size=Math.min(V.size,70); /* a tile is small: smaller robots, so they do not overlap */
 const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V))}catch(e){}};
 /* checked coins waiting to be animated. The counters leave out whatever has not arrived on screen yet. */
 const LINE=[];
@@ -1023,7 +1041,7 @@ const born=new Map();
 let BK='agentdesk:bubbles'+SFX;let spotsMoved={};try{spotsMoved=JSON.parse(localStorage.getItem(BK))||{}}catch(e){}
 /* show another sandbox without reloading: its own looks, layout and view settings are read in */
 function swapSb(id){SBID=id;SFX=id?':'+id:'';VK='agentdesk:view:v2'+SFX;LOOKK='agentdesk:bots:v1'+SFX;LK='agentdesk:layout:v4'+SFX;BK='agentdesk:bubbles'+SFX;
- try{if(id)localStorage.setItem(SBK,id);else localStorage.removeItem(SBK)}catch(e){}
+ try{if(EMBED!==null){}else if(id)localStorage.setItem(SBK,id);else localStorage.removeItem(SBK)}catch(e){}
  let v=null;try{v=JSON.parse(localStorage.getItem(VK));if(!v&&id){v=JSON.parse(localStorage.getItem('agentdesk:view:v2'));if(v)v={theme:v.theme,fx:v.fx}}}catch(e){}
  if(v)v.theme='dark';
  const keep=V.off;V={...VD,off:keep,...(v||{})};if(!Array.isArray(V.off))V.off=keep.slice();
@@ -1867,7 +1885,7 @@ g('rl').addEventListener('change',async e=>{if(e.target.id==='rlo'){order=e.targ
 setInterval(()=>{if(open&&!document.hidden&&(of!==SBID||Date.now()-at>(NGROK?180000:60000)))load()},1500);
 return{show(v){open=v;document.body.classList.toggle('rl',v);if(v){window.scrollTo(0,0);load()}}}})();
 addEventListener('rules-applied',()=>load()); /* the dashboard's own load: balance, rules chip */
-return{rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
+return{sandboxes:()=>({list:ordered(),max:SB.max}),addSandbox:()=>addSb(),openSandbox:id=>{const first=SB.list[0]&&SB.list[0].id,to=id===first?'':id;if(to!==SBID)pick(to)},rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
  reset:()=>dlg('Reset this prop account?','<p class="mu">All practice trades, open positions and results on the server will be erased.</p><label>Starting balance (SOL)<input id="rb" type="number" min="0.01" max="1000" step="0.1" value="'+(cfg.start||1)+'"></label>','Reset',async()=>{if(await post('/reset',{start:+g('rb').value||cfg.start||1})){lastCoin=lastTrade=null;load()}}),
  call:(p,b)=>call(p,b),online:()=>on,
  start(){on=true;document.querySelector('.note').textContent='The bot runs on your server and keeps going while this page is closed, until you pause or stop it. Pause means no new buys; open positions still follow the exit rules. Balances are in SOL, based on Jupiter quotes. In real money mode, The balance chart takes one step per closed trade, so SOL you add to or take out of the bot wallet only shows at its end. A connected wallet is view only.';
@@ -1889,11 +1907,11 @@ const ANIM=(()=>{const calm=matchMedia('(prefers-reduced-motion: reduce)');let t
 const JOURNAL=(()=>{
 const VWK='agentdesk:view';let view='sandbox';
 /* each page has its own address (#/rules and so on), so links, reload and the back button work */
-const PAGES={sandbox:['sandbox','Sandbox','sv'],dash:['dashboard','Dashboard','dv'],rules:['rules','Rules','rl'],journal:['journal','Journal','jv'],wallet:['wallet','Wallet','wv']};
+const PAGES={sandbox:['sandbox','Sandbox','sv'],dash:['dashboard','Dashboard','dv'],rules:['rules','Rules','rl'],journal:['journal','Journal','jv'],wallet:['wallet','Wallet','wv'],multi:['multi','Multi view','mv']};
 const fromHash=()=>Object.keys(PAGES).find(k=>location.hash==='#/'+PAGES[k][0]);
-try{const v=fromHash()||localStorage.getItem(VWK);if(PAGES[v])view=v}catch(e){}
+try{const v=EMBED!==null?'sandbox':fromHash()||localStorage.getItem(VWK);if(PAGES[v])view=v}catch(e){}
 function mark(){for(const k in PAGES)document.body.classList.toggle(PAGES[k][2],k===view);g('pgt').textContent=PAGES[view][1];
- g('vw').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
+ [...g('vw').querySelectorAll('button'),g('mvb')].forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
 let J=null,scope='month',month='',sel='',day=null,dayKey='',loadedSb=null,busy=false,err='',checked=false,last=0;
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const tn=n=>n>1e-9?'up':n<-1e-9?'dn':'mu',sgd=(n,d)=>(n>=0?'+':'')+$(n,d),dash='–';
@@ -1909,9 +1927,11 @@ function show(v,back){const moved=v!==view;view=v;mark();SERVER.walletView(v==='
  if(!back&&moved)history.pushState(null,'','#/'+PAGES[v][0]);
  if(moved){window.scrollTo(0,0);setTimeout(ANIM,0)}
  if(v==='dash'||v==='sandbox')render(); /* charts need drawing once their page is visible */
- if(v==='journal'){paint();load()}}
+ if(v==='journal'){paint();load()}
+ if(typeof MULTI!=='undefined')MULTI.paint()}
 addEventListener('popstate',()=>{const v=fromHash()||'sandbox';if(v!==view)show(v,true)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)show(b.dataset.to)});
+g('mvb').addEventListener('click',()=>show('multi'));
 g('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v)show(b.dataset.v)});
 async function load(){if(view!=='journal'||busy||!checked||!SERVER.online())return paint();busy=true;last=Date.now();const sb=SBID;
  try{const j=await SERVER.call('/journal');if(sb!==SBID)return;
@@ -2063,6 +2083,33 @@ document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});doc
 /* "Log out" on the profile page comes here, where this device's notifications can be turned off too */
 if(location.hash==='#logout'){history.replaceState(null,'',location.pathname);setTimeout(leave,0)}})();
 /* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
+/* ---- Multi view: several sandboxes side by side, each one live in its own tile ---- */
+const MULTI=(()=>{const MK='agentdesk:multi';let shown=[],menu=false,before=null;
+ try{const a=JSON.parse(localStorage.getItem(MK));if(Array.isArray(a))shown=a.filter(x=>typeof x==='string')}catch(e){}
+ const save=()=>{try{localStorage.setItem(MK,JSON.stringify(shown))}catch(e){}},root=()=>g('mv');
+ function paint(){const el=root();if(!document.body.classList.contains('mv')){if(el.firstChild)el.textContent='';return}
+  const{list,max}=SERVER.sandboxes();if(!list.length){if(!el.firstChild)el.innerHTML='<p class="mu">Loading your sandboxes…</p>';return}
+  /* a sandbox made from this page gets its tile right away */
+  if(before){const made=list.find(x=>!before.includes(x.id));if(made){shown.push(made.id);before=null;save()}}
+  const keep=shown.filter(id=>list.some(x=>x.id===id));if(keep.length!==shown.length){shown=keep;save()}
+  let grid=el.querySelector('.mvg');if(!grid){el.innerHTML='<div class="mvg"><div class="mvadd"></div></div>';grid=el.firstChild}
+  const add=grid.querySelector('.mvadd');
+  grid.querySelectorAll('.mvt').forEach(t=>{if(!shown.includes(t.dataset.id))t.remove()});
+  for(const id of shown){const x=list.find(y=>y.id===id);let t=[...grid.querySelectorAll('.mvt')].find(n=>n.dataset.id===id);
+   if(!t){t=document.createElement('div');t.className='mvt';t.dataset.id=id;
+    t.innerHTML=`<div class="mvh"><b></b><small></small><span></span><button type="button" data-open="${esc(id)}">Open</button><button type="button" data-rm="${esc(id)}" aria-label="Remove from Multi view">×</button></div><iframe title="Sandbox" src="${location.pathname}?embed=${encodeURIComponent(id)}" loading="lazy"></iframe>`;grid.insertBefore(t,add)}
+   const head=[x.name,(x.real?'Live':'Practice')+(x.mode&&x.mode!=='running'?' · '+x.mode:''),x.bal!=null?Number(x.bal).toFixed(4)+' SOL':''],els=[t.querySelector('b'),t.querySelector('small'),t.querySelector('.mvh span')];
+   els.forEach((n,i)=>{if(n.textContent!==head[i])n.textContent=head[i]})}
+  const left=list.filter(x=>!shown.includes(x.id));
+  const h=menu?`<div class="mvm"><b>Add a sandbox</b>${left.map(x=>`<button type="button" data-add="${esc(x.id)}"><span>${esc(x.name)}</span><small>${x.real?'Live':'Practice'}</small></button>`).join('')}${list.length<max?'<button type="button" data-new="1"><span>+ New sandbox</span></button>':''}${!left.length&&list.length>=max?`<p>All your sandboxes are already here (${max} at most).</p>`:''}<button type="button" class="mvc" data-cancel="1">Cancel</button></div>`
+   :'<button type="button" class="mvplus" data-menu="1" aria-label="Add a sandbox to Multi view"><i>+</i>Add a sandbox</button>';
+  if(add.dataset.h!==h){add.dataset.h=h;add.innerHTML=h}}
+ g('mv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.menu)menu=true;else if(d.cancel)menu=false;else if(d.add){shown.push(d.add);menu=false;save()}else if(d.rm){shown=shown.filter(x=>x!==d.rm);save()}
+  else if(d.new){before=SERVER.sandboxes().list.map(x=>x.id);menu=false;SERVER.addSandbox()}else if(d.open){SERVER.openSandbox(d.open);return JOURNAL.show('sandbox')}
+  paint()});
+ if(EMBED===null)setInterval(paint,1000);
+ return{paint}})();
 const ONB=(()=>{
 const RISKS=[['low','Careful','Low risk',5,2,'Strictest checks before buying'],['medium','Balanced','Medium risk',15,4,'Standard checks before buying'],['high','Aggressive','High risk',60,6,'Looser checks, more coins get through']];
 const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
@@ -2138,7 +2185,7 @@ async function check(){const demo=location.hash==='#welcome';let v=null;
  if(demo)return show(v&&v.needed?v:{plan:'free',practice:false,realOpen:false},!(v&&v.needed));
  if(v&&v.needed)show(v,false)}
 return{check}})();
-fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(location.hash==='#welcome'&&!(s&&s.server&&s.accounts))ONB.check();if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.accounts)ONB.check();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
+fetch('/server',{headers:NGH}).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{if(EMBED===null&&location.hash==='#welcome'&&!(s&&s.server&&s.accounts))ONB.check();if(s&&s.server){SERVER.accounts(s.accounts);SERVER.start();if(s.accounts)ONB.check();if(s.push)PUSH.start()}else SERVER.away();JOURNAL.ready()});
 </script>
 <script>
 /* the "scroll for more" button under each list that has more than fits */
