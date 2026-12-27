@@ -330,15 +330,23 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 /* sandbox settings: a panel under the cogwheel */
 #sbx{position:relative}#stb.cog{width:38px;padding:0;display:grid;place-items:center}
 .sbh .btns{margin-left:auto}
-#studio{position:absolute;z-index:20;right:12px;top:var(--top,64px);width:min(340px,calc(100% - 24px));max-height:min(560px,calc(100% - 76px));display:flex;flex-direction:column;background:#0a0a0a;border:1px solid var(--ln2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden}
+#studio{position:fixed;z-index:200;top:0;right:0;bottom:0;width:min(380px,100%);display:flex;flex-direction:column;background:#0a0a0a;border-left:1px solid var(--ln2);box-shadow:-24px 0 60px rgba(0,0,0,.6)}
 #studio[hidden]{display:none}
-.stt{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ln);flex:none}#studio .stt button{border:0;border-bottom:2px solid transparent;background:none;color:var(--mu);padding:12px 2px 10px;font-size:13px;font-weight:600;cursor:pointer}#studio .stt button.on{color:var(--tx);border-bottom-color:var(--tx)}
-.stp{padding:14px;overflow:auto;scrollbar-width:none;min-height:0}.stp::-webkit-scrollbar{display:none}.stp .fld{margin:0 0 12px}.stp .hint{margin:0 0 6px}
-.sl{display:block;font-size:12px;color:var(--mu);margin-bottom:6px}.stm{border-top:1px solid var(--ln);margin-top:14px;padding-top:12px}.stm p{margin:0 0 8px;font-size:13px;color:var(--mu)}.stm .ib{width:100%}
-#studio .tsw{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border:0;background:none;padding:8px 0;font-size:13.5px;color:var(--tx);cursor:pointer;text-align:left}#studio .tsw:disabled{opacity:.45;cursor:default}
-.tsw i{position:relative;flex:none;width:34px;height:20px;border-radius:20px;background:#262626;transition:background .15s}.tsw i:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#999;transition:left .15s}
-.tsw.on i{background:#ededed}.tsw.on i:after{left:17px;background:#000}
-.stf{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu);flex:none}#studio .stf button{border:0;background:none;color:var(--tx);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+.sth{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--ln);flex:none}.sth b{font-size:18px}#studio .sth button{border:1px solid var(--ln2);border-radius:8px;background:none;color:var(--tx);width:34px;height:34px;padding:0;cursor:pointer;font-size:18px;line-height:1}
+.stp{flex:1;min-height:0;overflow:auto;padding:4px 20px 24px;scrollbar-width:none}.stp::-webkit-scrollbar{display:none}
+.sts{padding:18px 0;border-bottom:1px solid var(--ln)}.sts:last-child{border-bottom:0}.sts h4{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.sts .fld{margin:0 0 16px}.sts .fld:last-child{margin:0}.stp .hint{margin:0 0 12px}
+.sbrow{display:flex;gap:8px}.sbrow input{flex:1;min-width:0}
+.stm{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.stm p{margin:0;font-size:13px;color:var(--mu)}#studio .stm .ib{flex:none;width:auto;white-space:nowrap}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#studio .tsw{display:flex;width:100%;min-width:0;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:10px;background:none;padding:10px 12px;font-size:13px;text-align:left;color:var(--mu);cursor:pointer}#studio .tsw.on{color:var(--tx);border-color:var(--ln2)}#studio .tsw:disabled{opacity:.45;cursor:default}
+.tsw i{position:relative;flex:none;width:30px;height:18px;border-radius:18px;background:#262626;transition:background .15s}.tsw i:after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#999;transition:left .15s}
+.tsw.on i{background:#3ddc97}.tsw.on i:after{left:15px;background:#000}
+#studio .stf{display:block;width:100%;margin-top:16px;border:1px solid var(--ln2);border-radius:10px;background:none;color:var(--tx);padding:10px;font-size:13px;cursor:pointer}
+#shuf.ib,#stb.cog{width:38px;padding:0;display:grid;place-items:center}
+/* expanded: the sandbox covers the whole screen */
+#sbx.max{position:fixed;inset:0;z-index:100;width:auto;height:auto;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#sbx.max .nv{flex:1 1 0;height:auto;min-height:0}
 /* journal */
 .tabs{display:flex;align-items:center;gap:10px;min-width:0}.tabs .sbt{flex:1;min-width:0}
 .vw{flex:none;margin-left:auto}.vw button{padding:9px 18px;font-size:12.5px;white-space:nowrap}
@@ -425,14 +433,13 @@ body.enter .cal .cd:not(.o){animation:rise .3s ease backwards;animation-delay:ca
 body.enter #jc1 svg{animation:wipe .9s ease backwards}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .dcard,.jp,.jk>div,#mini>*{transition:border-color .2s,transform .2s}.jk>div:hover,#mini>*:hover{transform:translateY(-2px);border-color:var(--ln2)}
 .cd{transition:transform .12s,border-color .12s}.cd:hover{transform:translateY(-2px)}
-#studio:not([hidden]){animation:pop .18s ease}@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+#studio:not([hidden]){animation:pop .2s ease}@keyframes pop{from{opacity:0;transform:translateX(30px)}}
 .stp>*{animation:fade .2s ease}@keyframes fade{from{opacity:0}}
 .jfx{display:flex;flex-wrap:wrap;gap:6px 26px}.jfx:empty{display:none}.jfx span{font-size:12px;color:var(--mu)}.jfx b{color:var(--tx);margin:0 4px}.jfx b.up{color:var(--up)}.jfx b.dn{color:var(--dn)}
 .wsplit{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--sf2);margin-top:18px}.wsplit i,.wsplit u{display:block;height:100%}.wsplit i,.wleg i{background:var(--tx)}.wsplit u,.wleg u{background:var(--up)}
 body.enter .wsplit>*{animation:grow .8s ease backwards;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
 .wleg{display:flex;gap:14px;margin-top:7px;font-size:12px;color:var(--mu)}.wleg i,.wleg u{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
-@media(max-width:900px){#studio{position:fixed;z-index:60;top:auto;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));width:auto;max-height:62vh}}
 .jbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}.jbar h2{margin:0}.jbar .mu{font-size:12.5px}.jwarn{color:var(--dn)}
 .jtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .jmon{display:flex;align-items:center;gap:6px}.jmon b{min-width:150px;text-align:center;font-size:17px}.jmon .ib{padding:0 13px}
@@ -678,7 +685,7 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 <section class="sec sbx" id="sbx" aria-label="Sandboxes">
   <div class="sbh">
     <p class="ey"><span>Sandbox</span><span id="ck"></span></p><span class="sp"></span>
-    <div class="btns"><button id="cust" class="ib" title="Trading rules"></button><button id="shuf" class="ib" title="Put every agent back in place"></button><button id="max" class="ib" title="Expand sandbox"></button><button id="stb" class="ib cog" aria-expanded="false" aria-controls="studio" title="Sandbox settings" aria-label="Sandbox settings"></button></div>
+    <div class="btns"><button id="cust" class="ib" title="Trading rules"></button><button id="max" class="ib" title="Expand sandbox"></button><button id="shuf" class="ib" title="Reset layout"></button><button id="stb" class="ib cog" aria-expanded="false" aria-controls="studio" title="Sandbox settings" aria-label="Sandbox settings"></button></div>
   </div>
   <div class="studio" id="studio"></div>
   <div class="nv" id="nvw"><canvas id="nv" aria-label="Network of trading agents"></canvas><div class="nvt" id="nvt"></div></div>
@@ -816,6 +823,7 @@ const SBK='agentdesk:sandbox';let SBID='';try{SBID=localStorage.getItem(SBK)||''
 let SFX=SBID?':'+SBID:'';
 let VK='agentdesk:view:v2'+SFX;
 let V={...VD,off:[]};try{let s=JSON.parse(localStorage.getItem(VK));if(!s&&SBID){s=JSON.parse(localStorage.getItem('agentdesk:view:v2'));if(s)s={theme:s.theme,fx:s.fx}}if(s)V={...V,...s,off:Array.isArray(s.off)?s.off:[]}}catch(e){}
+V.theme='dark';
 const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V))}catch(e){}};
 /* checked coins waiting to be animated. The counters leave out whatever has not arrived on screen yet. */
 const LINE=[];
@@ -1015,6 +1023,7 @@ let BK='agentdesk:bubbles'+SFX;let spotsMoved={};try{spotsMoved=JSON.parse(local
 function swapSb(id){SBID=id;SFX=id?':'+id:'';VK='agentdesk:view:v2'+SFX;LOOKK='agentdesk:bots:v1'+SFX;LK='agentdesk:layout:v4'+SFX;BK='agentdesk:bubbles'+SFX;
  try{if(id)localStorage.setItem(SBK,id);else localStorage.removeItem(SBK)}catch(e){}
  let v=null;try{v=JSON.parse(localStorage.getItem(VK));if(!v&&id){v=JSON.parse(localStorage.getItem('agentdesk:view:v2'));if(v)v={theme:v.theme,fx:v.fx}}}catch(e){}
+ if(v)v.theme='dark';
  const keep=V.off;V={...VD,off:keep,...(v||{})};if(!Array.isArray(V.off))V.off=keep.slice();
  for(const k of Object.keys(LOOK))delete LOOK[k];try{const l=JSON.parse(localStorage.getItem(LOOKK));if(l&&typeof l==='object')for(const k of Object.keys(l)){const c=cleanLook(l[k]);if(Object.keys(c).length)LOOK[k]=c}}catch(e){}
  spotsMoved={};try{spotsMoved=JSON.parse(localStorage.getItem(BK))||{}}catch(e){}}
@@ -1146,19 +1155,17 @@ const tg=(k,l)=>`<button class="tg${V[k]?' on':''}" data-t="${k}" aria-pressed="
 function fillSb(){const i=g('sbn');if(!i||typeof SERVER==='undefined')return;const x=SERVER.current();if(!x)return;
  if(i.dataset.id!==x.id||(document.activeElement!==i&&i.value===i.dataset.was)){i.dataset.id=x.id;i.value=i.dataset.was=x.name}
  g('sbm').textContent=x.real?'Trading with real money':'Trading with practice money';g('sbw').textContent=x.real?'Switch wallet or go practice':'Switch to real money'}
-let stab='box';
 const sw=(k,l)=>`<button class="tsw${V[k]?' on':''}" data-t="${k}" role="switch" aria-checked="${!!V[k]}"><span>${l}</span><i></i></button>`;
 function drawStudio(){setTimeout(fillSb);
- const pane={
-  box:`<label class="sl" for="sbn">Sandbox name</label><div class="sbrow"><input id="sbn" type="text" maxlength="20" autocomplete="off"><button class="ib" id="sbs-save">Save</button></div>
-   <div class="stm"><p id="sbm"></p><button class="ib" id="sbw">Switch to real money</button></div>`,
-  look:`${seg('theme','Theme',[['dark','Dark'],['light','Light']])}${seg('style','Agent shape',[['robot','Robots'],['ring','Circle'],['square','Square'],['hex','Hexagon']])}${seg('layout','Arrangement',[['circle','Circle'],['pipeline','Pipeline'],['grid','Grid']])}${seg('lines','Connections',[['straight','Straight'],['curved','Curved']])}${rng('size','Agent size')}${rng('height','Sandbox height')}${rng('hop','Signal speed')}`,
-  show:`${sw('flow','Moving lines')}${sw('fx','Effects')}${sw('grid','Grid')}${sw('labels','Names')}${sw('stats','Scores')}${sw('bubbles','Stop reasons')}${sw('tokens','Coin tags')}${sw('watched','Watched coins')}${sw('history','Trade history')}`,
-  agents:`<p class="hint">${REAL?'With real money every check always runs.':'Practice only: a switched-off agent lets every coin through. The risk gate stays on.'}</p>${AGENTS.map((a,i)=>{const on=!V.off.includes(a.k);return`<button class="tsw${on?' on':''}" data-a="${a.k}" role="switch" aria-checked="${on}"${a.k==='K'||REAL?' disabled':''}><span>${a.name[0]+a.name.slice(1).toLowerCase()}</span><i></i></button>`}).join('')}`};
- g('studio').innerHTML=`<div class="stt" role="tablist">${[['box','Sandbox'],['look','Look'],['show','Show'],['agents','Agents']].map(([k,t])=>`<button role="tab" data-st="${k}" aria-selected="${stab===k}" class="${stab===k?'on':''}">${t}</button>`).join('')}</div>
-  <div class="stp">${pane[stab]}</div>${stab==='look'||stab==='show'?'<div class="stf"><span>Saved in this browser</span><button id="vreset">Restore defaults</button></div>':''}`}
+ const sec=(t,h)=>`<div class="sts"><h4>${t}</h4>${h}</div>`,old=g('studio').querySelector('.stp'),y=old?old.scrollTop:0;
+ g('studio').innerHTML=`<div class="sth"><b>Sandbox settings</b><button type="button" data-x="1" aria-label="Close settings">×</button></div><div class="stp">
+ ${sec('Sandbox',`<label class="sl" for="sbn">Name</label><div class="sbrow"><input id="sbn" type="text" maxlength="20" autocomplete="off"><button class="ib" id="sbs-save">Save</button></div><div class="stm"><p id="sbm"></p><button class="ib" id="sbw">Switch to real money</button></div>`)}
+ ${sec('Robots and layout',`${seg('style','Agent shape',[['robot','Robots'],['ring','Circle'],['square','Square'],['hex','Hexagon']])}${seg('layout','Arrangement',[['circle','Circle'],['pipeline','Pipeline'],['grid','Grid']])}${seg('lines','Connections',[['straight','Straight'],['curved','Curved']])}${rng('size','Agent size')}${rng('height','Sandbox height')}${rng('hop','Signal speed')}`)}
+ ${sec('Show',`<div class="stg">${sw('flow','Moving lines')}${sw('fx','Effects')}${sw('grid','Grid')}${sw('labels','Names')}${sw('stats','Scores')}${sw('bubbles','Stop reasons')}${sw('tokens','Coin tags')}${sw('watched','Watched coins')}${sw('history','Trade history')}</div><button type="button" class="stf" id="vreset">Restore default look</button>`)}
+ ${sec('Agents',`<p class="hint">${REAL?'With real money every check always runs.':'Practice only: a switched-off agent lets every coin through. The risk gate stays on.'}</p><div class="stg">${AGENTS.map(a=>{const on=!V.off.includes(a.k);return`<button class="tsw${on?' on':''}" data-a="${a.k}" role="switch" aria-checked="${on}"${a.k==='K'||REAL?' disabled':''}><span>${a.name[0]+a.name.slice(1).toLowerCase()}</span><i></i></button>`}).join('')}</div>`)}</div>`;
+ g('studio').querySelector('.stp').scrollTop=y}
 g('studio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.st){stab=d.st;drawStudio();return}
+ if(d.x){setStudio(false);return g('stb').focus()}
  if(b.id==='sbw')return SERVER.wallets(SERVER.current()&&SERVER.current().real?'':'real');
  if(b.id==='sbs-save'){const i=g('sbn');return SERVER.rename(i.value).then(ok=>{if(ok){i.dataset.was=i.value;b.textContent='Saved';setTimeout(()=>{b.textContent='Save'},1500)}})}
  if(d.v)V[d.v]=d.o;else if(d.t)V[d.t]=!V[d.t];else if(d.a)V.off=V.off.includes(d.a)?V.off.filter(x=>x!==d.a):[...V.off,d.a];else if(b.id==='vreset')V={...VD,off:V.off,open:V.open};else return;
@@ -1289,15 +1296,18 @@ g('stp').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><spa
 g('stp').onclick=()=>dlg('Stop the bot?','<p class="mu">All open positions are sold and nothing new is bought until you press Resume.</p>','Stop',()=>SERVER.mode('stopped'));
 g('cust').onclick=openCustomize;g('shuf').onclick=()=>NV.resetLayout();setRun();
 const setStudio=o=>{g('studio').hidden=!o;if(o)setTimeout(fillSb);g('stb').classList.toggle('on',o);g('stb').setAttribute('aria-expanded',o)};
+/* the whole page goes full screen too where the browser allows it, so panels opened from the sandbox still show */
+const fullPage=o=>{try{const d=document,p=o?d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen():d.fullscreenElement&&d.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&g('sbx').classList.contains('max'))setMax(false)});
 const setMax=o=>{g('sbx').classList.toggle('max',o);document.body.style.overflow=o?'hidden':'';g('max').innerHTML=IC.full+'<span>'+(o?'Close':'Expand')+'</span>'};
 g('stb').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>';
-setStudio(false);g('stb').onclick=()=>{g('studio').style.setProperty('--top',g('sbx').querySelector('.sbh').offsetHeight+6+'px');setStudio(g('studio').hidden)};
+setStudio(false);g('stb').onclick=()=>setStudio(g('studio').hidden);
 /* a click anywhere else, or Escape, closes it (the path is read, as the panel redraws itself on a click) */
 document.addEventListener('click',e=>{const p=e.composedPath();if(!g('studio').hidden&&!p.includes(g('studio'))&&!p.includes(g('stb'))&&!p.includes(g('dlg')))setStudio(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('studio').hidden&&!g('dlg').open)setStudio(false)});
-setMax(false);g('max').onclick=()=>setMax(!g('sbx').classList.contains('max'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('dr').classList.contains('on')&&g('sbx').classList.contains('max'))setMax(false)},true);
-g('rst').innerHTML=IC.reset+'<span>Reset</span>';g('cust').innerHTML=IC.tune+'<span>Trading rules</span>';g('shuf').innerHTML=IC.reset+'<span>Reset layout</span>';g('rst').onclick=()=>SERVER.reset();
+setMax(false);g('max').onclick=()=>{const o=!g('sbx').classList.contains('max');setMax(o);fullPage(o)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('dr').classList.contains('on')&&g('sbx').classList.contains('max')){setMax(false);fullPage(false)}},true);
+g('rst').innerHTML=IC.reset+'<span>Reset</span>';g('cust').innerHTML=IC.tune+'<span>Trading rules</span>';g('shuf').innerHTML=IC.reset;g('shuf').title='Reset layout';g('shuf').setAttribute('aria-label','Reset layout');g('rst').onclick=()=>SERVER.reset();
 /* ---- wallet: view only. The page reads the public address, never asks to sign or send ---- */
 const WALLET=(()=>{
 const WK='agentdesk:wallet',ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
