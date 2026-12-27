@@ -354,6 +354,8 @@ header #chip,header .bd{display:none}
 @media(max-width:520px){.ctsep{display:none}header .ct{flex-wrap:nowrap;gap:6px}#wlt{padding-left:10px;padding-right:10px;white-space:nowrap}#run{padding-left:12px;padding-right:12px}}
 /* deposit and withdraw window */
 #wv .depnote,#mny .depnote{border:1px solid var(--tx);border-radius:10px;padding:12px 14px;font-size:13px}.madr.lk code{filter:blur(4px);user-select:none}.depnote p{margin:4px 0 10px;opacity:.75;line-height:1.45}.depnote label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}.depnote input{width:16px;height:16px;margin:0;accent-color:#3ddc97}
+#wv .wshow{display:block;width:100%;margin-top:12px;border:0;border-radius:10px;padding:11px;background:#f2f2f2;color:#000;font:inherit;font-weight:600;cursor:pointer}#wv .wshow:disabled{opacity:.4;cursor:default}
+.depmin{margin:0 0 14px;font-size:12px;line-height:1.45;opacity:.6}
 #mny{display:flex;flex-direction:column;gap:12px;min-width:min(360px,80vw)}
 #mny button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:none;border-radius:10px;padding:9px 12px;font-size:13px}
 #mny button:disabled{opacity:.5;cursor:default}
@@ -1496,7 +1498,7 @@ const DEPOSIT=(()=>{
  return{list:usable,send,sign,last}})();
 /* ---- one window for money in and out. It opens at once; the balance fills in when the server answers. ---- */
 /* a deposit is only offered after the 0.02 SOL fee reserve has been read and ticked */
-let depAck=false;
+let depAck=false,depShow=false;
 const DEPNOTE=()=>`<div class="depnote"><b>Deposit at least 0.03 SOL</b><p>0.02 SOL is set aside for network fees. The bot only trades with what is above that.</p><p><b>It stays your SOL: you can withdraw 100% of what is in the wallet, including this 0.02.</b> Only fees already paid on trades are gone. Press Stop first.</p><label><input type="checkbox" data-ack ${depAck?'checked':''}> I understand</label></div>`;
 const CASH=(()=>{
  let tab='dep',info=null,of=null,at=0,waiting=null,amt='',all=false,sel=0,to='',edit=false,msg='',good=false,busy=false;
@@ -1565,7 +1567,7 @@ const WV=(()=>{
    +(S.closed.length>8?`<button class="wmore" data-w="more">${all?'Show less':'Show more'}</button>`:''):'<div class="wempty">No closed trades yet.</div>'}
  function side(live){const r=W.real||{},a=r.address;let h='';
   if(!live)h+=`<div class="dcard"><h3>Trade with real money</h3><ol class="wsteps"><li>Send SOL to your bot wallet.</li><li>Switch this sandbox to real money.</li><li>Press Start.</li></ol>${a&&r.bal>0?`<p class="whint">Your bot wallet still holds ${esc(solf(r.bal))}. Go live to withdraw it.</p>`:''}</div>`;
-  else if(a)h+=!depAck?`<div class="dcard"><h3>Deposit address</h3>${DEPNOTE()}</div>`:`<div class="dcard"><h3>Deposit address</h3>${DEPNOTE()}${qr(a)}<div class="wadr">${esc(a)}</div><div class="wtwo"><button data-w="copy">${Date.now()-copied<2000?'Copied':'Copy address'}</button><a href="https://solscan.io/account/${encodeURIComponent(a)}" target="_blank" rel="noopener">View on Solscan</a></div><p class="whint">Send only SOL, on the Solana network. Every deposit and withdrawal is listed on Solscan.</p></div>`;
+  else if(a)h+=!(depAck&&depShow)?`<div class="dcard"><h3>Deposit address</h3>${DEPNOTE()}<button type="button" class="wshow" data-w="show" ${depAck?'':'disabled'}>Show address</button></div>`:`<div class="dcard"><h3>Deposit address</h3><p class="depmin">Minimum deposit 0.03 SOL. The 0.02 set aside for network fees stays yours and can be withdrawn.</p>${qr(a)}<div class="wadr">${esc(a)}</div><div class="wtwo"><button data-w="copy">${Date.now()-copied<2000?'Copied':'Copy address'}</button><a href="https://solscan.io/account/${encodeURIComponent(a)}" target="_blank" rel="noopener">View on Solscan</a></div><p class="whint">Send only SOL, on the Solana network. Every deposit and withdrawal is listed on Solscan.</p></div>`;
   h+=`<div class="dcard"><h3>Your sandboxes</h3>${ordered().map(x=>{const here=SB.cur&&x.id===SB.cur.id,b=x.real?(here&&r.bal!=null?solf(r.bal):''):x.bal!=null?solf(x.bal):'';
     return`<button class="wsb${here?' on':''}" data-acc="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${x.real?'Real money':'Practice money'}</small></span><b>${esc(b)}</b></button>`}).join('')}</div>`;
   if(live)h+=`<div class="dcard"><h3>Good to know</h3>${W.fee?`<div class="wkv"><span>Fee per buy and per sell</span><b>${esc(String(W.fee))}%</b></div>`:''}<div class="wkv"><span>Kept for network fees</span><b>0.02 SOL</b></div><div class="wkv"><span>To withdraw</span><b>Stop the bot first</b></div></div>`;
@@ -1587,7 +1589,7 @@ const WV=(()=>{
     <div>${side(live)}</div></div>`}
   if(h!==html||!el.firstChild){const first=!el.querySelector('.wl');html=h;el.innerHTML=h;if(first&&W)setTimeout(ANIM,0)}}
  g('wv').addEventListener('change',e=>{if(e.target.matches('[data-ack]')){depAck=e.target.checked;paint()}});
- g('wv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ g('wv').addEventListener('click',e=>{if(e.target.closest('[data-w=show]')){depShow=true;return paint()}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t){tab=d.t;return paint()}
   if(d.acc){const first=SB.list[0]&&SB.list[0].id,id=d.acc===first?'':d.acc;if(id!==SBID){pick(id);paint()}return}
   if(d.w==='reset')return SERVER.reset();
