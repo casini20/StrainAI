@@ -1472,11 +1472,52 @@ function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cu
  nav.addEventListener('click',e=>{if(moved){moved=false;e.stopImmediatePropagation();e.preventDefault()}},true)})();
 g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='sba')return addSb();if(b.dataset.sb){const first=SB.list[0]&&SB.list[0].id,id=b.dataset.sb===first?'':b.dataset.sb;if(id!==SBID)pick(id)}});
-g('dlg').addEventListener('close',()=>{g('dlg').style.width=''});
+g('dlg').addEventListener('close',()=>{g('dlg').style.width='';g('dok')&&(g('dok').disabled=false)});
 const openSets=()=>JOURNAL.show('rules');
-function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1;
- dlg('Add a sandbox',`<p class="mu">A new sandbox is its own bot with its own wallet, results, lessons, trading rules, robot looks and layout. It trades at the same time as the others.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><label style="display:flex;gap:8px;align-items:center"><input id="scp" type="checkbox" checked style="width:auto"> Start with the trading rules of "${esc(SB.cur?SB.cur.name:'this sandbox')}"</label><label>Rule set<select id="sset"><option value="">Not chosen (rules as above)</option></select></label><p class="mu">You can switch it to real money later in its wallet menu. Only one sandbox can use real money. New sandboxes start with auto-pick on.</p>`,'Add',async()=>{
-  try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,start:+g('sbb').value,copy:g('scp').checked&&SB.cur?SB.cur.id:'',set:g('sset').value,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50);call('/rulesets').then(r=>{const sel=g('sset');if(!sel)return;for(const x of r.sets)if(!x.now){const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.kind==='found'?' (suggested)':'')+' · past result '+sg(x.pnl);sel.appendChild(o)}}).catch(()=>{})}
+/* new sandbox window */
+const NSCSS=document.createElement('style');NSCSS.textContent=`#dlgb h4{margin:18px 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.ns2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#nssets{max-height:270px;margin-top:8px;align-content:start;overflow:auto;scrollbar-width:thin}
+#dlgb .nsm,#dlgb .nsr{display:flex;flex-direction:column;gap:4px;text-align:left;border:2px solid var(--ln2);border-radius:10px;background:none;color:var(--tx);padding:12px;font:inherit;cursor:pointer;height:auto}
+#dlgb .nsm.on,#dlgb .nsr.on{border-color:#3ddc97}#dlgb .nsm:disabled{opacity:.45;cursor:default}.nsm b{font-size:17px}.nsm small,.nsr small{font-size:12px;color:var(--mu);line-height:1.4}.nsr span{display:flex;justify-content:space-between;align-items:center;gap:8px}.nsr em{font-style:normal;font-size:11px;color:var(--mu)}
+.nsst{justify-content:flex-start!important;gap:14px!important;margin-top:4px;padding-top:8px;border-top:1px solid var(--ln2)}.nsst span{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.nsst small{font-size:10px}.nsst b{font-size:13px}.nsst b.up{color:var(--up)}.nsst b.dn{color:var(--dn)}
+#dlgb #nsfind{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:8px;background:none;color:var(--tx);padding:10px 12px;font:inherit;font-size:13px}.nsfoot{margin:8px 0 0;font-size:11px;color:var(--mu)}
+.nsk{display:flex;gap:3px}.nsk u{width:10px;height:6px;border-radius:2px;background:var(--ln2);text-decoration:none}.nsk u.f{background:#3ddc97}
+.nsq{display:flex;gap:8px;margin-top:-6px}#dlgb .nsq button{flex:1;border:1px solid var(--ln2);border-radius:8px;background:none;color:var(--tx);padding:7px;font:inherit;font-size:12px;cursor:pointer}
+#dlgb .nsok{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:13px}#dlgb .nsok input{width:16px;height:16px;margin:0;accent-color:#3ddc97}#dok:disabled{opacity:.4;cursor:default}
+@media(max-width:520px){.ns2{grid-template-columns:1fr}#nssets{max-height:220px}}`;document.head.appendChild(NSCSS);
+/* the built-in sets (rulesets.js), so there is something to pick before the server has ranked them */
+const NSETS=[['balanced','Balanced',2,'The standard rules.'],['careful','Careful',1,'Stricter checks, quick exits.'],['shield','Rug shield',1,'Tightest safety checks.'],['deep','Deep liquidity',1,'Bigger pools, easier to sell.'],['scalper','Scalper',2,'Small targets, out in minutes.'],['bold','Bold',3,'Looser checks, bigger targets.'],['micro','Micro cap',3,'Very small coins, big swings.'],['runner','Let it run',3,'Wide stops for big movers.']];
+function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1,cur=SB.cur?SB.cur.name:'this sandbox',other=SB.list.find(x=>x.real);
+ let mode='practice',set='',mine=[],info={},find='',trades=0,pracNo='',liveNo=other?`"${other.name}" already uses real money. Only one sandbox can.`:'';
+ /* how a set would have done: your own sets replayed on your trades, shared ones on everybody's */
+ const stat=(l,v,c)=>`<span><small>${l}</small><b class="${c||''}">${v}</b></span>`,tone=v=>v>0?'up':v<0?'dn':'';
+ const meta=id=>{const x=info[id];if(!x)return'';const r=x.rules,t=x.stats,n=t?t.kept:x.kept,v=t?t.avg:x.pnl;
+  return`<span class="nsst">${stat('Takes',n)}${stat('Won',n?Math.round((t?t.win:x.win)*100)+'%':'–')}${stat(t?'Per trade':'Result',n?(t?(v>0?'+':'')+v.toFixed(1)+'%':sg(v)):'–',n?tone(v):'')}</span><em>Take profit ${esc(String(r.tp))}% · Stop ${esc(String(r.sl))}% · ${esc(String(r.hold))} min</em>`};
+ const rc=(id,name,risk,note)=>`<button type="button" class="nsr${set===id?' on':''}" data-set="${esc(id)}" aria-pressed="${set===id}"><span><b>${esc(name)}</b>${risk?`<i class="nsk" title="Risk ${['','low','medium','high'][risk]}">${[1,2,3].map(k=>`<u class="${k<=risk?'f':''}"></u>`).join('')}</i>`:''}</span><small>${esc(note)}</small>${meta(id||'now')}</button>`;
+ const mc=(id,t,d,no)=>`<button type="button" class="nsm${mode===id?' on':''}" data-nm="${id}" aria-pressed="${mode===id}" ${no?'disabled':''}><b>${t}</b><small>${esc(no||d)}</small></button>`;
+ dlg('New sandbox',`<p class="mu">Its own bot with its own rules, results and robot.</p><label>Name<input id="sn" type="text" maxlength="20" value="Sandbox ${n}" autocomplete="off"></label>
+ <h4>Money</h4><div id="nsmode" class="ns2"></div>
+ <div id="nsbal"><label>Starting balance (SOL, pretend money)<input id="sbb" type="number" min="0.01" max="1000" step="0.1" value="10"></label><div class="nsq">${[1,5,10,50].map(v=>`<button type="button" data-bal="${v}">${v} SOL</button>`).join('')}</div></div>
+ <div id="nslive" hidden><p class="mu">Uses the SOL in your bot wallet. It starts paused: nothing is bought until you press Resume.</p><label class="nsok"><input id="nsack" type="checkbox"> I understand I can lose this money</label></div>
+ <h4>Rule set</h4><input id="nsfind" type="search" placeholder="Search rule sets" autocomplete="off" aria-label="Search rule sets"><div id="nssets" class="ns2"></div><p class="nsfoot" id="nspast"></p><p class="mu" id="nsnote"></p>`,'Create sandbox',async()=>{const live=mode==='real';
+  try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,real:live,start:live?1:+g('sbb').value,copy:set?'':SB.cur?SB.cur.id:'',set,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});
+ g('dlg').style.width='min(620px,94vw)';
+ const paint=()=>{if(!g('nsmode'))return;
+  g('nsmode').innerHTML=mc('practice','Practice','Pretend money, real market prices.',pracNo)+mc('real','Live','Trades with your own SOL.',liveNo);
+  const q=find.trim().toLowerCase(),all=[['',`Same as ${cur}`,0,'Copies its rules. Auto-pick stays on.'],...NSETS,...mine.map(x=>[x.id,x.name,x.risk||0,x.from])].filter(([,t,,d])=>!q||(t+' '+d).toLowerCase().includes(q));
+  g('nssets').innerHTML=all.map(a=>rc(...a)).join('')||'<p class="mu">No rule set matches that search.</p>';
+  g('nspast').textContent=trades?`Figures replay ${trades} past trades. Past results do not promise future ones.`:'';
+  g('nsnote').textContent=set?'Auto-pick is off for this sandbox, so your chosen set stays.':'';
+  g('nsbal').hidden=mode!=='practice';g('nslive').hidden=mode!=='real';
+  g('dok').disabled=mode==='real'?!g('nsack').checked||!!liveNo:!!pracNo};
+ g('dlgb').querySelector('#nsmode').parentNode.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nm){mode=b.dataset.nm;paint()}else if(b.dataset.set!==undefined){const y=g('nssets').scrollTop;set=b.dataset.set;paint();g('nssets').scrollTop=y}else if(b.dataset.bal)g('sbb').value=b.dataset.bal};
+ g('nsack').onchange=paint;g('nsfind').oninput=e=>{find=e.target.value;paint();g('nssets').scrollTop=0};paint();setTimeout(()=>{const f=g('sn');if(f){f.focus();f.select()}},50);
+ call('/rulesets').then(r=>{trades=r.trades;for(const x of r.sets){info[x.id]=x;if(x.now)info.now=x}
+  mine=r.sets.filter(x=>(x.kind==='saved'||x.kind==='found')&&!x.now).map(x=>({...x,from:x.kind==='found'?'Suggested from your trades':'Saved by you'}));
+  /* the shared library's sets too, apart from the built-in ones already listed and ones still to be bought */
+  for(const x of(r.library&&r.library.presets||[]))if(x.rules&&x.group!=='ready'){info[x.id]=x;mine.push({id:x.id,name:x.name,risk:x.risk||0,from:x.group==='community'?'By '+(x.by||'a member'):x.note||'Learned from shared trades'})}paint()}).catch(()=>{});
+ call('/wallets').then(w=>{if(w.practice===false){pracNo='Part of Plus and Max.';mode='real'}if(!liveNo&&w.real&&!w.real.ready)liveNo=w.real.note||'Real money is not set up yet.';if(mode==='real'&&liveNo)mode='practice';paint()}).catch(()=>{})}
 let WL=null,werr='';
 /* Deposits from the user's own wallet app, found through the Wallet Standard (Phantom, Solflare, Backpack and others). */
 const DEPOSIT=(()=>{

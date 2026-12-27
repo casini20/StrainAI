@@ -69,6 +69,13 @@ test('the owner has a Privy bot wallet, not the Phantom key, and withdraws from 
  assert.equal((await call('key','/withdraw',{to:ADDRS[0],amount:1})).status,200);
  assert.equal(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n').pop(),id.walletId)});
 
+test('a new sandbox can start with a chosen rule set, or live and paused',async()=>{
+ const a=await call('key','/sandboxes',{action:'add',name:'Picked',start:5,set:'scalper'});assert.equal(a.status,200);
+ const l=await call('key','/sandboxes',{action:'add',name:'Live one',start:1,real:true});assert.equal(l.status,200,JSON.stringify(l.body));
+ const state=(await call('key','/state?sb='+l.body.id)).body;assert.equal(state.bot.mode,'real');assert.equal(state.mode,'paused');
+ assert.equal((await call('key','/sandboxes',{action:'add',name:'Second live',start:1,real:true})).status,409);
+ for(const id of[a.body.id,l.body.id]){await call('key','/mode',{sb:id,mode:'stopped'});if(id===l.body.id)await call('key','/wallets',{sb:id,to:'prop'});await call('key','/sandboxes',{action:'remove',sb:id})}});
+
 test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
  const from='So11111111111111111111111111111111111111112',r=await call('fay','/deposit',{from,amount:0.5});assert.equal(r.status,200);
  assert.equal(r.body.to,(await call('fay','/wallets')).body.real.address);

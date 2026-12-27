@@ -180,8 +180,11 @@ async function sandboxAction(b,user){
   let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
   const own=id=>mine(user).find(y=>y.id===String(id)),from=b.copy?own(b.copy):null;
   const x={id,user,name,real:false,start:Math.round(start*1e4)/1e4,cfg:from?{...from.cfg}:{...D},off:from?[...from.off]:[],mode:'running',auto:true,autoAt:0,autoN:0,set:from?from.set:''};
-  let src='you';if(b.set){const ref=(b.ref&&own(b.ref))||from||mine(user)[0],set=(await rankFor(ref)).sets.find(s=>s.id===String(b.set));if(!set)throw{code:404,msg:'That rule set is not there any more.'};applyKeys(x,set);x.set=set.name;src='rule set: '+set.name}
+  let src='you';if(b.set){const ref=(b.ref&&own(b.ref))||from||mine(user)[0],id=String(b.set),set=/^(g|m[0-9a-f]{10}$)/.test(id)?(await libraryView(user)).presets.find(p=>p.id===id&&p.rules):(await rankFor(ref)).sets.find(s=>s.id===id);if(!set)throw{code:404,msg:'That rule set is not there any more.'};applyKeys(x,set);x.set=set.name;src='rule set: '+set.name;x.auto=false} /* a chosen set stays until the user changes it */
+  /* a live sandbox passes the same checks as switching to real money, and starts paused */
+  if(b.real===true){await setWallet(x,'real',true);x.real=true;x.mode='paused';x.auto=false;R(x.id).asked=true}
   full();
+  if(x.real&&mine(user).some(y=>y.real))throw{code:409,msg:'Another sandbox already uses real money.'};
   sbs.push(x);shareRules(x,src);persist();console.log('sandbox added:',name,start,'SOL');startTrader(x);return{ok:true,id}}
  const x=getSb(b.sb,user);
  if(b.action==='rename'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the sandbox a name.'};x.name=name;persist();return{ok:true}}
