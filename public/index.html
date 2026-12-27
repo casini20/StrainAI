@@ -585,6 +585,7 @@ body.jv main>.stats,body.jv main>.perf,body.wv main>.stats,body.wv main>.perf,bo
 .mkbt{display:flex;gap:10px}.mkbt .ib{height:44px;padding:0 26px}
 @media(prefers-reduced-motion:reduce){.mkspin,.mkbar i,#mk .mkok,#ap .mkok{animation-duration:3s}}
 #ap{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:var(--bg)}#ap .mkmid{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.ob-bill{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 14px;padding:4px;border:1px solid #2a2a2a;border-radius:12px}.ob-bill button{display:flex;align-items:center;gap:8px;border:0;border-radius:8px;background:none;color:#999;padding:9px 18px;font:600 13px inherit;font-family:inherit;cursor:pointer}.ob-bill button.on{background:#ededed!important;color:#000!important}.ob-bill em{font-style:normal;font-size:11px;color:#3ddc97}.ob-bill .on em{color:#000;opacity:.7}.ob-year{display:block;margin-top:2px;font-size:11.5px;color:#888}
 @media(max-width:640px){.mkos{grid-template-columns:minmax(0,1fr)}}
 dialog{z-index:50}
 .rls2{align-items:center}.rls2 label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu)}.rls2 select{border-radius:99px;background:var(--sf);border-color:var(--ln);color:var(--tx);padding:8px 14px}
@@ -2166,15 +2167,18 @@ const riskStep=()=>head('Choose a risk level','This sets the trading rules of yo
  `<div class="ob-3">${RISKS.map(([id,t,tag,buys,open,d],i)=>card(A.risk===id,`data-risk="${id}"`,`<span class="ob-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg></span><b class="t">${t}</b><small>${d}</small><span class="ob-meter" aria-label="${tag}">${[0,1,2].map(k=>`<i class="${k<=i?'f':''}"></i>`).join('')}</span><small>${tag}</small><span class="ob-nums"><div><b>${buys}</b><span>buys a day, at most</span></div><div><b>${open}</b><span>trades open at once</span></div></span>${pick(A.risk===id)}`)).join('')}</div>
  <p class="ob-note">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
 const dot='<span class="ob-dot" aria-hidden="true"></span>';
-const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span class="ob-tag">${tag}</span><b class="t">${PLANS[id][0]}</b><span class="ob-price">${PLANS[id][1]}<i> / month</i></span><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`,'ob-plan '+id);
+/* yearly is 15% cheaper and chosen until someone picks monthly */
+const YEAR={plus:['$8.49','$101.88'],max:['$12.74','$152.88']},yearly=()=>A.bill!=='monthly',price=id=>yearly()?YEAR[id][0]:PLANS[id][1];
+const billSwitch=()=>`<div class="ob-bill" role="group" aria-label="Billing period">${[['monthly','Monthly',''],['yearly','Yearly','<em>15% off</em>']].map(([k,t,x])=>{const on=yearly()===(k==='yearly');return`<button type="button" data-bill="${k}" class="${on?'on':''}" aria-pressed="${on}">${t}${x}</button>`}).join('')}</div>`;
+const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span class="ob-tag">${tag}</span><b class="t">${PLANS[id][0]}</b><span class="ob-price">${price(id)}<i> / month</i></span><span class="ob-year">${yearly()?'Billed annually, '+YEAR[id][1]+' a year':'Billed monthly'}</span><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`,'ob-plan '+id);
 const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
- `<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','Max 1 with real money','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 with real money','Practice money'])}</div>
+ billSwitch()+`<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','Max 1 with real money','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 with real money','Practice money'])}</div>
  ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
  <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Nothing is charged today. You send a request and we switch the plan on.'}</p>`;
 /* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
 const locked=paid=>!paid&&A.plan==='free';
 const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');
-const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5, all with real money if you like. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
+const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5, all with real money if you like. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${price(id)}/mo</button>`).join('')}</div></div>`;
 const modeStep=(realOpen,paid)=>{const lk=locked(paid),pl=['Test your rules before risking SOL','Mistakes cost you nothing','Real market prices, nothing to deposit'];
  return head('Practice or real money?','Pick how your first sandbox starts.')+
  `<div class="ob-2">${lk?`<div class="ob-card ob-mode locked"><span class="ob-tag">Locked on Free</span><b class="t">Practice</b><small>Try your bot without risking money</small><ul>${pl.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:modeCard('practice','Practice','Try your bot without risking money',pl,'<span class="ob-tag">Included in Plus and Max</span>')}
@@ -2186,7 +2190,7 @@ const body=()=>step===0?robotStep():step===1?riskStep():kind()==='Plan'?planStep
 /* on the last step: nothing chosen yet, or practice without a plan that has it */
 const stuck=()=>kind()==='Account'&&(!A.mode||A.mode==='practice'&&locked(info.practice));
 function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
- const N=names(),last=step===N.length-1,label=!last?(kind()==='Plan'?'Continue with '+PLANS[A.plan][0]:'Continue'):info.practice||A.plan==='free'?'Finish':'Request '+PLANS[A.plan][0]+' · '+PLANS[A.plan][1]+'/mo';
+ const N=names(),last=step===N.length-1,label=!last?(kind()==='Plan'?'Continue with '+PLANS[A.plan][0]:'Continue'):info.practice||A.plan==='free'?'Finish':'Request '+PLANS[A.plan][0]+' · '+price(A.plan)+'/mo';
  el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="${N.length}" aria-valuenow="${step+1}">${N.map((n,i)=>`<span class="${i<=step?'f':''}"><i>${i+1}</i>${n}</span>`).join('')}</div><button type="button" data-skip>${preview?'Close preview':'Skip'}</button></div>
  <div class="ob-body${fresh?' in':''}">${body()}</div><p class="obe" role="alert">${esc(err)}</p>
  <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':''}<button type="button" class="go" data-next ${busy||stuck()?'disabled':''}>${label}</button></div></div>`;
@@ -2196,7 +2200,7 @@ function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const k
 function tick(t){if(!el)return;draw(t);anim=requestAnimationFrame(tick)}
 function close(){cancelAnimationFrame(anim);el.remove();el=null;document.body.style.overflow=''}
 function wear(){const k=skin(A.skin);for(const id of Object.keys(DEFLOOK))setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}
-const plans=()=>'/upgrade?plan='+A.plan;
+const plans=()=>'/upgrade?plan='+A.plan+'&bill='+(yearly()?'yearly':'monthly');
 async function finish(skipped){const sell=!skipped&&!info.practice&&A.plan!=='free';
  if(preview){if(sell)location.href=plans();else close();return}
  busy=true;err='';paint();
@@ -2205,16 +2209,16 @@ async function finish(skipped){const sell=!skipped&&!info.practice&&A.plan!=='fr
   if(!skipped&&A.mode==='real'&&info.practice&&info.realOpen)await SERVER.call('/wallets',{to:'real'});
   location.reload()}
  catch(e){busy=false;err=e.message||'Something went wrong. Try again.';if(el)paint()}}
-function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.mode='';A.plan='plus';
+function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.mode='';A.plan='plus';A.bill='yearly';
  /* what was already chosen on /start, before signing up: go straight to the last step */
  if(!demo)try{const s=JSON.parse(localStorage.getItem('strainai:start2'));if(s&&PICK.includes(s.skin)&&RISKS.some(r=>r[0]===s.risk)){A.name=String(s.name||'').slice(0,20);A.skin=s.skin;A.risk=s.risk;step=2;
-   if(s.mode==='practice'||s.mode==='real'){A.mode=s.mode;if(PLANS[s.plan])A.plan=s.plan;step=names().length-1}}}catch(e){}
+   if(s.mode==='practice'||s.mode==='real'){A.mode=s.mode;if(PLANS[s.plan])A.plan=s.plan;if(s.bill==='monthly')A.bill='monthly';step=names().length-1}}}catch(e){}
  el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Set up your account');document.body.appendChild(el);document.body.style.overflow='hidden';
  el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
   if('skip'in d)return finish(true);
   if('back'in d){step--;err=''}else if('next'in d){if(step===names().length-1)return finish(false);step++}
-  else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.up){A.plan=d.up;A.mode='practice'}else if(d.plan)A.plan=d.plan;else return;
+  else if(d.bill)A.bill=d.bill;else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.up){A.plan=d.up;A.mode='practice'}else if(d.plan)A.plan=d.plan;else return;
   paint()};
  paint();anim=requestAnimationFrame(tick)}
 async function check(){const demo=location.hash==='#welcome';let v=null;

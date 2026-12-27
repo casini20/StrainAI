@@ -31,20 +31,22 @@ h1,.sub,.faq{animation:rise .4s ease backwards}
 .plan.pop .tag,.plan.val .tag{color:var(--c)}
 .plan.pop button,.plan.val button{background:var(--c);border-color:var(--c);color:#000}.plan.pop button:hover,.plan.val button:hover{filter:brightness(1.1)}
 .plan.pop.top,.plan.val.top{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.bill{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 18px;padding:4px;border:1px solid #2a2a2a;border-radius:12px}.bill button{display:flex;align-items:center;gap:8px;border:0;padding:9px 20px;font-size:13px;color:#999}.bill button.on{background:#ededed;color:#000}.bill em{font-style:normal;font-size:11px;color:#3ddc97}.bill .on em{color:#000;opacity:.7}.price b{font-weight:inherit}.year{margin:-6px 0 8px;font-size:12px;color:#888}
 </style>
 </head>
 <body>
 <main>
  <a href="/dashboard">← Dashboard</a>
  <h1>Choose your plan</h1><p class="sub">Every plan can trade real money. Plus adds a practice sandbox, Max lets all five use real money.</p>
+ <div class="bill" role="group" aria-label="Billing period"><button type="button" data-bill="monthly" aria-pressed="false">Monthly</button><button type="button" data-bill="yearly" class="on" aria-pressed="true">Yearly<em>15% off</em></button></div>
  <div class="grid">
   <section class="plan basic"><span class="tag">Basic</span><h2>Free</h2><div class="price">$0<small> / month</small></div><p class="per">Real money only</p>
    <ul><li>1 sandbox with real money</li><li>All rules and robots</li><li class="no">Practice money</li></ul>
    <a class="free" href="/dashboard">Go to dashboard</a></section>
-  <section class="plan pop"><span class="tag">Most popular</span><h2>Plus</h2><div class="price">$9.99<small> / month</small></div><p class="per">$5.00 per sandbox</p>
+  <section class="plan pop"><span class="tag">Most popular</span><h2>Plus</h2><div class="price" data-m="$9.99" data-y="$8.49"><b>$8.49</b><small> / month</small></div><p class="year" data-y="Billed annually, $101.88 a year">Billed annually, $101.88 a year</p><p class="per" data-m="$5.00 per sandbox" data-y="$4.25 per sandbox a month">$4.25 per sandbox a month</p>
    <ul><li>2 sandboxes</li><li>Max 1 with real money</li><li>Practice money</li><li>All rules and robots</li></ul>
    <button type="button" data-plan="plus">Request Plus</button></section>
-  <section class="plan val"><span class="tag">Best value</span><h2>Max</h2><div class="price">$14.99<small> / month</small></div><p class="per">$3.00 per sandbox</p>
+  <section class="plan val"><span class="tag">Best value</span><h2>Max</h2><div class="price" data-m="$14.99" data-y="$12.74"><b>$12.74</b><small> / month</small></div><p class="year" data-y="Billed annually, $152.88 a year">Billed annually, $152.88 a year</p><p class="per" data-m="$3.00 per sandbox" data-y="$2.55 per sandbox a month">$2.55 per sandbox a month</p>
    <ul><li>5 sandboxes</li><li><b>All 5 with real money</b></li><li>Practice money</li><li>All rules and robots</li></ul>
    <button type="button" data-plan="max">Request Max</button></section>
  </div>
@@ -62,15 +64,24 @@ h1,.sub,.faq{animation:rise .4s ease backwards}
 const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
 const say=t=>document.getElementById('msg').textContent=t,buttons=document.querySelectorAll('[data-plan]');
 let user=null;
-const asked=p=>say('You asked for '+(p==='max'?'Max':'Plus')+'. We will switch it on.');
+const asked=(p,c)=>say('You asked for '+(p==='max'?'Max':'Plus')+(c?', billed '+c:'')+'. We will switch it on.');
+let bill=new URLSearchParams(location.search).get('bill')==='monthly'?'monthly':'yearly';
+function showBill(){const y=bill==='yearly';
+ document.querySelectorAll('[data-bill]').forEach(b=>{const on=b.dataset.bill===bill;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ document.querySelectorAll('.price[data-y] b').forEach(b=>b.textContent=b.parentNode.dataset[y?'y':'m']);
+ document.querySelectorAll('.per[data-y]').forEach(p=>p.textContent=p.dataset[y?'y':'m']);
+ document.querySelectorAll('.year').forEach(p=>p.textContent=y?p.dataset.y:'Billed monthly')}
+document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{bill=b.dataset.bill;showBill()});showBill();
+/* the billing period goes with the request; a database without that column yet still takes the plan */
+const send=async plan=>{const put=async row=>{let r=await sb.from('upgrade_requests').insert(row);if(r.error&&r.error.code==='23505')r=await sb.from('upgrade_requests').update(row).eq('user_id',user.id);return r};
+ const r=await put({plan,billing:bill});return r.error?put({plan}):r};
 buttons.forEach(b=>b.onclick=async()=>{if(!sb){say('Could not load. Reload and try again.');return}
  if(!user){location.href='/login#register';return}
  buttons.forEach(x=>x.disabled=true);
  /* one request per account: a second one changes the plan asked for */
- let r=await sb.from('upgrade_requests').insert({plan:b.dataset.plan});
- if(r.error&&r.error.code==='23505')r=await sb.from('upgrade_requests').update({plan:b.dataset.plan}).eq('user_id',user.id);
+ const r=await send(b.dataset.plan);
  buttons.forEach(x=>x.disabled=false);
- if(r.error)say('That did not work. Try again in a moment.');else asked(b.dataset.plan)});
+ if(r.error)say('That did not work. Try again in a moment.');else asked(b.dataset.plan,bill)});
 const want=new URLSearchParams(location.search).get('plan');
 if(want==='plus'||want==='max')document.querySelectorAll('.plan').forEach(c=>{const b=c.querySelector('button');c.classList.toggle('top',!!b&&b.dataset.plan===want)});
 (async()=>{if(!sb)return;const{data}=await sb.auth.getSession();user=data.session&&data.session.user;if(!user)return;

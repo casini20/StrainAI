@@ -98,7 +98,8 @@ create table if not exists public.upgrade_requests (
 );
 alter table public.upgrade_requests enable row level security;
 revoke all on public.upgrade_requests from anon, authenticated;
-grant select, insert (plan), update (plan) on public.upgrade_requests to authenticated;
+alter table public.upgrade_requests add column if not exists billing text check (billing in ('monthly','yearly'));
+grant select, insert (plan, billing), update (plan, billing) on public.upgrade_requests to authenticated;
 drop policy if exists "own request: read" on public.upgrade_requests;
 drop policy if exists "own request: add" on public.upgrade_requests;
 drop policy if exists "own request: change" on public.upgrade_requests;
