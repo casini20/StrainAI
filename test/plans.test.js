@@ -93,3 +93,10 @@ test('a preset sold by a user pays into their sandbox wallet, whatever address t
  const r=await call('fay','/rulesets',{action:'publish',name:'paid',by:'Fay',price:0.5,rules:{tp:65},payout:'So11111111111111111111111111111111111111112'});assert.equal(r.status,200,JSON.stringify(r.body));
  const saved=JSON.parse(fs.readFileSync(path.join(dir,'trader-market.json'),'utf8')).list.find(s=>s.name==='paid');
  assert.equal(saved.payout,(await call('fay','/wallets')).body.real.address)});
+
+test('a preset is published under the account name, and only the owner deletes presets',async()=>{
+ const r=await call('fay','/rulesets',{action:'publish',name:'named',by:'Somebody Else',rules:{tp:71}});assert.equal(r.status,200,JSON.stringify(r.body));
+ assert.match(r.body.by,/^Trader [0-9a-f]{4}$|^Fay$/);
+ assert.equal((await call('fay','/rulesets',{action:'remove',id:r.body.id})).status,403);
+ assert.equal((await call('owner','/rulesets',{action:'remove',id:r.body.id})).status,200);
+ assert.equal((await call('owner','/rulesets',{action:'remove',id:r.body.id})).status,404)});

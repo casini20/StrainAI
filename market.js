@@ -44,6 +44,8 @@ function market(dir,{feeWallet='',now=Date.now}={}){
   if(by)for(const x of list)if(x.user===user)x.by=by; /* one name for all of a person's presets */
   const s={id:'m'+crypto.randomBytes(5).toString('hex'),user,name,by,note,rules,price:l,payout:l?payout:'',at:now()};list.push(s);write(LIST,{list});return s.id}
  function remove(user,id){const list=all(),s=list.find(x=>x.id===id&&x.user===user&&!x.removed);if(!s)fail(404,'Not found.');s.removed=true;write(LIST,{list})}
+ /* the owner of the platform takes down anyone's listing; people who bought it keep it */
+ function takeDown(id){const list=all(),s=list.find(x=>x.id===id&&!x.removed);if(!s)fail(404,'Not found.');s.removed=true;write(LIST,{list})}
  /* step 1 of buying: the transaction to sign */
  async function order(user,id,from,blockhash){const s=all().find(x=>x.id===id&&!x.removed);
   if(!s||!s.price)fail(404,'That preset is not for sale.');if(!fee)fail(403,'Buying is not switched on.');
@@ -64,5 +66,5 @@ function market(dir,{feeWallet='',now=Date.now}={}){
   if(!paid(tx,o))fail(402,'That transaction did not pay for this preset.');
   b=book();if(!b.orders[key])return{ok:true};
   b.sales.push({order:key,listing:o.listing,user,signature,price:o.price,fee:o.amounts.fee,at:now()});delete b.orders[key];write(SALES,b);return{ok:true}}
- return{enabled:!!fee,view,add,remove,order,confirm}}
+ return{enabled:!!fee,view,add,remove,takeDown,order,confirm}}
 module.exports={market,payTx,paid,split,FEE_PCT}

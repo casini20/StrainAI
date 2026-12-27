@@ -235,15 +235,28 @@ let library=null,libJob=null;
 function shared(){const n=data.count(),stale=!library||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
  if(stale&&!libJob)libJob=LIB.buildAsync({recs:data.forRank(false),D,RANGE:T.RANGE}).then(r=>{library={...r,n,at:Date.now(),measured:new Map(),trades:LIB.pool(data.forRank(false))}}).catch(e=>console.error('preset library:',e.message)).finally(()=>{libJob=null});
  return library?Promise.resolve():libJob}
+/* shared presets the owner deleted from the library: the built-in and learned ones are rebuilt from trades, so they are remembered here */
+const HIDDEN=here('trader-hidden.json');
+const hidden=()=>{try{const j=JSON.parse(fs.readFileSync(HIDDEN,'utf8'));return Array.isArray(j.ids)?j.ids.filter(i=>typeof i==='string'):[]}catch(e){return[]}};
+const writeHidden=ids=>{fs.writeFileSync(HIDDEN+'.tmp',JSON.stringify({ids}));fs.renameSync(HIDDEN+'.tmp',HIDDEN)};
+/* the name shown with a person's presets comes from their account, never from what the browser sends. When that name
+   is taken, reserved or too short, a number made from the account id is added or used instead. */
+function creatorName(user){const flat=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const listed=shop.view(user),mineBy=listed.find(s=>s.mine&&s.by),others=new Set(listed.filter(s=>!s.mine).map(s=>flat(s.by)));
+ const tag=crypto.createHash('sha256').update('creator:'+(user||OWNER)).digest('hex').slice(0,4),name=cleanName(whoIs.nameOf(user||OWNER));
+ const ok=n=>flat(n).length>=2&&!/strain|admin|official|support/.test(flat(n))&&!others.has(flat(n));
+ if(!name&&mineBy)return mineBy.by;
+ return ok(name)?name:ok(name.slice(0,15)+' '+tag)&&name?name.slice(0,15)+' '+tag:'Trader '+tag}
 const shop=require('./market.js').market(__dirname,{feeWallet:process.env.MARKET_FEE_WALLET});
 const plain=(t,max)=>String(t==null?'':t).replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,max);
 /* a listing's numbers are measured by the server on the shared trades, never taken from the person who listed it.
    The rules of a paid preset leave the server only for its seller and its buyers. */
-async function libraryView(user){await shared();if(!library)return{coins:0,need:LIB.NEED,at:0,presets:[]};
+async function libraryView(user){await shared();if(!library)return{coins:0,need:LIB.NEED,at:0,presets:[],owner:!user,creator:creatorName(user),hidden:0};
+ const gone=new Set(hidden());
  const listed=shop.view(user).map(s=>{const rules={...RS.pick(D),...s.rules},stats=library.measured.get(s.id)||LIB.measure(library.trades,rules);library.measured.set(s.id,stats);
   const p={...s,group:'community',rules,stats,price:s.price/1e9};
   if(s.earned!==undefined)p.earned=s.earned/1e9;if(s.locked)delete p.rules;return p});
- return{coins:library.coins,need:library.need,at:library.at,selling:shop.enabled,fee:require('./market.js').FEE_PCT,presets:[...library.presets,...listed]}}
+ return{coins:library.coins,need:library.need,at:library.at,selling:shop.enabled,fee:require('./market.js').FEE_PCT,presets:[...library.presets,...listed].filter(p=>!gone.has(p.id)),owner:!user,creator:creatorName(user),hidden:user?0:gone.size}}
 /* rules sent by the preset maker: only known rules, each within its range, on top of the sandbox's own */
 function given(x,rules){const out=RS.pick(baseOf(x));if(rules&&typeof rules==='object')for(const k of RS.KEYS){const v=rules[k];if(v===undefined)continue;
   if(!num(v)||v<T.RANGE[k][0]||v>T.RANGE[k][1])throw{code:400,msg:`${RS.LABEL[k]||k} must be from ${T.RANGE[k][0]} to ${T.RANGE[k][1]}.`};out[k]=v}return out}
@@ -274,9 +287,14 @@ async function setsAction(b,user){const x=getSb(b.sb,user);
  if(b.action==='delete'){const all=allSets(),hit=s=>s.id===String(b.id)&&(s.user||'')===user;if(!all.some(hit))throw{code:404,msg:'Not found.'};writeSaved(all.filter(s=>!hit(s)));rankCache.clear();return{ok:true}}
  if(b.action==='publish'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the preset a name.'};const rules=given(x,b.rules);
   if(RS.PRESETS.some(p=>RS.same({...RS.pick(D),...p.rules},rules)))throw{code:409,msg:'These exact rules are already in the library.'};
-  const by=cleanName(b.by);if(!by)throw{code:400,msg:'Enter the creator name to show with your preset.'};
-  return{ok:true,id:shop.add(user,{name,by,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''},RS.same)}}
+  const by=creatorName(user);
+  return{ok:true,by,id:shop.add(user,{name,by,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''},RS.same)}}
  if(b.action==='unpublish'){shop.remove(user,String(b.id));return{ok:true}}
+ if(b.action==='remove'||b.action==='restore'){if(user)throw{code:403,msg:'Only the owner can do that.'};const id=String(b.id);
+  if(b.action==='restore'){writeHidden([]);return{ok:true}}
+  if(/^m[0-9a-f]{10}$/.test(id))shop.takeDown(id);
+  else{await shared();if(!library||!library.presets.some(p=>p.id===id))throw{code:404,msg:'Not found.'};writeHidden([...new Set([...hidden(),id])])}
+  return{ok:true}}
  if(b.action==='buy'||b.action==='confirm')return buyPreset(b,user);
  if(b.action==='measure'){await shared();return{ok:true,stats:library?LIB.measure(library.trades,given(x,b.rules)):null}}
  if(b.action==='auto'){x.auto=b.on===true;persist();return{ok:true,auto:x.auto}}

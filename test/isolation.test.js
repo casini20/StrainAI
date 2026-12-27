@@ -12,7 +12,7 @@ const sub=n=>{const e=crypto.createECDH('prime256v1');e.generateKeys();return{en
 test.before(async()=>{
  fake=http.createServer((q,r)=>{if(q.url==='/auth/v1/user'){const t=(q.headers.authorization||'').slice(7),id=USERS[t];
    if(t===tok('unconfirmed'))return r.end(JSON.stringify({id:'id-x'}));
-   r.writeHead(id?200:401);return r.end(JSON.stringify(id?{id,email_confirmed_at:'2026-01-01'}:{}))}
+   r.writeHead(id?200:401);return r.end(JSON.stringify(id?{user_metadata:t.includes('ann')?{display_name:'Annie'}:{},id,email_confirmed_at:'2026-01-01'}:{}))}
   r.writeHead(200,{'Content-Type':'application/json'});r.end('[]')});
  await new Promise(ok=>fake.listen(0,'127.0.0.1',ok));
  const url='http://127.0.0.1:'+fake.address().port,root=path.join(__dirname,'..');
