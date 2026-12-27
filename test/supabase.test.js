@@ -8,6 +8,6 @@ test('plans come from Supabase; a failed read keeps the last answer',async()=>{
  const a=A.create(os.tmpdir(),{AUTH_SUPABASE_URL:'https://x.supabase.co',AUTH_SUPABASE_SECRET_KEY:'sb_secret_x',SUPABASE_URL:'https://other.supabase.co',SUPABASE_KEY:'sb_secret_other'},fetchFn);
  assert.equal(await a.ready(),false);assert.equal(a.planOf('u1').name,'free');
  down=false;assert.equal(await a.ready(),true);
- assert.deepEqual(a.planOf('u1'),{name:'plus',max:3,practice:true,real:false});assert.equal(a.planOf('other').name,'free');
+ assert.deepEqual(a.planOf('u1'),{name:'plus',max:3,live:1,practice:true,real:false});assert.equal(a.planOf('other').name,'free');
  down=true;await a.refresh();assert.equal(a.planOf('u1').name,'plus');
  down=false;plan='nonsense';await a.refresh();assert.equal(a.planOf('u1').name,'free')});

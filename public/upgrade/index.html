@@ -36,21 +36,22 @@ h1,.sub,.faq{animation:rise .4s ease backwards}
 <body>
 <main>
  <a href="/dashboard">← Dashboard</a>
- <h1>Choose your plan</h1><p class="sub">Live trading works on every plan. Practice with pretend money is part of Plus and Max.</p>
+ <h1>Choose your plan</h1><p class="sub">Live trading works on every plan. Plus adds a practice sandbox, Max lets five run live at once.</p>
  <div class="grid">
   <section class="plan basic"><span class="tag">Basic</span><h2>Free</h2><div class="price">$0<small> / month</small></div><p class="per">Live trading only</p>
-   <ul><li>1 sandbox</li><li>Real money</li><li>All rules and robots</li><li class="no">Practice money</li></ul>
+   <ul><li>1 live sandbox</li><li>All rules and robots</li><li class="no">Practice money</li></ul>
    <a class="free" href="/dashboard">Go to dashboard</a></section>
   <section class="plan pop"><span class="tag">Most popular</span><h2>Plus</h2><div class="price">$9.99<small> / month</small></div><p class="per">$5.00 per sandbox</p>
-   <ul><li>2 sandboxes</li><li>Real money</li><li>Practice money</li><li>All rules and robots</li></ul>
+   <ul><li>2 sandboxes</li><li>1 of them live</li><li>Practice money</li><li>All rules and robots</li></ul>
    <button type="button" data-plan="plus">Request Plus</button></section>
   <section class="plan val"><span class="tag">Best value</span><h2>Max</h2><div class="price">$14.99<small> / month</small></div><p class="per">$3.00 per sandbox</p>
-   <ul><li>5 sandboxes</li><li>Real money</li><li>Practice money</li><li>All rules and robots</li></ul>
+   <ul><li>5 sandboxes</li><li><b>All 5 can be live</b></li><li>Practice money</li><li>All rules and robots</li></ul>
    <button type="button" data-plan="max">Request Max</button></section>
  </div>
  <p id="msg" role="status"></p>
  <div class="faq"><h2>Good to know</h2>
   <details><summary>What is practice money?</summary><p>The bot trades real market prices with pretend SOL, so you can test your rules without risking anything. Real results can differ.</p></details>
+  <details><summary>How do several live sandboxes work?</summary><p>Each live sandbox has its own wallet and its own SOL, so one bot never spends another's money. You deposit and withdraw per sandbox.</p></details>
   <details><summary>Can I change plan later?</summary><p>Yes. Send a new request and it replaces the one you sent before.</p></details>
   <details><summary>Is there a fee on trades?</summary><p>Live trades can carry a small fee on each buy and sell. Your wallet page shows the rate.</p></details></div>
  <p class="note">Online payment is not set up yet, so you are not charged now. We switch your plan on after your request.<br>Real-money trading for accounts may not be open yet.</p>

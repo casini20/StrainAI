@@ -6,7 +6,7 @@ const KEY='owner-key-0123456789',PORT=18900+Math.floor(Math.random()*90),BASE='h
 const seed=Buffer.alloc(32,7),pub=require('crypto').createPublicKey(require('crypto').createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'})).export({format:'der',type:'spki'}).subarray(-32);
 const b58=buf=>{const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let n=BigInt('0x'+buf.toString('hex')),out='';while(n){out=A[Number(n%58n)]+out;n/=58n}return out};
 const OWNER_KEY=b58(Buffer.concat([seed,pub]));
-const ADDRS=['So11111111111111111111111111111111111111112','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'];
+const ADDRS=['So11111111111111111111111111111111111111112','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',...Array.from({length:12},(_,i)=>b58(Buffer.alloc(32,i+20)))];
 let fake,child,dir;
 const call=async(who,p,body)=>{const r=await fetch(BASE+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(who==='key'?KEY:`aaa.${who}.zzz`)},body:body&&JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}};
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
@@ -100,3 +100,23 @@ test('a preset is published under the account name, and only the owner deletes p
  assert.equal((await call('fay','/rulesets',{action:'remove',id:r.body.id})).status,403);
  assert.equal((await call('owner','/rulesets',{action:'remove',id:r.body.id})).status,200);
  assert.equal((await call('owner','/rulesets',{action:'remove',id:r.body.id})).status,404)});
+
+test('plus may run one live sandbox, max five, each with a wallet of its own',async()=>{
+ fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify({'id-pia':'plus','id-moe':'max'}));
+ assert.equal((await call('pia','/state')).body.liveMax,1);
+ const add=(who,name)=>call(who,'/sandboxes',{action:'add',name,start:1,real:true});
+ assert.equal((await call('moe','/state')).body.liveMax,5);
+ for(let i=1;i<=4;i++){const r=await add('moe','live '+i);assert.equal(r.status,200,JSON.stringify(r.body))}
+ const first=(await call('moe','/state')).body.sbs[0].id;
+ assert.equal((await call('moe','/wallets',{sb:first,to:'real'})).status,200);
+ const acc=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json'))),mineKeys=Object.keys(acc).filter(k=>k==='id-moe'||k.startsWith('id-moe/'));
+ assert.equal(mineKeys.length,5,mineKeys.join());
+ assert.equal((await add('moe','sixth')).status,400)});
+
+test('a second live sandbox withdraws from its own wallet, and is not removed while it holds SOL',async()=>{
+ const acc=()=>JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
+ const own=Object.keys(acc()).find(k=>k.startsWith('id-moe/')),id=own.split('/')[1];
+ await wait(300);const w=(await call('moe','/wallets?sb='+id)).body;assert.equal(w.real.address,acc()[own].address);
+ await call('moe','/mode',{sb:id,mode:'stopped'});const s=await call('moe','/withdraw',{sb:id,to:ADDRS[1],amount:0.5});assert.equal(s.status,200,JSON.stringify(s.body));assert.equal(s.body.signature,'sig-'+acc()[own].walletId);
+ assert.equal((await call('moe','/wallets',{sb:id,to:'prop'})).status,200);
+ const d=await call('moe','/sandboxes',{action:'remove',sb:id});assert.equal(d.status,409);assert.match(d.body.error,/still holds/)});

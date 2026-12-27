@@ -23,11 +23,11 @@ The bot runs on your own server, all the time. The dashboard (served by that ser
 - Sign in with your account to see your own sandboxes, as before.
 - Anyone else who signs in on `/login` gets sandboxes by plan, with their own rules, trades, journal, lessons, rule sets and notifications. The server checks this on every request.
 
-| Plan | Sandboxes | Money |
-|---|---|---|
-| Free | 1 | real only |
-| Plus | 2 | real or practice |
-| Max | 5 | real or practice |
+| Plan | Sandboxes | Live at once | Money |
+|---|---|---|---|
+| Free | 1 | 1 | real only |
+| Plus | 2 | 1 | real or practice |
+| Max | 5 | 5 | real or practice |
 
 Plans are kept in Supabase:
 
@@ -42,7 +42,7 @@ With `USER_REAL_TRADING=1`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET` in `.env`, eac
 
 **Before switching it on:** your server can spend everything in those wallets, and holding or managing crypto for other people generally needs a licence in the EU (in the Netherlands from the AFM). Get advice first. Anyone who gets into your server or your Privy account, or into a user's sign-in, can take that user's money.
 
-- One real-money sandbox per account. It starts paused.
+- Live sandboxes per account: 1 on free and plus, up to 5 on max, each with its own wallet. They start paused.
 - Optional fee for you: `FEE_REFERRAL_ACCOUNT=<your Jupiter referral account>` charges other accounts `FEE_BPS` (default 50 = 0.5%) on each real buy and sell. Jupiter keeps 20% of it. Create the account and its SOL token account at https://referral.jup.ag with your personal wallet. Without the token account, trades still go through but no fee is paid.
 - Users deposit in the wallet menu: their own wallet (Phantom, Solflare, Backpack) asks them to approve the transfer.
 - Users withdraw in the wallet menu, after pressing Stop.

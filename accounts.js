@@ -4,7 +4,7 @@
    accounts.json  written by the server: which Privy wallet belongs to which account. Back it up, never edit it. */
 'use strict';
 const fs=require('fs'),path=require('path');
-const PLANS={free:{max:1,practice:false,real:true},plus:{max:2,practice:true,real:true},max:{max:5,practice:true,real:true}};
+const PLANS={free:{max:1,live:1,practice:false,real:true},plus:{max:2,live:1,practice:true,real:true},max:{max:5,live:5,practice:true,real:true}};
 /* Plans from Supabase (supabase/setup.sql), with AUTH_SUPABASE_SECRET_KEY in .env. Read every 30 seconds; when a read
    fails the last good answer stays. */
 function fromSupabase(env,fetchFn){
@@ -14,8 +14,9 @@ function fromSupabase(env,fetchFn){
  /* Supabase answers at most 1000 rows at a time */
  async function all(query){const out=[];for(;;){const r=await fetchFn(`${url}/rest/v1/${query}&limit=1000&offset=${out.length}`,{headers:head,signal:AbortSignal.timeout(10000)});
    if(!r.ok)throw new Error(r.status===404?'tables not found, run supabase/setup.sql':'answered '+r.status);const rows=await r.json();out.push(...rows);if(rows.length<1000)return out}}
- return async()=>{const[plans,users]=await Promise.all([all('plans?select=name,max_sandboxes,practice,real&order=name'),all('user_plans?select=user_id,plan&plan=neq.free&order=user_id')]);
-  const P={};for(const p of plans)P[p.name]={max:Math.min(20,Math.max(1,p.max_sandboxes|0)),practice:p.practice===true,real:p.real===true};
+ return async()=>{const[plans,users]=await Promise.all([all('plans?select=*&order=name'),all('user_plans?select=user_id,plan&plan=neq.free&order=user_id')]);
+  const P={};/* max_live is optional in the table: without it, only max may run all its sandboxes live */
+  for(const p of plans){const max=Math.min(20,Math.max(1,p.max_sandboxes|0));P[p.name]={max,live:Math.min(max,p.max_live>0?p.max_live|0:p.name==='max'?max:1),practice:p.practice===true,real:p.real===true}}
   if(!P.free)throw new Error('the plans table has no "free" row');return{plans:P,users:new Map(users.map(u=>[u.user_id,u.plan]))}}}
 function create(dir,env=process.env,fetchFn=fetch){
  const PF=path.join(dir,'plans.json'),AF=path.join(dir,'accounts.json');

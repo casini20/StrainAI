@@ -38,6 +38,9 @@ drop trigger if exists add_user_plan on auth.users;
 create trigger add_user_plan after insert on auth.users for each row execute function public.add_user_plan();
 insert into public.user_plans (user_id, email) select id, email from auth.users on conflict (user_id) do nothing;
 
+-- how many of the sandboxes may trade real money at once
+alter table public.plans add column if not exists max_live int not null default 1;
+update public.plans set max_live = 5 where name = 'max' and max_live = 1;
 -- row level security with no rules: users cannot see or change plans, not even their own
 alter table public.plans enable row level security;
 alter table public.user_plans enable row level security;

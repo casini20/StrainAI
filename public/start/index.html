@@ -148,7 +148,7 @@ function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
  c.restore()}
 const RISKS=[['low','Careful','Low risk',5,2,'Strictest checks before buying'],['medium','Balanced','Medium risk',15,4,'Standard checks before buying'],['high','Aggressive','High risk',60,6,'Looser checks, more coins get through']];
 const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
-const PLANS={free:['Free','$0',1,['1 sandbox','Real money','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','Real money','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','Real money','Practice money','All rules and robots'],[]]};
+const PLANS={free:['Free','$0',1,['1 live sandbox','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','1 of them live','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','All 5 can be live','Practice money','All rules and robots'],[]]};
 const el=document.getElementById('onb');
 const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'plus'};
 try{Object.assign(A,JSON.parse(localStorage.getItem(START))||{})}catch(e){}
@@ -171,13 +171,13 @@ const riskStep=()=>head('Choose a risk level','This sets the trading rules of yo
 const dot='<span class="ob-dot" aria-hidden="true"></span>';
 const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span class="ob-tag">${tag}</span><b class="t">${PLANS[id][0]}</b><span class="ob-price">${PLANS[id][1]}<i> / month</i></span><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`,'ob-plan '+id);
 const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
- `<div class="ob-2">${planCard('plus','Most popular',['Practice money','2 sandboxes','Real money'])}${planCard('max','Best value',['Practice money','5 sandboxes','Real money'])}</div>
+ `<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','1 of them live','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 can be live','Practice money'])}</div>
  ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
  <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Nothing is charged today. You send a request and we switch the plan on.'}</p>`;
 /* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
 const locked=paid=>!paid&&A.plan==='free';
 const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');
-const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
+const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5, all of them live if you like. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
 const modeStep=(realOpen,paid)=>{const lk=locked(paid),pl=['Test your rules before risking SOL','Mistakes cost you nothing','Real market prices, nothing to deposit'];
  return head('Practice or live?','Pick how your first sandbox starts.')+
  `<div class="ob-2">${lk?`<div class="ob-card ob-mode locked"><span class="ob-tag">Locked on Free</span><b class="t">Practice</b><small>Try your bot without risking money</small><ul>${pl.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:modeCard('practice','Practice','Try your bot without risking money',pl,'<span class="ob-tag">Included in Plus and Max</span>')}
