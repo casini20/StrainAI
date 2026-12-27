@@ -286,9 +286,8 @@ async function setsAction(b,user){const x=getSb(b.sb,user);
   all.push({id:'s'+crypto.randomBytes(3).toString('hex'),user,name,rules:given(x,b.rules)});writeSaved(all);rankCache.clear();return{ok:true}}
  if(b.action==='delete'){const all=allSets(),hit=s=>s.id===String(b.id)&&(s.user||'')===user;if(!all.some(hit))throw{code:404,msg:'Not found.'};writeSaved(all.filter(s=>!hit(s)));rankCache.clear();return{ok:true}}
  if(b.action==='publish'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the preset a name.'};const rules=given(x,b.rules);
-  if(RS.PRESETS.some(p=>RS.same({...RS.pick(D),...p.rules},rules)))throw{code:409,msg:'These exact rules are already in the library.'};
   const by=creatorName(user);
-  return{ok:true,by,id:shop.add(user,{name,by,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''},RS.same)}}
+  return{ok:true,by,id:shop.add(user,{name,by,note:plain(b.note,120),rules,price:b.price,payout:b.price?await payoutFor(user):''})}}
  if(b.action==='unpublish'){shop.remove(user,String(b.id));return{ok:true}}
  if(b.action==='remove'||b.action==='restore'){if(user)throw{code:403,msg:'Only the owner can do that.'};const id=String(b.id);
   if(b.action==='restore'){writeHidden([]);return{ok:true}}

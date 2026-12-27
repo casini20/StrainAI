@@ -33,12 +33,11 @@ function market(dir,{feeWallet='',now=Date.now}={}){
    return{id:s.id,name:s.name,by:s.by||'',note:s.note||'',at:s.at,rules:s.rules,price,mine,bought:owns,removed:!!s.removed,locked:price>0&&!mine&&!owns,sold:n.length,
     ...(mine&&price?{earned:n.reduce((a,x)=>a+x.price-x.fee,0)}:{})}}).filter(Boolean).reverse()}
  /* the name shown with a person's presets: theirs alone, and never one that looks like it comes from the platform */
- function add(user,{name,by='',note,rules,price=0,payout=''},same){const list=all(),own=list.filter(s=>s.user===user&&!s.removed);
+ function add(user,{name,by='',note,rules,price=0,payout=''}){const list=all(),own=list.filter(s=>s.user===user&&!s.removed);
   const flat=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   if(by){if(flat(by).length<2)fail(400,'The creator name needs at least 2 letters.');if(/strain|admin|official|support/.test(flat(by)))fail(400,'That creator name is reserved.');
    if(list.some(s=>s.user!==user&&flat(s.by)===flat(by)))fail(409,'Someone else already uses that creator name.')}
   if(own.length>=5)fail(400,'You can list up to 5 presets. Remove one first.');
-  if(list.some(s=>!s.removed&&same(s.rules,rules)))fail(409,'These exact rules are already in the library.');
   let l=0;if(price){if(!fee)fail(403,'Selling is not switched on yet. You can publish it for free.');l=Math.round(Number(price)*1e9);
    if(!(l>=MIN&&l<=MAX))fail(400,'The price must be from 0.01 to 100 SOL.');payout=address(payout);if(!payout)fail(400,'There is no wallet to receive the money.')}
   if(by)for(const x of list)if(x.user===user)x.by=by; /* one name for all of a person's presets */
