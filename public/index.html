@@ -1531,7 +1531,7 @@ const NSCSS=document.createElement('style');NSCSS.textContent=`#dlgb h4{margin:1
 /* the built-in sets (rulesets.js), so there is something to pick before the server has ranked them */
 const NSETS=[['balanced','Balanced',2,'The standard rules.'],['careful','Careful',1,'Stricter checks, quick exits.'],['shield','Rug shield',1,'Tightest safety checks.'],['deep','Deep liquidity',1,'Bigger pools, easier to sell.'],['scalper','Scalper',2,'Small targets, out in minutes.'],['bold','Bold',3,'Looser checks, bigger targets.'],['micro','Micro cap',3,'Very small coins, big swings.'],['runner','Let it run',3,'Wide stops for big movers.']];
 function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1,cur=SB.cur?SB.cur.name:'this sandbox',lives=SB.list.filter(x=>x.real),liveMax=SB.liveMax||1;
- let mode='practice',set='',mine=[],info={},find='',trades=0,pracNo='',liveNo=lives.length<liveMax?'':liveMax===1?`"${lives[0].name}" is live. Your plan allows one live sandbox.`:`All ${liveMax} live sandboxes are in use.`;
+ let mode='practice',set='',mine=[],info={},find='',trades=0,pracNo='',liveNo=lives.length<liveMax?'':liveMax===1?`"${lives[0].name}" uses real money. Your plan allows one such sandbox.`:`All ${liveMax} real-money sandboxes are in use.`;
  /* how a set would have done: your own sets replayed on your trades, shared ones on everybody's */
  const stat=(l,v,c)=>`<span><small>${l}</small><b class="${c||''}">${v}</b></span>`,tone=v=>v>0?'up':v<0?'dn':'';
  const meta=id=>{const x=info[id];if(!x)return'';const r=x.rules,t=x.stats,n=t?t.kept:x.kept,v=t?t.avg:x.pnl;
@@ -1546,7 +1546,7 @@ function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1,cur=SB.cu
   try{const r=await call('/sandboxes',{action:'add',sb:SBID,name:g('sn').value,real:live,start:live?1:+g('sbb').value,copy:set?'':SB.cur?SB.cur.id:'',set,ref:SB.cur?SB.cur.id:''});const first=SB.list[0]&&SB.list[0].id;pick(r.id===first?'':r.id)}catch(x){tell('Not done',x.message)}});
  g('dlg').style.width='min(620px,94vw)';
  const paint=()=>{if(!g('nsmode'))return;
-  g('nsmode').innerHTML=mc('practice','Practice','Pretend money, real market prices.',pracNo)+mc('real','Live','Trades with your own SOL.',liveNo);
+  g('nsmode').innerHTML=mc('practice','Practice','Pretend money, real market prices.',pracNo)+mc('real','Real money','Trades with your own SOL.',liveNo);
   const q=find.trim().toLowerCase(),all=[['',`Same as ${cur}`,0,'Copies its rules. Auto-pick stays on.'],...NSETS,...mine.map(x=>[x.id,x.name,x.risk||0,x.from])].filter(([,t,,d])=>!q||(t+' '+d).toLowerCase().includes(q));
   g('nssets').innerHTML=all.map(a=>rc(...a)).join('')||'<p class="mu">No rule set matches that search.</p>';
   g('nspast').textContent=trades?`Figures replay ${trades} past trades. Past results do not promise future ones.`:'';
@@ -2150,7 +2150,7 @@ const MULTI=(()=>{const MK='agentdesk:multi';let shown=[],menu=false,before=null
 const ONB=(()=>{
 const RISKS=[['low','Careful','Low risk',5,2,'Strictest checks before buying'],['medium','Balanced','Medium risk',15,4,'Standard checks before buying'],['high','Aggressive','High risk',60,6,'Looser checks, more coins get through']];
 const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
-const PLANS={free:['Free','$0',1,['1 live sandbox','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','1 of them live','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','All 5 can be live','Practice money','All rules and robots'],[]]};
+const PLANS={free:['Free','$0',1,['1 sandbox with real money','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','Max 1 with real money','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','All 5 with real money','Practice money','All rules and robots'],[]]};
 let el=null,info=null,step=0,shown=-1,preview=false,busy=false,anim=0,err='';
 const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'plus'};
 const skin=n=>SKINS.find(k=>k.n===n)||SKINS[0];
@@ -2168,17 +2168,17 @@ const riskStep=()=>head('Choose a risk level','This sets the trading rules of yo
 const dot='<span class="ob-dot" aria-hidden="true"></span>';
 const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span class="ob-tag">${tag}</span><b class="t">${PLANS[id][0]}</b><span class="ob-price">${PLANS[id][1]}<i> / month</i></span><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`,'ob-plan '+id);
 const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
- `<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','1 of them live','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 can be live','Practice money'])}</div>
+ `<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','Max 1 with real money','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 with real money','Practice money'])}</div>
  ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
  <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'Nothing is charged today. You send a request and we switch the plan on.'}</p>`;
 /* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
 const locked=paid=>!paid&&A.plan==='free';
 const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');
-const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5, all of them live if you like. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
+const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5, all with real money if you like. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${PLANS[id][1]}/mo</button>`).join('')}</div></div>`;
 const modeStep=(realOpen,paid)=>{const lk=locked(paid),pl=['Test your rules before risking SOL','Mistakes cost you nothing','Real market prices, nothing to deposit'];
- return head('Practice or live?','Pick how your first sandbox starts.')+
+ return head('Practice or real money?','Pick how your first sandbox starts.')+
  `<div class="ob-2">${lk?`<div class="ob-card ob-mode locked"><span class="ob-tag">Locked on Free</span><b class="t">Practice</b><small>Try your bot without risking money</small><ul>${pl.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:modeCard('practice','Practice','Try your bot without risking money',pl,'<span class="ob-tag">Included in Plus and Max</span>')}
- ${modeCard('real','Live','Trade with your own SOL',['You can lose what you put in','Starts paused until you press Resume'],realOpen===false?'<span class="ob-tag">Not open yet</span>':'')}</div>
+ ${modeCard('real','Real money','Trade with your own SOL',['You can lose what you put in','Starts paused until you press Resume'],realOpen===false?'<span class="ob-tag">Not open yet</span>':'')}</div>
  ${lk?why():''}`};
 const names=()=>info.practice?['Robot','Risk','Account']:['Robot','Risk','Plan','Account'];
 const kind=()=>names()[step];
