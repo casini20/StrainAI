@@ -574,16 +574,17 @@ body.jv main>.stats,body.jv main>.perf,body.wv main>.stats,body.wv main>.perf,bo
 #mk .mko{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--ln2);background:none}#mk .mko small{color:var(--mu);font-size:12px;font-weight:400}#mk .mko.on{border-color:var(--up);box-shadow:inset 0 0 0 1px var(--up)}#mk .mko:disabled{opacity:.45;cursor:default}
 .pcr{display:flex;align-items:center;gap:8px;flex:none}
 .prm{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--mu);cursor:pointer}.prm:hover,.prm:focus-visible{color:var(--dn);background:color-mix(in srgb,var(--dn) 14%,transparent)}
-.prm svg,#mk .mkok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.prm svg,#mk .mkok svg,#ap .mkok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mkby{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:11px 14px;border:1px solid var(--ln);border-radius:12px}.mkby i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tx);color:var(--bg);font:600 14px "Inter Tight",sans-serif;font-style:normal}.mkby small{display:block;font-size:11px;color:var(--mu)}.mkby b{font-weight:500}.mkby a{margin-left:auto;font-size:12px;color:var(--mu)}
 .mkw.mkmid{justify-content:center;align-items:center;text-align:center;gap:14px;padding:30px 0}.mkmid h2{margin:0;font-weight:300;font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}.mkmid p{margin:0}
 .mkspin{width:54px;height:54px;border-radius:50%;border:3px solid var(--ln2);border-top-color:var(--up);animation:mkturn .8s linear infinite}@keyframes mkturn{to{transform:rotate(1turn)}}
 .mkbar{width:min(260px,80%);height:3px;border-radius:3px;background:var(--ln2);overflow:hidden}.mkbar i{display:block;width:40%;height:100%;background:var(--up);animation:mkslide 1.2s ease-in-out infinite}@keyframes mkslide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-#mk .mkok{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--up);color:#000;animation:mkpop .35s ease-out}#mk .mkok svg{width:32px;height:32px;stroke-width:2.4}@keyframes mkpop{from{transform:scale(.5);opacity:0}}
+#mk .mkok,#ap .mkok{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--up);color:#000;animation:mkpop .35s ease-out}#mk .mkok svg,#ap .mkok svg{width:32px;height:32px;stroke-width:2.4}@keyframes mkpop{from{transform:scale(.5);opacity:0}}
 .mkcard{width:min(420px,100%);margin:6px 0;padding:18px 20px;border:1px solid var(--ln);border-radius:18px;background:var(--sf);text-align:left;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}.mkcard>b{font-size:18px;font-weight:500}.mkcard p{margin:6px 0 0;font-size:13px}
 .mkst3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}.mkst3 small{display:block;font-size:11px;color:var(--mu)}.mkst3 b{font:500 15px "IBM Plex Mono",monospace}
 .mkbt{display:flex;gap:10px}.mkbt .ib{height:44px;padding:0 26px}
-@media(prefers-reduced-motion:reduce){.mkspin,.mkbar i,#mk .mkok{animation-duration:3s}}
+@media(prefers-reduced-motion:reduce){.mkspin,.mkbar i,#mk .mkok,#ap .mkok{animation-duration:3s}}
+#ap{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:var(--bg)}#ap .mkmid{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 @media(max-width:640px){.mkos{grid-template-columns:minmax(0,1fr)}}
 dialog{z-index:50}
 .rls2{align-items:center}.rls2 label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu)}.rls2 select{border-radius:99px;background:var(--sf);border-color:var(--ln);color:var(--tx);padding:8px 14px}
@@ -1890,6 +1891,16 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.dataset.how){read();how=b.dataset.how;msg='';return paint()}
  if(b.dataset.from!==undefined){const p=(R.library.presets||[]).find(x=>x.id===b.dataset.from);rules={...(p?p.rules:R.current)};paint();measure()}});
 return{open}})();
+/* applying: a loading screen until the sandbox has the rules and the page is fresh, then a short confirmation */
+let applying=false;
+async function applyPreset(id,name){if(applying)return;applying=true;const where=SB.cur?SB.cur.name:'this sandbox',box=document.createElement('div');
+ box.id='ap';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+ box.innerHTML=`<div class="mkmid"><div class="mkspin" aria-hidden="true"></div><h2>Applying ${esc(name)}</h2><p class="mu">Updating the rules of ${esc(where)}.</p><div class="mkbar" aria-hidden="true"><i></i></div></div>`;
+ document.body.append(box);const wait=ms=>new Promise(ok=>setTimeout(ok,ms)),from=Date.now();
+ try{if(!await post('/rulesets',{action:'apply',id}))return;
+  await load(true);window.dispatchEvent(new Event('rules-applied'));await wait(Math.max(0,800-(Date.now()-from)));
+  box.innerHTML=`<div class="mkmid"><div class="mkok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Rules applied</h2><p class="mu">${esc(where)} now uses ${esc(name)}.</p></div>`;await wait(1300)}
+ finally{box.remove();applying=false}}
 g('rl').addEventListener('input',e=>{if(e.target.id==='rlq'){find=e.target.value;paint()}});
 const askDelete=(id,name)=>dlg('Delete "'+esc(name)+'"?','<p class="mu">It disappears from the preset library for everyone. Sandboxes that already use these rules keep them.</p>','Delete',async()=>{if(await post('/rulesets',{action:'remove',id})){if(sel===id)sel='';load(true)}});
 g('rl').addEventListener('keydown',e=>{const x=e.target.closest('[data-rm]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();askDelete(x.dataset.rm,x.dataset.n)}});
@@ -1906,7 +1917,7 @@ g('rl').addEventListener('click',async e=>{const x=e.target.closest('[data-rm]')
  if(b.dataset.unlist){if(await post('/rulesets',{action:'unpublish',id:b.dataset.unlist}))load(true);return}
  if(b.dataset.set){sel=b.dataset.set;paint();if(innerWidth<=1000)g('rld').scrollIntoView({behavior:'smooth'});return}
  if(b.dataset.use){const id=b.dataset.use,name=b.dataset.n;
-  dlg('Apply "'+name+'"?',`<p class="mu">${esc(SB.cur?SB.cur.name:'This sandbox')} uses these entry and exit rules from the next coin on.${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}</p>`,'Apply',async()=>{if(await post('/rulesets',{action:'apply',id})){await load(true);window.dispatchEvent(new Event('rules-applied'))}})}});
+  dlg('Apply "'+name+'"?',`<p class="mu">${esc(SB.cur?SB.cur.name:'This sandbox')} uses these entry and exit rules from the next coin on.${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}</p>`,'Apply',()=>applyPreset(id,name))}});
 g('rl').addEventListener('change',async e=>{if(e.target.id==='rlo'){order=e.target.value;return paint()}if(e.target.id==='rlmin'){least=+e.target.value;return paint()}if(e.target.id==='aut'&&await post('/rulesets',{action:'auto',on:e.target.checked}))load(true)});
 setInterval(()=>{if(open&&!document.hidden&&(of!==SBID||Date.now()-at>(NGROK?180000:60000)))load()},1500);
 return{show(v){open=v;document.body.classList.toggle('rl',v);if(v){window.scrollTo(0,0);load()}}}})();
