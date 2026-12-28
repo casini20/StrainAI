@@ -57,7 +57,6 @@ const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',ho
 const usd=v=>'$'+(+v||0).toFixed(2),who=m=>m.email||m.name||'Account '+m.id.slice(0,8);
 const planTag=p=>`<span class="tag ${esc(p)}">${esc(p)}</span>`;
 async function api(path,body){let token='';if(sb){const{data}=await sb.auth.getSession();token=data.session?data.session.access_token:''}
- if(!token){try{token=(JSON.parse(localStorage.getItem('agentdesk:runner'))||{}).key||''}catch(e){}}
  if(!token){location.replace('/login');throw new Error('Sign in first.')}
  const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+token,'ngrok-skip-browser-warning':'1',...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
  const j=await r.json().catch(()=>null);

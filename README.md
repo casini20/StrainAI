@@ -72,11 +72,11 @@ Wallets only work over `https://`, and some hosts do not let web visitors reach 
        NGROK_DOMAIN=abc-def.ngrok-free.app
 
 4. Make sure `npm install` runs next to `runner.js`. It adds ngrok's official package (`@ngrok/ngrok`). Many Node hosts, Wispbyte included, do this at every start when `package.json` is there.
-5. Restart. The console shows `tunnel: YOUR DASHBOARD: https://abc-def.ngrok-free.app (stays the same)`. Bookmark it and enter your key.
+5. Restart. The console shows `tunnel: YOUR DASHBOARD: https://abc-def.ngrok-free.app (stays the same)`. Bookmark it and sign in.
 
 - The first time you open it, ngrok shows a warning page. Press **Visit Site**; ngrok remembers that for 7 days in that browser.
 - The free plan allows about **20,000 requests a month**. So on the ngrok address the dashboard refreshes every 15 seconds instead of every second, and not at all while its tab is hidden. That is roughly 80 hours of an open dashboard a month. The bot itself keeps trading all the time; only the page refreshes less.
-- Anyone who has the address can open the page; the data and controls still need your key.
+- Anyone who has the address can open the page; the data and controls still need you to sign in.
 - Keep your authtoken secret, like everything in `.env`.
 - If the tunnel fails, the bot keeps running and tries again. Remove the lines to switch it off.
 
@@ -191,7 +191,7 @@ The page asks the server for its state every second, but only while the tab is v
 In real mode the web page is limited, see [REAL_TRADING.md](REAL_TRADING.md).
 
 ## Good to know
-- The `http://IP:PORT` address is not encrypted, so someone who intercepts it could read your key. Use a key you use nowhere else.
+- The `http://IP:PORT` address is not encrypted, so someone who intercepts it could read your sign-in. Use the https address.
 - Free servers can be stopped if you do not log in to the panel for a while. Check the current rules, including whether this kind of app is allowed.
 - Keep `.env`, `runner-state.json` and the `trader-*` files when updating. The first start after the rug-protection update raises older saved safety rules to the new defaults.
 - Dollar results from the earlier paper bot are not carried over. Your pause/stop setting and trading rules are.

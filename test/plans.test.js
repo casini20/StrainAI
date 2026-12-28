@@ -1,14 +1,14 @@
 /* Plans and other accounts' real money, with stand-ins for Privy, Solana and Supabase sign-in. No real money anywhere. */
 'use strict';
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),{spawn}=require('child_process');
-const KEY='owner-key-0123456789',PORT=18900+Math.floor(Math.random()*90),BASE='http://127.0.0.1:'+PORT,root=path.join(__dirname,'..');
+const PORT=18900+Math.floor(Math.random()*90),BASE='http://127.0.0.1:'+PORT,root=path.join(__dirname,'..');
 /* a throwaway private key standing for the owner's wallet, so a mix-up would show */
 const seed=Buffer.alloc(32,7),pub=require('crypto').createPublicKey(require('crypto').createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'})).export({format:'der',type:'spki'}).subarray(-32);
 const b58=buf=>{const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let n=BigInt('0x'+buf.toString('hex')),out='';while(n){out=A[Number(n%58n)]+out;n/=58n}return out};
 const OWNER_KEY=b58(Buffer.concat([seed,pub]));
 const ADDRS=['So11111111111111111111111111111111111111112','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',...Array.from({length:12},(_,i)=>b58(Buffer.alloc(32,i+20)))];
 let fake,child,dir;
-const call=async(who,p,body)=>{const r=await fetch(BASE+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(who==='key'?KEY:`aaa.${who}.zzz`)},body:body&&JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}};
+const call=async(who,p,body)=>{const r=await fetch(BASE+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(`aaa.${who}.zzz`)},body:body&&JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}};
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 
 test.before(async()=>{
@@ -26,7 +26,7 @@ test.before(async()=>{
   if(u.startsWith('https://rpc.invalid')){const m=JSON.parse(o.body).method;return json({result:m==='getBalance'?{value:2e9}:m==='getLatestBlockhash'?{value:{blockhash:A[0]}}:{value:[]}})}
   if(u.startsWith('https://api.jup.ag'))return json({});
   return real(u,o)}`);
- child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,RUNNER_KEY:KEY,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',MARKET_FEE_WALLET:'So11111111111111111111111111111111111111112',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
+ child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',MARKET_FEE_WALLET:'So11111111111111111111111111111111111111112',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
  for(let i=0;i<100;i++){try{await fetch(BASE+'/server');return}catch(e){await wait(100)}}
  throw new Error('server did not start')});
 test.after(()=>{child.kill('SIGKILL');fake.close();fs.rmSync(dir,{recursive:true,force:true})});
@@ -44,7 +44,7 @@ test('plus has 2 and max has 5, starting in practice',async()=>{
 test('each account gets its own wallet, never the owner\'s',async()=>{
  assert.equal((await call('pia','/wallets',{to:'real'})).status,200);
  assert.equal((await call('pia','/state')).body.mode,'paused');
- const a=(await call('fay','/wallets')).body.real.address,b=(await call('pia','/wallets')).body.real.address,o=(await call('key','/wallets')).body.real.address;
+ const a=(await call('fay','/wallets')).body.real.address,b=(await call('pia','/wallets')).body.real.address,o=(await call('owner','/wallets')).body.real.address;
  assert.ok(a&&b&&o);assert.equal(new Set([a,b,o]).size,3)});
 
 test('only one real sandbox per account',async()=>{
@@ -60,21 +60,21 @@ test('withdrawals come from the caller\'s own wallet, and only while stopped',as
 assert.equal((await call('fay','/withdraw',{to:ADDRS[0],amount:'all'})).status,200);
  const accounts=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
  assert.deepEqual(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n'),[accounts['id-fay'].walletId]);
- assert.equal((await call('key','/withdraw',{to:'nonsense',amount:'all'})).status,400)});
+ assert.equal((await call('owner','/withdraw',{to:'nonsense',amount:'all'})).status,400)});
 
 test('the owner has a Privy bot wallet, not the Phantom key, and withdraws from it',async()=>{
- const w=(await call('key','/wallets')).body,id=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json'))).owner;
+ const w=(await call('owner','/wallets')).body,id=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json'))).owner;
  assert.equal(w.real.privy,true);assert.equal(w.real.address,id.address);
- assert.equal((await call('key','/withdraw',{to:id.address,amount:1})).status,400);
- assert.equal((await call('key','/withdraw',{to:ADDRS[0],amount:1})).status,200);
+ assert.equal((await call('owner','/withdraw',{to:id.address,amount:1})).status,400);
+ assert.equal((await call('owner','/withdraw',{to:ADDRS[0],amount:1})).status,200);
  assert.equal(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n').pop(),id.walletId)});
 
 test('a new sandbox can start with a chosen rule set, or live and paused',async()=>{
- const a=await call('key','/sandboxes',{action:'add',name:'Picked',start:5,set:'scalper'});assert.equal(a.status,200);
- const l=await call('key','/sandboxes',{action:'add',name:'Live one',start:1,real:true});assert.equal(l.status,200,JSON.stringify(l.body));
- const state=(await call('key','/state?sb='+l.body.id)).body;assert.equal(state.bot.mode,'real');assert.equal(state.mode,'paused');
- assert.equal((await call('key','/sandboxes',{action:'add',name:'Second live',start:1,real:true})).status,409);
- for(const id of[a.body.id,l.body.id]){await call('key','/mode',{sb:id,mode:'stopped'});if(id===l.body.id)await call('key','/wallets',{sb:id,to:'prop'});await call('key','/sandboxes',{action:'remove',sb:id})}});
+ const a=await call('owner','/sandboxes',{action:'add',name:'Picked',start:5,set:'scalper'});assert.equal(a.status,200);
+ const l=await call('owner','/sandboxes',{action:'add',name:'Live one',start:1,real:true});assert.equal(l.status,200,JSON.stringify(l.body));
+ const state=(await call('owner','/state?sb='+l.body.id)).body;assert.equal(state.bot.mode,'real');assert.equal(state.mode,'paused');
+ assert.equal((await call('owner','/sandboxes',{action:'add',name:'Second live',start:1,real:true})).status,409);
+ for(const id of[a.body.id,l.body.id]){await call('owner','/mode',{sb:id,mode:'stopped'});if(id===l.body.id)await call('owner','/wallets',{sb:id,to:'prop'});await call('owner','/sandboxes',{action:'remove',sb:id})}});
 
 test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
  const from='So11111111111111111111111111111111111111112',r=await call('fay','/deposit',{from,amount:0.5});assert.equal(r.status,200);
@@ -82,7 +82,7 @@ test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
  const tx=Buffer.from(r.body.transaction,'base64');assert.ok(tx.subarray(1,65).every(b=>b===0));assert.equal(tx.readBigUInt64LE(tx.length-8),500000000n);
  assert.equal((await call('fay','/deposit',{from:'nonsense',amount:1})).status,400);
  assert.equal((await call('fay','/deposit',{from,amount:0})).status,400);
- assert.equal((await call('key','/deposit',{from,amount:0})).status,400)});
+ assert.equal((await call('owner','/deposit',{from,amount:0})).status,400)});
 
 test('a lower plan stops the extra sandboxes from buying',async()=>{
  const ids=(await call('max','/state')).body.sbs.map(s=>s.id);

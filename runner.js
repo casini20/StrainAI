@@ -70,10 +70,9 @@ const userReal=()=>process.env.USER_REAL_TRADING==='1'&&!!(process.env.PRIVY_APP
 const NOT_OPEN='Real money is not open yet for accounts.';
 /* skipped coins, followed to see what a buy would have made (shadow.js); SHADOW=0 turns it off */
 const shadow=process.env.SHADOW==='0'?null:require('./shadow.js')({feeds,store:data,dir:__dirname,max:Number(process.env.SHADOW_MAX)||25,costPct:process.env.SHADOW_COST_PCT!==undefined&&isFinite(Number(process.env.SHADOW_COST_PCT))?Math.min(20,Math.max(0,Number(process.env.SHADOW_COST_PCT))):3}); /* every closed trade with the details of its coin: what the rule sets are judged on */
-const KEY=process.env.RUNNER_KEY||'',PORT=+(process.env.SERVER_PORT||process.env.PORT)||8787,FILE=process.env.STATE_FILE||here('runner-state.json'),PAGE=here('public/index.html');
-/* RUNNER_KEY is optional: the owner signs in with the account named in OWNER_USER_ID */
-if(KEY&&KEY.length<16){console.error('RUNNER_KEY must be at least 16 characters, or remove it.');process.exit(1)}
-if(!KEY&&!OWNER){console.error('Set OWNER_USER_ID in .env to your own User UID (Supabase: Authentication, Users), or nobody can sign in as the owner.');process.exit(1)}
+const PORT=+(process.env.SERVER_PORT||process.env.PORT)||8787,FILE=process.env.STATE_FILE||here('runner-state.json'),PAGE=here('public/index.html');
+/* everyone, the owner too, signs in with their account */
+if(!OWNER){console.error('Set OWNER_USER_ID in .env to your own User UID (Supabase: Authentication, Users), or nobody can sign in as the owner.');process.exit(1)}
 
 const{D,AGENTS}=strategy();
 /* Sandboxes: each is its own bot with its own wallet (prop money or the real Phantom wallet), trading rules, lessons and results.
@@ -398,13 +397,11 @@ function sendState(req,res,x){const c=stateFor(x),head={'Cache-Control':'no-stor
  head['Content-Type']='application/json';let out=c.raw;
  if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=c.gz=c.gz||zlib.gzipSync(c.raw,{level:1});head['Content-Encoding']='gzip'}
  res.writeHead(200,head);res.end(out)}
-const same=(a,b)=>{const h=x=>crypto.createHash('sha256').update(x).digest();return crypto.timingSafeEqual(h(a),h(b))};
 const send=(res,code,obj,req)=>{let b=obj?JSON.stringify(obj):'';const head={'Content-Type':'application/json','Cache-Control':'no-store'};
  if(req&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){b=zlib.gzipSync(b,{level:1});head['Content-Encoding']='gzip'}res.writeHead(code,head);res.end(b)};
 const body=req=>new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>1e5){no({code:413,msg:'Too much data.'});req.destroy()}else s+=c});req.on('end',()=>{try{ok(JSON.parse(s||'{}'))}catch(e){no({code:400,msg:'Invalid request.'})}});req.on('error',no)});
 /* who is asking: '' for the owner, an account id for anyone else signed in, null for nobody */
-async function userOf(req){const h=req.headers.authorization||'';if(KEY&&same(h,'Bearer '+KEY))return'';
- if(!OWNER||!h.startsWith('Bearer '))return null;const id=await whoIs(h.slice(7));return id===null?null:id===OWNER?'':id}
+async function userOf(req){const h=req.headers.authorization||'';if(!OWNER||!h.startsWith('Bearer '))return null;const id=await whoIs(h.slice(7));return id===null?null:id===OWNER?'':id}
 /* first-run setup: the rule sets a new account chooses from, applied to its first sandbox */
 const RISK={low:{...RS.PRESETS.find(p=>p.id==='careful').rules,sizePct:5,maxPos:2,maxBuys:5,dayLoss:10},
  medium:{sizePct:5,maxPos:4,maxBuys:15,dayLoss:20},
@@ -431,7 +428,7 @@ const server=http.createServer(async(req,res)=>{try{
   res.writeHead(200,{'Content-Type':FILES[path],'Cache-Control':path==='/sw.js'?'no-cache':'public, max-age=86400'});return res.end(fs.readFileSync(f))}
  /* the dashboard's data requests (public, read only) */
  if(path.startsWith('/api/')&&req.method==='GET'){const r=await feeds(req.url);return send(res,r.status,r.body)}
- const user=await userOf(req);if(user===null)return send(res,401,{error:OWNER?'Sign in again.':'Wrong key.'});
+ const user=await userOf(req);if(user===null)return send(res,401,{error:'Sign in again.'});
  /* to anyone but the owner this address does not exist */
  if(path==='/admin-api'){if(user!=='')return send(res,404,{error:'Not found.'});
   if(req.method==='GET')return send(res,200,await adminView(),req);

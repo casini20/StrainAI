@@ -1402,14 +1402,14 @@ load();setInterval(()=>{if(!(NGROK&&document.hidden))load()},NGROK?300000:60000)
 })();
 /* ---- the connection to your server ---- */
 const SERVER=(()=>{
-const SK='agentdesk:runner';let SB={list:[],max:6},key='',loading=false,dirty=0,sendT=0,lastCoin=null,lastTrade=null,mode='',asked=false,ver=0,on=false;
+const SK='agentdesk:runner';let SB={list:[],max:6},loading=false,dirty=0,sendT=0,lastCoin=null,lastTrade=null,mode='',asked=false,ver=0,on=false;
 try{localStorage.removeItem(SK)}catch(e){} /* the server key of earlier versions */
 let ET={},calm=0; /* ETag of the last state shown, per sandbox: the server answers 304 (a few bytes) when nothing changed */
 /* signed in on /login (same browser) */
 const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
 let token='',accounts=false;
-async function session(){if(!sb||key||!accounts){token='';return}try{const{data}=await sb.auth.getSession();token=data.session?data.session.access_token:''}catch(e){token=''}}
-async function call(path,body){await session();if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+(key||token),...NGH,...(!body&&path.startsWith('/state?')&&ET[SBID]?{'If-None-Match':ET[SBID]}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+async function session(){if(!sb||!accounts){token='';return}try{const{data}=await sb.auth.getSession();token=data.session?data.session.access_token:''}catch(e){token=''}}
+async function call(path,body){await session();if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+token,...NGH,...(!body&&path.startsWith('/state?')&&ET[SBID]?{'If-None-Match':ET[SBID]}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  if(r.status===304)return{same:true};const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Server error '+r.status);e.status=r.status;throw e}
  if(!body&&path.startsWith('/state?')){const t=r.headers.get('etag');if(t)Object.defineProperty(j,'_et',{value:t})}return j}
 const status=(t,live)=>{g('st').textContent=t;g('lv').style.animationPlayState=live?'running':'paused'};
@@ -1487,8 +1487,8 @@ function apply(j){planEnd(j.ended);lockPaint(j);const first=lastCoin===null,b=j.
  if(first)shown=equity();MENU.label();WV.paint();fillSb();card(b);lessons(j.s&&j.s.learned,j.s&&j.s.rules,j);render();if(DR)renderDr();
  window.dispatchEvent(new CustomEvent('strain:state',{detail:j}))}
 async function load(){if(loading||!on)return;loading=true;const at=ver;
- try{await session();if(!key&&!token){status('sign in');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
- catch(e){if(e.status===401){status('sign in again');key='';ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
+ try{await session();if(!token){status('sign in');if(!asked&&!g('dlg').open)ask();return}const j=await call('/state');if(j.same){if(at===ver)calm++}else if(at===ver){apply(j);ET[SBID]=j._et||'';calm=0}}
+ catch(e){if(e.status===401){status('sign in again');ask()}else if(e.status===404&&SBID){pick('')}else status(e.status===503&&e.message?e.message:'server not reachable')}finally{loading=false}}
 async function post(path,body){if(!on)return false;ver++;try{await call(path,body);return true}catch(e){tell('Not done',e.message);return false}finally{ver++}}
 function rules(){dirty++;ver++;clearTimeout(sendT);sendT=setTimeout(async()=>{const mine=dirty;const ok=await post('/settings',{cfg,off:V.off});if(mine===dirty||!ok){dirty=0;load()}},400)}
 /* ---- sandboxes: tabs, adding, and the wallet of each one ---- */
@@ -1548,7 +1548,7 @@ const NSCSS=document.createElement('style');NSCSS.textContent=`#dlgb h4{margin:1
 @media(max-width:520px){.ns2{grid-template-columns:1fr}#nssets{max-height:220px}}`;document.head.appendChild(NSCSS);
 /* the built-in sets (rulesets.js), so there is something to pick before the server has ranked them */
 const NSETS=[['balanced','Balanced',2,'The standard rules.'],['careful','Careful',1,'Stricter checks, quick exits.'],['shield','Rug shield',1,'Tightest safety checks.'],['deep','Deep liquidity',1,'Bigger pools, easier to sell.'],['scalper','Scalper',2,'Small targets, out in minutes.'],['bold','Bold',3,'Looser checks, bigger targets.'],['micro','Micro cap',3,'Very small coins, big swings.'],['runner','Let it run',3,'Wide stops for big movers.']];
-function addSb(){if(!key&&!token)return ask();const n=SB.list.length+1,cur=SB.cur?SB.cur.name:'this sandbox',lives=SB.list.filter(x=>x.real),liveMax=SB.liveMax||1;
+function addSb(){if(!token)return ask();const n=SB.list.length+1,cur=SB.cur?SB.cur.name:'this sandbox',lives=SB.list.filter(x=>x.real),liveMax=SB.liveMax||1;
  let mode='practice',set='',mine=[],info={},find='',trades=0,pracNo='',liveNo=lives.length<liveMax?'':liveMax===1?`"${lives[0].name}" uses real money. Your plan allows one such sandbox.`:`All ${liveMax} real-money sandboxes are in use.`;
  /* how a set would have done: your own sets replayed on your trades, shared ones on everybody's */
  const stat=(l,v,c)=>`<span><small>${l}</small><b class="${c||''}">${v}</b></span>`,tone=v=>v>0?'up':v<0?'dn':'';
@@ -1626,7 +1626,7 @@ const CASH=(()=>{
   el.innerHTML=`<div id="mny"><div class="mtop"><div class="mtabs">${[['dep','Deposit'],['wd','Withdraw']].map(([k,t])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div><button type="button" class="mx" data-x="1" aria-label="Close">✕</button></div>${body()}${msg?`<p class="mmsg ${good?'up':'dn'}">${esc(msg)}</p>`:''}</div>`;
   if(keep&&g(keep))g(keep).focus()}
  const say=(t,ok)=>{msg=t;good=!!ok;paint()};
- function open(t){if(!key&&!token)return ask();tab=t||'dep';amt='';all=false;to='';edit=false;msg='';g('dlgb').innerHTML='<div id="mny"></div>';showDlg();paint();fetchInfo(true)}
+ function open(t){if(!token)return ask();tab=t||'dep';amt='';all=false;to='';edit=false;msg='';g('dlgb').innerHTML='<div id="mny"></div>';showDlg();paint();fetchInfo(true)}
  async function pay(i){const list=DEPOSIT.list(),w=list[i]||list[0],n=Number(amt.replace(',','.'));if(!depAck||!(n>=0.03))return say('Enter at least 0.03 SOL.');
   busy=true;say('Approve the transfer in '+w.name+'…',true);
   try{await DEPOSIT.send(w,n);busy=false;amt='';at=0;say('Deposit sent. It shows once Solana confirms it.',true);setTimeout(()=>fetchInfo(true),5000)}
@@ -1676,7 +1676,7 @@ const WV=(()=>{
   return h}
  function paint(){if(!shown)return;const el=g('wv');
   if(of!==SBID){W=null;err='';all=false}
-  if(on&&(key||token)&&(of!==SBID||Date.now()-at>20000))fetchW();
+  if(on&&token&&(of!==SBID||Date.now()-at>20000))fetchW();
   let h='';
   if(!W)h=`<div class="dcard"><h3>Wallet</h3><p class="mu">${esc(err||(on?'Loading your wallet…':'Open the dashboard from your server to see your wallet.'))}</p></div>`;
   else{const live=W.type==='real',r=W.real||{},name=SB.cur?SB.cur.name:'Sandbox',held=S.pos.reduce((a,p)=>a+p.sh*p.t.price,0),unr=S.pos.reduce((a,p)=>a+p.sh*p.t.price-p.cost,0);
@@ -1707,7 +1707,7 @@ const MENU=(()=>{
  function label(){const b=g('wlt');if(!b.dataset.srv)return;b.classList.toggle('real',live());b.classList.remove('on');
   const h='<b>'+esc(amount())+'</b> <em>'+(live()?'Live':'Practice')+'</em> ▾';if(b.innerHTML!==h)b.innerHTML=h;b.title='Wallet: deposit and withdraw';b.setAttribute('aria-label',b.title+', '+amount())}
  const item=(k,t,d)=>`<button role="menuitem" data-m="${k}">${t}<small>${d}</small></button>`;
- function open(){if(!key&&!token)return ask();if(!el.hidden)return close();CASH.warm();
+ function open(){if(!token)return ask();if(!el.hidden)return close();CASH.warm();
   el.innerHTML=`<div class="h"><span>${esc(SB.cur?SB.cur.name:'Sandbox')} · ${live()?'live, real money':'practice, no money'}</span><b>${esc(amount())}</b><span>free to trade</span></div>`
    +item('dep','Deposit',live()?'Add SOL to the bot wallet':'For live trading')
    +item('wd','Withdraw',live()?'Send SOL back to your wallet':'For live trading')
@@ -1732,7 +1732,7 @@ const solf=n=>n==null?'unknown':(+n).toLocaleString('en-US',{maximumFractionDigi
 const showDlg=()=>{const d=g('dlg');if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')},closeDlg=()=>{const d=g('dlg');d.close?d.close():d.removeAttribute('open')};
 let wtab='';
 /* t: 'real' or 'prop' opens on that side; otherwise the one in use */
-function openWallets(t){if(!key&&!token)return ask();werr='';wtab=t==='real'||t==='prop'?t:'';WL=null;showDlg();wpaint();wfetch()}
+function openWallets(t){if(!token)return ask();werr='';wtab=t==='real'||t==='prop'?t:'';WL=null;showDlg();wpaint();wfetch()}
 async function wfetch(){try{WL=await call('/wallets');werr=''}catch(e){werr=e.message}if(g('wmg'))wpaint()}
 const after=()=>{lastCoin=lastTrade=null;load()};
 function wpaint(){const el=g('dlgb');if(!el)return;const cur=SB.cur||{name:'Sandbox'};
@@ -1766,7 +1766,7 @@ g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(d.ren){const nm=SB.cur?SB.cur.name:'';dlg('Rename sandbox',`<label>Name<input id="wn2" type="text" maxlength="20" value="${esc(nm)}" autocomplete="off"></label>`,'Save',async()=>{if(await post('/sandboxes',{action:'rename',name:g('wn2').value}))load()});return}
  if(d.del){dlg('Remove this sandbox?',`<p class="mu">"${esc(SB.cur?SB.cur.name:'')}" with all its trades, balance, lessons and rules is erased from the server. Its robot looks stay in this browser only. This cannot be undone.</p>`,'Remove',async()=>{if(await post('/sandboxes',{action:'remove'}))pick('')})}});
 g('wlt').onclick=MENU.open;g('wlt').dataset.srv='1';
-const setMode=async m=>{if(!key&&!token)return ask();if(m==='running'&&await needsSol())return;if(await post('/mode',{mode:m}))load()};
+const setMode=async m=>{if(!token)return ask();if(m==='running'&&await needsSol())return;if(await post('/mode',{mode:m}))load()};
 enable(false);
 /* ---- rule presets: the shared library (learned from all sandboxes, ready-made, listed by people) and your own ---- */
 const RULES=(()=>{
@@ -1846,7 +1846,7 @@ function paint(){if(!open)return;frame();
  set('rla',`<label title="Looks at your own trades, at most once a day, and only when the test on newer trades passed and the gain is clear."><input type="checkbox" id="aut"${R.auto.on?' checked':''}> Auto-pick the best set${R.auto.on&&R.auto.next?` <small>next: ${esc(R.auto.next)}</small>`:''}</label>`);
  set('rlnote',`${lib.owner&&lib.hidden?`<p>${lib.hidden} built-in preset${lib.hidden===1?' is':'s are'} deleted. <button class="ib" data-a="restore">Bring back</button></p>`:''}<p>Numbers are a replay of past trades with every trade counted as the same stake, without the people or wallets behind them. "Per trade" is the average return of one trade. Auto-pick looks at your own trades, switches at most once a day, and only when the test on newer trades passed. Presets learned from the past can still lose money.</p>`)}
 async function load(force){if(!open||busy)return;if(!on){err='Rule presets come from the bot on your server. Open the dashboard from your server address.';return paint()}
- if(!key&&!token){await session();if(!token){err='Sign in to see the presets.';return paint()}}
+ if(!token){await session();if(!token){err='Sign in to see the presets.';return paint()}}
  if(of!==SBID){R=null;sel='';of=SBID}else if(!force&&Date.now()-at<60000)return paint();
  busy=true;err='';paint();const want=SBID;try{const r=await call('/rulesets');if(want===SBID){R=r;err='';at=Date.now()}}catch(e){err=e.message}busy=false;paint()}
 async function finish(){const p=pending();if(!p)return;
@@ -2117,22 +2117,20 @@ return{start}})();
 S=fresh();render();
 /* ---- the profile button: who is signed in, the plan, and signing out ---- */
 (()=>{const b=g('me'),sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
-const stored=()=>{try{return!!(JSON.parse(localStorage.getItem('agentdesk:runner'))||{}).key}catch(e){return false}};
 const icon='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';
 const menu=g('mem');let user=null;
 const info=()=>{const m=user&&user.user_metadata||{},pic=m.picture??m.avatar_url??'';return{email:user&&user.email||'',name:m.display_name??m.full_name??'',pic:/^https:\/\//.test(pic)?pic:''}};
 const paint=()=>{const u=info();b.innerHTML=u.pic?'<img alt="" referrerpolicy="no-referrer" src="'+esc(u.pic)+'">':u.email?'<b>'+esc((u.name||u.email)[0].toUpperCase())+'</b>':icon};paint();
 if(sb)sb.auth.onAuthStateChange((e,session)=>{user=session&&session.user;paint()});
-/* this device stops getting notifications, the sign-in and the saved server key are removed */
+/* this device stops getting notifications and the sign-in is removed */
 async function leave(){try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
   if(sub){await SERVER.call('/push',{action:'off',sub:sub.toJSON()}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
  try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}
- try{localStorage.removeItem('agentdesk:runner')}catch(e){}
  location.href='/login'}
 const close=()=>{menu.hidden=true;b.setAttribute('aria-expanded','false')};
-b.onclick=()=>{if(!menu.hidden)return close();const u=info(),key=stored();
+b.onclick=()=>{if(!menu.hidden)return close();const u=info();
  menu.innerHTML=(u.email?'<p><b>'+esc(u.name||'Your account')+'</b>'+esc(u.email)+'</p><a href="/profile">Profile settings</a><a href="/upgrade">Plans</a><button type="button" id="meo">Log out</button>'
-  :key?'<p><b>Server key</b>Not signed in</p><a href="/login">Sign in</a><button type="button" id="meo">Log out</button>':'<a href="/login">Sign in</a>');
+  :'<a href="/login">Sign in</a>');
  menu.hidden=false;b.setAttribute('aria-expanded','true');const o=g('meo');if(o)o.onclick=leave};
 document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* "Log out" on the profile page comes here, where this device's notifications can be turned off too */

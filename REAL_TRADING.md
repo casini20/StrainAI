@@ -34,7 +34,7 @@ To go back, press **Stop**, wait until no positions are open, then choose Prop m
 Running `node trader.js` without the dashboard uses `TRADER_MODE=real` in `.env`.
 
 ### Who can control it
-Anyone with your `RUNNER_KEY` can switch to real money, resume, and change the rules, and so lose the money in the bot wallet. Use a long key you use nowhere else, and only open the dashboard over `https://` (see README.md): plain `http://` can be intercepted. **Reset** is for practice only.
+Anyone who can sign in to your owner account can switch to real money, resume, and change the rules, and so lose the money in the bot wallet. Use a password you use nowhere else, and only open the dashboard over `https://` (see README.md): plain `http://` can be intercepted. **Reset** is for practice only.
 
 ## Stopping
 - **Pause** on the dashboard: no new buys, open positions are still sold by the rules.
