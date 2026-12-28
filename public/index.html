@@ -2121,7 +2121,12 @@ const icon='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 2
 const menu=g('mem');let user=null;
 const info=()=>{const m=user&&user.user_metadata||{},pic=m.picture??m.avatar_url??'';return{email:user&&user.email||'',name:m.display_name??m.full_name??'',pic:/^https:\/\//.test(pic)?pic:''}};
 const paint=()=>{const u=info();b.innerHTML=u.pic?'<img alt="" referrerpolicy="no-referrer" src="'+esc(u.pic)+'">':u.email?'<b>'+esc((u.name||u.email)[0].toUpperCase())+'</b>':icon};paint();
-if(sb)sb.auth.onAuthStateChange((e,session)=>{user=session&&session.user;paint()});
+/* only the server knows which account is the owner's: it answers plan "owner" to that one alone */
+let owner=false,askedFor='';
+async function findOwner(){const id=user&&user.id;if(!id||askedFor===id)return;askedFor=id;
+ try{const v=await SERVER.call('/onboard');if(askedFor!==id)return;owner=v.plan==='owner';if(owner&&!menu.hidden)link()}catch(e){if(askedFor===id)askedFor=''}}
+function link(){const a=menu.querySelector('a[href="/profile"]');if(a&&!menu.querySelector('a[href="/owner"]'))a.insertAdjacentHTML('beforebegin','<a href="/owner">Owner dashboard</a>')}
+if(sb)sb.auth.onAuthStateChange((e,session)=>{const next=session&&session.user;if((next&&next.id)!==(user&&user.id)){owner=false;askedFor=''}user=next;paint()});
 /* this device stops getting notifications and the sign-in is removed */
 async function leave(){try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
   if(sub){await SERVER.call('/push',{action:'off',sub:sub.toJSON()}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
@@ -2131,7 +2136,7 @@ const close=()=>{menu.hidden=true;b.setAttribute('aria-expanded','false')};
 b.onclick=()=>{if(!menu.hidden)return close();const u=info();
  menu.innerHTML=(u.email?'<p><b>'+esc(u.name||'Your account')+'</b>'+esc(u.email)+'</p><a href="/profile">Profile settings</a><a href="/upgrade">Plans</a><button type="button" id="meo">Log out</button>'
   :'<a href="/login">Sign in</a>');
- menu.hidden=false;b.setAttribute('aria-expanded','true');const o=g('meo');if(o)o.onclick=leave};
+ menu.hidden=false;b.setAttribute('aria-expanded','true');if(owner)link();else findOwner();const o=g('meo');if(o)o.onclick=leave};
 document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* "Log out" on the profile page comes here, where this device's notifications can be turned off too */
 if(location.hash==='#logout'){history.replaceState(null,'',location.pathname);setTimeout(leave,0)}})();

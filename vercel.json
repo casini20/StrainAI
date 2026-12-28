@@ -1,6 +1,6 @@
 {
   "outputDirectory": "public",
-  "buildCommand": "node build.js",
+  "buildCommand": "node build.js && node owner-build.js",
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/admin-api", "destination": "https://dental-finch-pouring.ngrok-free.dev/admin-api" },
