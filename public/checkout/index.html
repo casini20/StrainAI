@@ -39,7 +39,6 @@ ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #1c1c1c
 .lens div.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}@media(max-width:420px){.lens div.two{grid-template-columns:minmax(0,1fr);row-gap:14px}}
 .lens a{position:relative;display:flex;flex-direction:column;gap:2px;background:#000;border:1px solid #242424;border-radius:12px;padding:13px 14px;color:#ededed}.lens a:hover{border-color:#555}.lens a.on{border-color:#3ddc97;box-shadow:0 0 0 1px #3ddc97;background:#3ddc970d}.lens a.on span{color:#3ddc97}.lens a b small{font-weight:400;letter-spacing:0}
 ul.trust{margin:0 0 16px;border:0;padding:0}
-.go.pp,button.go.pp:hover:not(:disabled){background:#ffc439;border-color:#ffc439;color:#111}
 </style>
 </head>
 <body>
@@ -53,7 +52,7 @@ ul.trust{margin:0 0 16px;border:0;padding:0}
     <div id="crypto"></div>
     <div id="ppbox" hidden><div class="lens" id="ppbill" role="group" aria-label="Billing"></div>
      <ul class="trust"><li>Pay by card or from your PayPal balance</li><li>Your card details stay with PayPal</li><li>Renews until you cancel it in PayPal</li></ul>
-     <button type="button" class="go pp" id="ppgo">Continue with PayPal</button><p class="mu" id="ppsmall">You approve the payment on PayPal and come straight back here.</p><p class="mu" id="ppnote" role="status"></p><p class="err" id="pperr" role="alert"></p></div></section>
+     <button type="button" class="go" id="ppgo">Continue with PayPal</button><p class="mu" id="ppsmall">You approve the payment on PayPal and come straight back here.</p><p class="mu" id="ppnote" role="status"></p><p class="err" id="pperr" role="alert"></p></div></section>
   </div>
   <aside class="box sum"><h2>Your order</h2>
    <div class="pname" id="pname"></div>
