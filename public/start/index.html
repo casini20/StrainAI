@@ -34,7 +34,9 @@ body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-u
 .ob-hero{width:180px;height:180px}.ob-stage strong{font-size:22px;margin:2px 0 16px}.ob-stage label{width:100%;font-size:12px;color:#999}
 .ob-stage input{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#000;border:2px solid #2c2c2c;border-radius:8px;color:#f2f2f2;padding:11px 12px;font:inherit}.ob-stage input:focus{outline:0;border-color:#3ddc97}
 .ob-crew{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:100%;justify-items:center}.ob-crew canvas{width:100%;max-width:60px;aspect-ratio:1}.ob-crew canvas:first-child{grid-column:span 4;max-width:110px}
-.ob-mix{display:flex;justify-content:center;align-items:center;height:76px}#onb .ob-bots .ob-mix canvas{width:36px;height:36px}
+.ob-mix{display:flex;justify-content:center;align-items:center}
+#onb .ob-bots .ob-card{justify-content:center}#onb .ob-bots canvas{width:150px;height:150px;max-width:100%}#onb .ob-bots span:not(.ob-mix){font-size:15px;margin-top:6px}#onb .ob-bots .ob-mix canvas{width:74px;height:74px;margin:38px -5px}
+@media(max-width:760px){#onb .ob-bots canvas{width:84px;height:84px}#onb .ob-bots .ob-mix canvas{width:38px;height:38px;margin:23px -3px}}
 .ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #onb .ob-bots .ob-card{align-items:center;padding:12px 4px}.ob-bots canvas{width:76px;height:76px}.ob-bots span{font-size:12.5px;margin-top:2px;color:#bbb}
 /* risk */
@@ -170,7 +172,7 @@ const head=(t,p)=>`<header><h2>${t}</h2><p>${p}</p></header>`;
 const pick=on=>`<span class="ob-sel"><em>${on?'Selected':'Select'}</em></span>`;
 const robotStep=()=>head('Pick your style','All your bots wear it. You can change each one later.')+
  `<div class="ob-pick"><div class="ob-stage"><div class="ob-crew">${CREW.map(id=>bot(id,skOf(id),120)).join('')}</div><strong>${styleOf()[1]}</strong><label>Sandbox name<input id="obn" maxlength="20" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
- <div class="ob-bots">${STYLES.map(([k,n,sk])=>card(A.style===k,`data-style="${k}"`,(k==='random'?`<span class="ob-mix">${['core','a1','a3'].map((id,i)=>bot(id,['gold','ice','sp'][i],96)).join('')}</span>`:bot('core',sk,160))+`<span>${n}</span>`)).join('')}</div></div>`;
+ <div class="ob-bots">${STYLES.map(([k,n,sk])=>card(A.style===k,`data-style="${k}"`,(k==='random'?`<span class="ob-mix">${['core','a1','a3'].map((id,i)=>bot(id,['gold','ice','sp'][i],192)).join('')}</span>`:bot('core',sk,320))+`<span>${n}</span>`)).join('')}</div></div>`;
 const ICONS={low:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',medium:'<path d="M12 4v16M6 20h12M4 8h16"/><path d="M4 8l-2 6h6L6 8M18 8l-2 6h6l-2-6"/>',high:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
 const riskStep=()=>head('Choose a risk level','This sets the trading rules of your first sandbox. You can change them later.')+
  `<div class="ob-3">${RISKS.map(([id,t,tag,buys,open,d],i)=>card(A.risk===id,`data-risk="${id}"`,`<span class="ob-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg></span><b class="t">${t}</b><small>${d}</small><span class="ob-meter" aria-label="${tag}">${[0,1,2].map(k=>`<i class="${k<=i?'f':''}"></i>`).join('')}</span><small>${tag}</small><span class="ob-nums"><div><b>${buys}</b><span>buys a day, at most</span></div><div><b>${open}</b><span>trades open at once</span></div></span>${pick(A.risk===id)}`)).join('')}</div>
