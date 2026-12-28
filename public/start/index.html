@@ -33,6 +33,8 @@ body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-u
 .ob-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #3ddc97;border-radius:14px;padding:20px;background:#0b0b0b}
 .ob-hero{width:180px;height:180px}.ob-stage strong{font-size:22px;margin:2px 0 16px}.ob-stage label{width:100%;font-size:12px;color:#999}
 .ob-stage input{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#000;border:2px solid #2c2c2c;border-radius:8px;color:#f2f2f2;padding:11px 12px;font:inherit}.ob-stage input:focus{outline:0;border-color:#3ddc97}
+.ob-crew{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:100%;justify-items:center}.ob-crew canvas{width:100%;max-width:60px;aspect-ratio:1}.ob-crew canvas:first-child{grid-column:span 4;max-width:110px}
+.ob-mix{display:flex;justify-content:center;align-items:center;height:76px}#onb .ob-bots .ob-mix canvas{width:36px;height:36px}
 .ob-bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #onb .ob-bots .ob-card{align-items:center;padding:12px 4px}.ob-bots canvas{width:76px;height:76px}.ob-bots span{font-size:12.5px;margin-top:2px;color:#bbb}
 /* risk */
@@ -66,7 +68,7 @@ body{margin:0;background:#000;color:#f4f4f4;font:15px/1.5 "Inter Tight",system-u
 <body>
 <main id="onb"></main>
 <script>
-/* Two setup steps before the account exists. The choices are kept in this browser; the dashboard
+/* Style and risk, before the account exists. Plan and practice or real money come after signing in. The choices are kept in this browser; the dashboard
    picks them up after sign-up and continues with the last step. The robot drawing and skins are
    copied from public/index.html: change them in both places. */
 const START='strainai:start2';
@@ -148,63 +150,48 @@ function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
  if(top==='halo'){const hy=-1.72+(still?0:Math.sin(t/500+ph)*.05);c.beginPath();c.ellipse(0,hy*R,.62*R,.16*R,0,0,6.283);c.lineWidth=R*.09;c.strokeStyle=eye;glow(.9);c.stroke();dim()}
  c.restore()}
 const RISKS=[['low','Careful','Low risk',5,2,'Strictest checks before buying'],['medium','Balanced','Medium risk',15,4,'Standard checks before buying'],['high','Aggressive','High risk',60,6,'Looser checks, more coins get through']];
-const PICK=['Rookie','Sentinel','Phantom','Neon Ronin','Scout Drone','Royal Guard','Toxic','Gold Standard','Frost'];
-const PLANS={free:['Free','$0',1,['1 sandbox with real money','All rules and robots'],['Practice money']],plus:['Plus','$9.99',2,['2 sandboxes','Max 1 with real money','Practice money','All rules and robots'],[]],max:['Max','$14.99',5,['5 sandboxes','All 5 with real money','Practice money','All rules and robots'],[]]};
 const el=document.getElementById('onb');
-const A={name:'',skin:'Rookie',risk:'medium',mode:'',plan:'plus'};
+const A={name:'',style:'original',mix:{},risk:'medium'};
 try{Object.assign(A,JSON.parse(localStorage.getItem(START))||{})}catch(e){}
 const wanted=new URLSearchParams(location.search).get('risk');
 if(RISKS.some(r=>r[0]===wanted))A.risk=wanted;
-A.plan='plus';
-if(A.bill!=='monthly')A.bill='yearly';
 let step=0,shown=-1;
-const skin=n=>SKINS.find(k=>k.n===n)||SKINS[0];
-const bot=(n,size,cls)=>`<canvas class="${cls||''}" data-bot="${n}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
+/* a style is one skin for the whole crew (public/robots.js); random gives every agent its own */
+const STYLES=[['original','Original',''],['midnight','Midnight','night'],['arctic','Arctic','ice'],['gold','Gold','gold'],['special','Special','sp'],['random','Random','']];
+const CREW=['core','in','a0','a1','a2','a3','a4','a5','a6','a7','exit','watch','vault'];
+const roll=()=>Object.fromEntries(CREW.map(id=>[id,STYLES[Math.floor(Math.random()*5)][2]]));
+const styleOf=()=>STYLES.find(s=>s[0]===A.style)||STYLES[0];
+const skOf=id=>A.style==='random'?A.mix[id]||'':styleOf()[2];
+const bot=(id,sk,size,cls)=>`<canvas class="${cls||''}" data-bot="${id}" data-sk="${sk}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
+if(!STYLES.some(x=>x[0]===A.style))A.style='original';
+if(!A.mix||typeof A.mix!=='object')A.mix=roll();
 const card=(on,attr,html,cls)=>`<button type="button" class="ob-card${cls?' '+cls:''}${on?' on':''}" aria-pressed="${on}" ${attr}>${html}</button>`;
 const head=(t,p)=>`<header><h2>${t}</h2><p>${p}</p></header>`;
 const pick=on=>`<span class="ob-sel"><em>${on?'Selected':'Select'}</em></span>`;
-const robotStep=()=>head('Pick your trading robot','Your whole crew wears this look. You can change it any time.')+
- `<div class="ob-pick"><div class="ob-stage">${bot(A.skin,440,'ob-hero')}<strong>${A.skin}</strong><label>Sandbox name<input id="obn" maxlength="20" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
- <div class="ob-bots">${PICK.map(n=>card(A.skin===n,`data-skin="${n}"`,bot(n,160)+`<span>${n}</span>`)).join('')}</div></div>`;
+const robotStep=()=>head('Pick your style','All your bots wear it. You can change each one later.')+
+ `<div class="ob-pick"><div class="ob-stage"><div class="ob-crew">${CREW.map(id=>bot(id,skOf(id),120)).join('')}</div><strong>${styleOf()[1]}</strong><label>Sandbox name<input id="obn" maxlength="20" value="${esc(A.name)}" placeholder="My first sandbox" autocomplete="off"></label></div>
+ <div class="ob-bots">${STYLES.map(([k,n,sk])=>card(A.style===k,`data-style="${k}"`,(k==='random'?`<span class="ob-mix">${['core','a1','a3'].map((id,i)=>bot(id,['gold','ice','sp'][i],96)).join('')}</span>`:bot('core',sk,160))+`<span>${n}</span>`)).join('')}</div></div>`;
 const ICONS={low:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',medium:'<path d="M12 4v16M6 20h12M4 8h16"/><path d="M4 8l-2 6h6L6 8M18 8l-2 6h6l-2-6"/>',high:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
 const riskStep=()=>head('Choose a risk level','This sets the trading rules of your first sandbox. You can change them later.')+
  `<div class="ob-3">${RISKS.map(([id,t,tag,buys,open,d],i)=>card(A.risk===id,`data-risk="${id}"`,`<span class="ob-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg></span><b class="t">${t}</b><small>${d}</small><span class="ob-meter" aria-label="${tag}">${[0,1,2].map(k=>`<i class="${k<=i?'f':''}"></i>`).join('')}</span><small>${tag}</small><span class="ob-nums"><div><b>${buys}</b><span>buys a day, at most</span></div><div><b>${open}</b><span>trades open at once</span></div></span>${pick(A.risk===id)}`)).join('')}</div>
  <p class="ob-note">New coins are very risky. No setting prevents losses: with real money you can lose everything you put in.</p>`;
-const dot='<span class="ob-dot" aria-hidden="true"></span>';
-/* yearly is 15% cheaper and chosen until someone picks monthly */
-const YEAR={plus:['$8.49','$101.88'],max:['$12.74','$152.88']},yearly=()=>A.bill!=='monthly',price=id=>yearly()?YEAR[id][0]:PLANS[id][1];
-const billSwitch=()=>`<div class="ob-bill" role="group" aria-label="Billing period">${[['monthly','Monthly',''],['yearly','Yearly','<em>15% off</em>']].map(([k,t,x])=>{const on=yearly()===(k==='yearly');return`<button type="button" data-bill="${k}" class="${on?'on':''}" aria-pressed="${on}">${t}${x}</button>`}).join('')}</div>`;
-const planCard=(id,tag,lines)=>card(A.plan===id,`data-plan="${id}"`,`${dot}<span class="ob-tag">${tag}</span><b class="t">${PLANS[id][0]}</b><span class="ob-price">${price(id)}<i> / month</i></span><span class="ob-year">${yearly()?'Billed annually, '+YEAR[id][1]+' a year':'Billed monthly'}</span><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>`,'ob-plan '+id);
-const planStep=()=>head('Choose your plan','Plus and Max let you practice before using real money.')+
- billSwitch()+`<div class="ob-2">${planCard('plus','Most popular',['2 sandboxes','Max 1 with real money','Practice money'])}${planCard('max','Best value',['5 sandboxes','All 5 with real money','Practice money'])}</div>
- ${card(A.plan==='free','data-plan="free"',`${dot}<b>Free · $0</b><small>1 sandbox, real money only. No practice.</small>`,'ob-free')}
- <p class="ob-note">${A.plan==='free'?'Free costs nothing. You can upgrade at any time.':'You pay after your account is set up. Nothing is charged yet.'}</p>`;
-/* practice needs a paid plan: on Free it is locked, with the reasons to upgrade under it */
-const locked=paid=>!paid&&A.plan==='free';
-const modeCard=(id,title,text,lines,extra)=>card(A.mode===id,`data-mode="${id}"`,`${dot}<b class="t">${title}</b><small>${text}</small><ul>${lines.map(t=>`<li>${t}</li>`).join('')}</ul>${extra||''}`,'ob-mode');
-const why=()=>`<div class="ob-why"><h3>Unlock your practice account</h3><p>Plus lets you compare 2 setups side by side, Max up to 5, all with real money if you like. Practice results can differ from real trading.</p><div class="ob-upb">${['plus','max'].map(id=>`<button type="button" data-up="${id}">Get ${PLANS[id][0]} · ${price(id)}/mo</button>`).join('')}</div></div>`;
-const modeStep=(realOpen,paid)=>{const lk=locked(paid),pl=['Test your rules before risking SOL','Mistakes cost you nothing','Real market prices, nothing to deposit'];
- return head('Practice or real money?','Pick how your first sandbox starts.')+
- `<div class="ob-2">${lk?`<div class="ob-card ob-mode locked"><span class="ob-tag">Locked on Free</span><b class="t">Practice</b><small>Try your bot without risking money</small><ul>${pl.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:modeCard('practice','Practice','Try your bot without risking money',pl,'<span class="ob-tag">Included in Plus and Max</span>')}
- ${modeCard('real','Real money','Trade with your own SOL',['You can lose what you put in','Starts paused until you press Resume'],realOpen===false?'<span class="ob-tag">Not open yet</span>':'')}</div>
- ${lk?why():''}`};
-const N=['Robot','Risk','Plan','Account'];
-const body=()=>step===0?robotStep():step===1?riskStep():step===2?planStep():modeStep();
-const stuck=()=>step===3&&(!A.mode||A.mode==='practice'&&locked());
+const N=['Style','Risk','Account','Plan','Mode'];
+const body=()=>step?riskStep():robotStep();
 function paint(){const at=document.activeElement,key=el.contains(at)&&at.tagName==='BUTTON'?[...at.attributes].find(a=>a.name.startsWith('data-')):null,fresh=shown!==step;shown=step;
- el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step+1}">${N.map((n,i)=>`<span class="${i<=step?'f':''}"><i>${i+1}</i>${n}</span>`).join('')}</div><button type="button" data-skip>Skip</button></div>
+ el.innerHTML=`<div class="obx"><div class="ob-top"><div class="ob-steps" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${step+1}">${N.map((n,i)=>`<span class="${i<=step?'f':''}"><i>${i+1}</i>${n}</span>`).join('')}</div><button type="button" data-skip>Skip</button></div>
  <div class="ob-body${fresh?' in':''}">${body()}</div>
- <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':''}<button type="button" class="go" data-next ${stuck()?'disabled':''}>${step===3?'Create account':step===2?'Continue with '+PLANS[A.plan][0]:'Continue'}</button></div>
+ <div class="ob-foot">${step?'<button type="button" data-back>Back</button>':''}<button type="button" class="go" data-next>${step?'Create account':'Continue'}</button></div>
  <p class="ob-have">Already have an account? <a href="/login">Log in</a></p></div>`;
  if(fresh)el.scrollTop=0;else if(key){const b=el.querySelector(`[${key.name}="${key.value}"]`);if(b)b.focus({preventScroll:true})}draw(performance.now())}
-function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const k=skin(c.dataset.bot),x=c.getContext('2d'),w=c.width;x.clearRect(0,0,w,w);robot(x,w/2,w*.54,w*.25,k.c,'★',0,t,0,{...BASE,...k})}}
+function draw(t){for(const c of el.querySelectorAll('canvas[data-bot]')){const id=c.dataset.bot,x=c.getContext('2d'),w=c.width;x.clearRect(0,0,w,w);robot(x,w/2,w*.54,w*.25,'#4da3ff','★',0,t,0,{...BASE,id,sk:c.dataset.sk})}}
 function tick(t){draw(t);requestAnimationFrame(tick)}
+const keep=()=>{try{localStorage.setItem(START,JSON.stringify(A))}catch(x){}};
 const account=()=>location.href='/login#register';
 el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
 el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('skip'in d)return account();
- if('next'in d){if(step===3){try{localStorage.setItem(START,JSON.stringify(A))}catch(x){}return account()}step++}
- else if('back'in d)step--;else if(d.bill)A.bill=d.bill;else if(d.skin)A.skin=d.skin;else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.up){A.plan=d.up;A.mode='practice'}else if(d.plan)A.plan=d.plan;else return;
+ if('next'in d){if(step===1){keep();return account()}step++}
+ else if('back'in d)step--;else if(d.style){A.style=d.style;if(d.style==='random')A.mix=roll()}else if(d.risk)A.risk=d.risk;else return;
  paint()};
 paint();requestAnimationFrame(tick);
 </script>
