@@ -34,5 +34,7 @@ const look2=h=>[
  [["if(f.stop===i){n.st=-1;","if(f.stop===i){window.strainDrop&&strainDrop(n,f.sym);n.st=-1;"],["}else{n.st=1;n.stT=T+1100}}","}else{window.strainPass&&strainPass(n);n.st=1;n.stT=T+1100}}"],["function bubble(t){","function bubble(t){window.strainFx&&strainFx(cx);"]],
  [["const halo=cx.createRadialGradient(x,y,R*.5,x,y,R*(core?3:2.1));","if(window.strainPad)strainPad(cx,x,y,R,colOf(n),st,C,core);else{const halo=cx.createRadialGradient(x,y,R*.5,x,y,R*(core?3:2.1));"],["cx.arc(x,y,R*(core?3:2.1),0,6.283);cx.fill();","cx.arc(x,y,R*(core?3:2.1),0,6.283);cx.fill()}"]]
 ].reduce((s,pairs)=>{const miss=pairs.filter(([a])=>!s.includes(a));if(miss.length){console.warn('skipped: sandbox',miss[0][0]);return s}return pairs.reduce((t,[a,z])=>t.replace(a,()=>z),s)},h);
-edit('public/dashboard.html',h=>look2(skins(cards(network(recolor(hook(h)))))).replace(/<\/body>(?![\s\S]*<\/body>)/,'<script src=/livefeed.js></script></body>'));
+/* tokens as light trails: loaded after robots.js, whose coins and pass/reject popups it replaces */
+const trails=h=>h.replace('<script src="/robots.js"></script>',m=>m+'<script src="/token-trails.js"></script>');
+edit('public/dashboard.html',h=>look2(skins(cards(network(recolor(trails(hook(h))))))).replace(/<\/body>(?![\s\S]*<\/body>)/,'<script src=/livefeed.js></script></body>'));
 edit('public/start/index.html',hook);
