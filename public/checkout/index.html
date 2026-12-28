@@ -32,6 +32,7 @@ ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #1c1c1c
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .pname{font-size:24px;font-weight:700}.pname span{display:block;font-size:13px;font-weight:400;color:#888}.code{display:flex;gap:8px;margin-top:16px}.code input{flex:1;min-width:0;background:#000;border:1px solid #2a2a2a;border-radius:9px;color:#ededed;padding:10px 12px;font:inherit;font-size:14px;text-transform:uppercase}.code input::placeholder{text-transform:none}.total s{color:#666;font-size:15px;margin-right:8px}#codemsg{min-height:20px}#other a{text-decoration:underline}
 .total{border-top:1px solid #1c1c1c;margin-top:14px;padding-top:14px;display:flex;justify-content:space-between;align-items:baseline}.total b{font-size:28px;letter-spacing:-.02em}
+.lens{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.lens button{background:#000;border:1px solid #2a2a2a;border-radius:9px;color:#ededed;padding:9px 4px;font:inherit;font-size:13.5px;cursor:pointer}.lens button small{display:block;color:#888;font-size:11px}.lens button.on{border-color:#3ddc97;background:#0b1410}.change{background:none;border:0;color:#888;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -74,6 +75,14 @@ let m=location.pathname.match(/\/checkout\/(plus|max)-(monthly|yearly)\/?$/);
 if(!m){location.replace(`/checkout/${q.get('plan')==='max'?'max':'plus'}-${q.get('bill')==='monthly'?'monthly':'yearly'}`)}
 const plan=m?m[1]:'plus',bill=m?m[2]:'yearly',money=n=>'$'+n.toFixed(2);
 document.title=`${PLANS[plan].name} ${bill} · StrainAI`;
+/* crypto does not renew, so the buyer picks how long. PayPal follows the page: monthly or yearly */
+const LENGTHS=[['monthly',1],['monthly',2],['monthly',3],['monthly',6],['yearly',1],['yearly',2],['yearly',3]];
+const label=(b,n)=>n+(b==='monthly'?' month':' year')+(n>1?'s':'');
+let len=[bill,1];
+const term=()=>method==='paypal'?[bill,1]:len;
+/* the same sums as billing.js */
+const YEAR_OFF={1:15,2:20,3:25},cents=v=>Math.round(v*100);
+const priceFor=(p,b,n)=>(b==='yearly'?Math.round(cents(p.monthly)*(100-YEAR_OFF[n])/100)*12*n:cents(p.monthly)*n)/100;
 let method='paypal',pp=null,ppState='',ppErr='',coins=null,coin='',price=null,codeMsg='',order=null,err='',busy=false,seen=false,timer=0,copied='';
 async function call(path,body){const s=sb&&(await sb.auth.getSession()).data.session;if(!s){location.href='/login#register';throw new Error('Sign in first.')}
  const r=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+s.access_token,'ngrok-skip-browser-warning':'1'},body:body&&JSON.stringify(body)});
@@ -85,16 +94,16 @@ const field=(label,value,k)=>`<div class="field"><div><small>${label}</small><b>
 function link(){const o=order;if(o.coin==='btc')return`bitcoin:${o.to}?amount=${o.amount}`;
  if(o.coin==='eth'){const[a,b='']=o.amount.split('.');return`ethereum:${o.to}?value=${BigInt(a+b.padEnd(18,'0'))}`}
  return`solana:${o.to}?amount=${o.amount}${o.mint?'&spl-token='+o.mint:''}&label=StrainAI`}
-function summary(){const p=PLANS[plan],base=p[bill],usd=price?price.usd:base,other=bill==='yearly'?'monthly':'yearly';
- $('pname').innerHTML=`${p.name}<span>${bill==='yearly'?'Yearly plan, 15% off':'Monthly plan'}</span>`;
+function summary(){const p=PLANS[plan],[tb,n]=term(),base=priceFor(p,tb,n),off=price?price.percent:0,usd=off?Math.round(base*(100-off))/100:base,other=bill==='yearly'?'monthly':'yearly',months=tb==='yearly'?12*n:n;
+ $('pname').innerHTML=`${p.name}<span>${method==='crypto'?label(tb,n)+(tb==='yearly'?`, ${YEAR_OFF[n]}% off`:''):bill==='yearly'?'Yearly plan, 15% off':'Monthly plan'}</span>`;
  $('lines').innerHTML=p.lines.map(t=>`<li>${t}</li>`).join('');
  $('total').innerHTML=(usd<base?`<s>${money(base)}</s>`:'')+money(usd);
- $('per').textContent=method==='paypal'?(bill==='yearly'?`${money(usd/12)} a month, charged yearly.`:'Charged monthly.')+' Renews until you cancel it in PayPal.':(bill==='yearly'?`${money(usd/12)} a month, paid once for 365 days.`:'Paid once for 30 days.')+' It does not renew by itself.';
+ $('per').textContent=method==='paypal'?(bill==='yearly'?`${money(usd/12)} a month, charged yearly.`:'Charged monthly.')+' Renews until you cancel it in PayPal.':(months>1?`${money(usd/months)} a month, paid once. `:'Paid once. ')+`Your plan runs for ${tb==='yearly'?365*n:30*n} days and then ends.`;
  $('codemsg').textContent=codeMsg;
- $('other').innerHTML=`<a href="/checkout/${plan}-${other}">Switch to ${other}</a> · <a href="/upgrade">Other plans</a>`}
+ $('other').innerHTML=(method==='paypal'?`<a href="/checkout/${plan}-${other}">Switch to ${other}</a> · `:'')+`<a href="/upgrade">Other plans</a>`}
 function paint(){summary();
  document.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===method;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- $('s2').textContent=method==='paypal'?'Pay with PayPal':order?'Send your payment':'Choose a coin';
+ $('s2').textContent=method==='paypal'?'Pay with PayPal':order?'Send your payment':'How long, and which coin?';
  $('crypto').hidden=method!=='crypto';
  $('ppgo').hidden=!pp||!!ppState;$('ppsmall').hidden=$('ppgo').hidden;$('ppgo').disabled=busy;$('ppgo').textContent=busy?'Opening PayPal…':'Continue to payment';
  $('ppnote').textContent=ppState;$('pperr').textContent=ppErr;$('ppbox').hidden=method!=='paypal';
@@ -102,8 +111,8 @@ function paint(){summary();
  const pick=coins&&coins.length?`<div class="coins" role="group" aria-label="Coin">${coins.map(c=>`<button type="button" data-coin="${c.id}" class="${c.id===coin?'on':''}" aria-pressed="${c.id===coin}"><img src="${LOGO[c.id]}" alt="">${c.name}<small>${c.network}</small></button>`).join('')}</div>`:'';
  const oops=err?`<p class="err" role="alert">${err}</p>`:'';
  $('crypto').innerHTML=coins&&!coins.length?'<p class="mu">Paying with crypto is not switched on yet.</p>'
- :!order?`${pick}<button type="button" class="go" data-pay ${busy||!coin?'disabled':''}>${busy?'Getting the amount…':'Show payment details'}</button><p class="mu">You get an exact amount to send from any wallet or exchange.</p>${oops}`
- :left||seen?`${pick}<div class="pay"><div class="qrw">${qrSvg(link())}<img src="${LOGO[order.coin]}" alt=""></div><div>
+ :!order?`<div class="lens" role="group" aria-label="How long">${LENGTHS.map(([b,n])=>`<button type="button" data-len="${b} ${n}" class="${len[0]===b&&len[1]===n?'on':''}" aria-pressed="${len[0]===b&&len[1]===n}">${label(b,n)}${b==='yearly'?`<small>${YEAR_OFF[n]}% off</small>`:''}</button>`).join('')}</div>${pick}<button type="button" class="go" data-pay ${busy||!coin?'disabled':''}>${busy?'Getting the amount…':'Show payment details'}</button><p class="mu">You get an exact amount to send from any wallet or exchange.</p>${oops}`
+ :left||seen?`<p class="mu">${label(...len)} · <button type="button" class="change" data-change>Change length</button></p>${pick}<div class="pay"><div class="qrw">${qrSvg(link())}<img src="${LOGO[order.coin]}" alt=""></div><div>
    ${field('Send exactly',order.amount+' '+order.name,'amount')}${field(`To this address (${order.network} network)`,order.to,'to')}
    <a class="btn go" href="${link()}">Open in wallet app</a></div></div>
    <p class="mu">Send only ${order.name} on the ${order.network} network, and exactly this amount. An exchange fee must come on top of it.</p>
@@ -130,8 +139,8 @@ async function toPaypal(){if(busy)return;busy=true;ppErr='';paint();
  try{const r=await call('/billing',{action:'paypal-start',plan,bill,code:price&&price.code||$('code').value.trim(),back:location.origin+location.pathname});location.href=r.url;return}
  catch(e){ppErr=e.message;busy=false;paint()}}
 function reset(){order=null;err='';seen=false;clearTimeout(timer)}
-async function pay(){if(busy)return;busy=true;reset();paint();const c=coin,code=price&&price.code||'';
- try{const o=await call('/billing',{action:'order',plan,bill,coin:c,code});if(c===coin){order=o;watch()}}catch(e){err=e.message}
+async function pay(){if(busy)return;busy=true;reset();paint();const c=coin,l=len,code=price&&price.code||'';
+ try{const o=await call('/billing',{action:'order',plan,bill:len[0],count:len[1],coin:c,code});if(c===coin&&l===len){order=o;watch()}}catch(e){err=e.message}
  busy=false;paint()}
 async function apply(){const code=$('code').value.trim();price=null;codeMsg='';reset();
  if(code)try{price=await call('/billing',{action:'quote',plan,bill,code});codeMsg=price.percent?`${price.code}: ${price.percent}% off`:`${price.code} added`}catch(e){codeMsg=e.message}
@@ -140,8 +149,8 @@ $('ppgo').onclick=toPaypal;
 /* coming back with the browser's back button */
 addEventListener('pageshow',e=>{if(e.persisted){busy=false;paint()}});
 $('codef').addEventListener('submit',e=>{e.preventDefault();apply()});
-document.addEventListener('click',e=>{const t=e.target.closest('button[data-m],button[data-coin],button[data-pay],button[data-copy]');if(!t)return;const d=t.dataset;
- if(d.m)method=d.m;else if(d.coin){coin=d.coin;reset()}else if('pay'in d)return pay();
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-m],button[data-coin],button[data-pay],button[data-copy],button[data-len],button[data-change]');if(!t)return;const d=t.dataset;
+ if(d.m)method=d.m;else if(d.coin){coin=d.coin;reset()}else if(d.len){const[b,n]=d.len.split(' ');len=[b,+n];reset()}else if('change'in d)reset();else if('pay'in d)return pay();
  else{navigator.clipboard&&navigator.clipboard.writeText(order[d.copy]);copied=d.copy;setTimeout(()=>{copied='';paint()},1500)}
  paint()});
 paint();

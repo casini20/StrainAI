@@ -33,10 +33,13 @@ const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').cr
 const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),
  paypal:{clientId:(process.env.PAYPAL_CLIENT_ID||'').trim(),secret:(process.env.PAYPAL_CLIENT_SECRET||'').trim(),sandbox:process.env.PAYPAL_ENV==='sandbox'},
  rate:async coin=>{const r=await fetch(`https://api.coinbase.com/v2/exchange-rates?currency=${coin}`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('no rate');return Number((await r.json()).data.rates.USD)}});
-setInterval(()=>bills.sweep(),60000).unref();
+/* a paid plan that just ran out: tell the owner's devices, unless a plan set by hand is still on */
+function planEnds(){for(const e of bills.newlyEnded()){if(accounts.planOf(e.user).name!=='free')continue;const n=e.plan==='max'?'Max':'Plus';
+  push.notify({title:`Your ${n} plan has ended`,body:'Your account is on Free now. Renew to get your sandboxes back.',tag:'plan-ended',real:true},e.user)}}
+setInterval(()=>bills.sweep().then(planEnds).catch(e=>console.error('plan payments:',e.message)),60000).unref();
 async function billingAction(b,user){if(!user)throw{code:400,msg:'Sign in with your own account to buy a plan.'};
- try{if(b.action==='order')return await bills.order(user,String(b.plan),String(b.bill),String(b.coin||'sol'),b.code);
-  if(b.action==='quote')return bills.quote(user,String(b.plan),String(b.bill),b.code);
+ try{if(b.action==='order')return await bills.order(user,String(b.plan),String(b.bill),String(b.coin||'sol'),b.code,b.count||1);
+  if(b.action==='quote')return bills.quote(user,String(b.plan),String(b.bill),b.code,b.count||1);
   if(b.action==='paypal-start')return await bills.start(user,String(b.plan),String(b.bill),b.code,b.back);
   if(b.action==='paypal')return await bills.subscribe(user,b.id);
   return await bills.check(user,String(b.order))}
@@ -72,8 +75,12 @@ const walletKey=x=>x.wk||(mine(x.user).some(y=>y!==x&&y.id!==x.id&&y.real&&y.wk=
 const newKey=x=>walletKey(x)||x.user+'/'+x.id;
 /* going live: note which wallet it is, and take the first wallet away from a sandbox that no longer uses it */
 function holdWallet(x){if(!x.user)return;x.wk=newKey(x);if(x.wk===x.user)for(const y of mine(x.user))if(y!==x&&y.wk===x.user)y.wk=''}
-/* may this sandbox buy? The owner's always. Others: within the plan's number, and the plan's kind of money. */
-function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return mine(x.user).indexOf(x)<p.max&&(x.real?userReal()&&p.real&&mine(x.user).filter(y=>y.real).indexOf(x)<p.live:p.practice)}
+/* a sandbox over the plan's number is locked until the plan is renewed. On a plan without practice money the
+   first real-money sandbox is the one that stays open. */
+function locked(x){if(!x.user)return false;const p=accounts.planOf(x.user),all=mine(x.user),order=p.practice?all:[...all.filter(y=>y.real),...all.filter(y=>!y.real)];return order.indexOf(x)>=p.max}
+const LOCKED='This sandbox is locked. Renew your plan to use it again.',unlocked=x=>{if(locked(x))throw{code:403,msg:LOCKED};return x};
+/* may this sandbox buy? The owner's always. Others: not locked, and the plan's kind of money. */
+function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return!locked(x)&&(x.real?userReal()&&p.real&&mine(x.user).filter(y=>y.real&&!locked(y)).indexOf(x)<p.live:p.practice)}
 const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]:mine(user).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
 const realSlot=x=>x.user?'r'+x.id:'real',slotOf=x=>x.real?realSlot(x):x.id;
 /* the owner's bot wallet: with a Privy app set up it is a Privy wallet (made the first time, kept in accounts.json), not the
@@ -117,9 +124,9 @@ function shareRules(x,src){const out={...Object.fromEntries(Object.keys(T.RANGE)
 const stateOf=x=>{const t=R(x.id).trader;return t?t.state():null};
 const propFile=(id,kind)=>here(`trader-${kind}-${id}.json`);
 function bal(x){try{const t=R(x.id).trader,s=!x.real&&t?t.state():JSON.parse(fs.readFileSync(propFile(x.id,'state'),'utf8'));return Math.round((s.start+s.total)/1e5)/1e4}catch(e){return x.start}}
-function tabs(user){return mine(user).map(x=>({id:x.id,name:x.name,real:x.real,mode:x.mode,bal:x.real?null:bal(x),err:!!R(x.id).error}))}
+function tabs(user){return mine(user).map(x=>({id:x.id,name:x.name,real:x.real,locked:locked(x),mode:x.mode,bal:x.real?null:bal(x),err:!!R(x.id).error}))}
 function snapshot(x){const r=R(x.id),t=r.trader,d=t&&t.dashboard(),st=t&&t.state();
- return{mode:x.mode,now:Date.now(),cfg:x.cfg,auto:x.auto,set:x.set,off:x.real?[]:x.off,sb:{id:x.id,name:x.name,real:x.real,start:x.start},sbs:tabs(x.user),max:maxFor(x.user),liveMax:liveFor(x.user),
+ return{mode:x.mode,now:Date.now(),cfg:x.cfg,auto:x.auto,set:x.set,off:x.real?[]:x.off,sb:{id:x.id,name:x.name,real:x.real,start:x.start},sbs:tabs(x.user),locked:locked(x),ended:x.user&&accounts.planOf(x.user).name==='free'?bills.ended(x.user):null,max:maxFor(x.user),liveMax:liveFor(x.user),
   wal:{type:x.real?'real':'prop',name:x.real?'Real money':'Prop money'},
   bot:{mode:x.real?'real':'practice',error:r.error,wallet:x.real&&st?st.wallet:'',log:r.log.slice(-12),waiting:t?t.blocked():'',pending:st&&st.pending?st.pending.type+' '+st.pending.sym:''},
   s:d?d.s:null,tok:d?d.tok:{}}}
@@ -129,7 +136,7 @@ function setRules(x,b){if(!b.cfg||typeof b.cfg!=='object')throw{code:400,msg:'No
  x.cfg=next;if(Array.isArray(b.off))x.off=b.off.filter(switchable);x.set='';
  shareRules(x,'you');persist()}
 function setMode(x,m){if(!MODES.includes(m))throw{code:400,msg:'Unknown mode.'};
- if(m==='running'&&!allowed(x))throw{code:403,msg:x.real&&!userReal()?NOT_OPEN:'Your plan does not include this sandbox.'};x.mode=m;persist();console.log(x.name,'is now',m)}
+ if(m==='running'&&!allowed(x))throw{code:403,msg:locked(x)?LOCKED:x.real&&!userReal()?NOT_OPEN:'Your plan does not include this sandbox.'};x.mode=m;persist();console.log(x.name,'is now',m)}
 async function resetBot(x,start){const r=R(x.id);if(x.real)throw{code:403,msg:'Real trading cannot be reset.'};
  if(!num(start)||start<0.01||start>1000)throw{code:400,msg:'Enter a starting balance from 0.01 to 1000 SOL.'};
  if(!r.trader||r.switching)throw{code:409,msg:'This sandbox is not running yet.'};await r.trader.reset(Math.round(start*1e9));x.start=start;persist();console.log(x.name,'reset to',start,'SOL')}
@@ -140,7 +147,7 @@ const busyMsg={code:409,msg:'Real positions are still open. Press Stop, wait unt
 async function setWallet(x,to,check){if(!['prop','real'].includes(to))throw{code:400,msg:'Unknown choice.'};const r=R(x.id);
  if(r.switching)throw{code:409,msg:'Already switching.'};r.switching=true;try{
   let info={};
-  if(x.user){const p=accounts.planOf(x.user);if(to==='prop'&&!p.practice)throw{code:403,msg:'Practice accounts are part of Plus and Max.'};if(to==='real'&&!userReal())throw{code:403,msg:NOT_OPEN};if(to==='real'&&!p.real)throw{code:403,msg:'Your plan does not include real money.'};if(mine(x.user).indexOf(x)>=p.max)throw{code:403,msg:'Your plan does not include this sandbox.'}}
+  if(x.user){const p=accounts.planOf(x.user);if(to==='prop'&&!p.practice)throw{code:403,msg:'Practice accounts are part of Plus and Max.'};if(to==='real'&&!userReal())throw{code:403,msg:NOT_OPEN};if(to==='real'&&!p.real)throw{code:403,msg:'Your plan does not include real money.'};if(mine(x.user).includes(x))unlocked(x)}
   if(to==='real'){const others=mine(x.user).filter(y=>y.real&&y.id!==x.id),n=liveFor(x.user);if(others.length>=n)throw{code:409,msg:n===1?`"${others[0].name}" already uses real money. ${x.user?'Your plan allows one live sandbox':'Only one sandbox can trade real money'}. Switch that one to practice first.`:`Your plan allows ${n} live sandboxes.`};
    try{const c=T.settings(await envFor(x,true)),api=T.services(c,fetch);T.need(c,['jupKey']);await T.checkAccess(c,api);info={wallet:c.wallet,balance:(await api.balance())/1e9}}
    catch(e){throw{code:409,msg:'Real money is not ready: '+e.message}}}
@@ -172,7 +179,7 @@ async function deposit(user,b){
  const from=String(b.from||''),l=Math.round(Number(b.amount)*1e9);
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(from))throw{code:400,msg:'That is not a Solana address.'};
  if(!(l>=3e7&&l<=1e12))throw{code:400,msg:'Deposit from 0.03 to 1000 SOL. 0.02 SOL of it is kept for network fees.'};
- const x=user?getSb(b.sb,user):mine(user)[0];if(user&&!walletKey(x))throw{code:409,msg:'Switch this sandbox to real money first. It then gets its own wallet.'};
+ const x=user?unlocked(getSb(b.sb,user)):mine(user)[0];if(user&&!walletKey(x))throw{code:409,msg:'Switch this sandbox to real money first. It then gets its own wallet.'};
  try{const c=T.settings(await envFor(x,true)),api=T.services(c,fetch);await T.checkAccess(c,api);
   if(from===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Choose your own wallet.'};
   return{to:c.wallet,transaction:T.transferTx(from,c.wallet,l,await api.blockhash())}}
@@ -417,19 +424,19 @@ if(path==='/billing'&&req.method==='GET'){if(q.get('order'))return send(res,200,
   if(path==='/journal/day'){try{return send(res,200,await t.dayTrades(q.get('date')),req)}catch(e){throw{code:400,msg:e.message}}}}
  if(path==='/rulesets'&&req.method==='GET')return send(res,200,await setsView(getSb(q.get('sb'),user)),req);
  if(req.method==='POST'){const b=await body(req);
-  if(path==='/rulesets'){return send(res,200,await setsAction(b,user))}
-  if(path==='/unlearn'){const t=R(getSb(b.sb,user).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
+  if(path==='/rulesets'){unlocked(getSb(b.sb,user));return send(res,200,await setsAction(b,user))}
+  if(path==='/unlearn'){const t=R(unlocked(getSb(b.sb,user)).id).trader;if(!t)throw{code:409,msg:'This sandbox is not running yet.'};try{t.unlearn(String(b.k))}catch(e){throw{code:400,msg:e.message}}return send(res,200,{ok:true})}
   if(path==='/billing')return send(res,200,await billingAction(b,user));
   if(path==='/onboard')return send(res,200,onboard(user,b));
-  if(path==='/settings'){setRules(getSb(b.sb,user),b);return send(res,200,{ok:true})}
+  if(path==='/settings'){setRules(unlocked(getSb(b.sb,user)),b);return send(res,200,{ok:true})}
   if(path==='/mode'){const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
   if(path==='/deposit')return send(res,200,await deposit(user,b));
   if(path==='/withdraw')return send(res,200,await withdraw(user,b));
   if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
   if(path==='/sandboxes'){return send(res,200,await sandboxAction(b,user))}
   if(path==='/push'){return send(res,200,await pushAction(b,user))}
-  if(path==='/forget'){forgetLessons(getSb(b.sb,user));return send(res,200,{ok:true})}
-  if(path==='/reset'){await resetBot(getSb(b.sb,user),b.start);return send(res,200,{ok:true})}}
+  if(path==='/forget'){forgetLessons(unlocked(getSb(b.sb,user)));return send(res,200,{ok:true})}
+  if(path==='/reset'){await resetBot(unlocked(getSb(b.sb,user)),b.start);return send(res,200,{ok:true})}}
  send(res,404,{error:'Not found.'})}
  catch(e){if(!e.code)console.error(e);send(res,e.code||500,{error:e.msg||'Server error.'})}});
 restore();

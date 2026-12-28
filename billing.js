@@ -8,6 +8,12 @@
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{unb58}=require('./wallet.js');
 const PRICES={plus:{monthly:9.99,yearly:101.88},max:{monthly:14.99,yearly:152.88}},DAYS={monthly:30,yearly:365};
+/* how many months or years can be bought at once with crypto */
+const COUNTS={monthly:[1,2,3,6],yearly:[1,2,3]};
+/* percent off the monthly price for buying 1, 2 or 3 years */
+const YEAR_OFF={1:15,2:20,3:25};
+/* what a length costs before any code. Years: the lower monthly price, in whole cents, times the months */
+const priceFor=(plan,bill,n)=>(bill==='yearly'?Math.round(Math.round(PRICES[plan].monthly*100)*(100-YEAR_OFF[n])/100)*12*n:Math.round(PRICES[plan].monthly*100)*n)/100;
 const QUOTE_MS=30*60e3,KEEP_MS=3*864e5,DAY=864e5;
 /* wallet: which configured address takes it. dec: decimals of one unit we count in. late: how long after the price
    expired a payment made in time may still show up (a bitcoin block can take hours). */
@@ -43,8 +49,9 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   catch(e){if(e.code==='ENOENT'){codes={};codesAt=-1}else console.error('codes.json is not valid, keeping the last good codes:',e.message)}return codes}
  const tries=new Map();
  /* the price of an order with this code, or why the code does not work */
- function quote(user,plan,bill,text=''){if(!own(PRICES,plan)||!own(DAYS,bill))fail(400,'Choose a plan.');
-  const base=PRICES[plan][bill],code=String(text||'').trim().toUpperCase().slice(0,30);if(!code)return{usd:base,base,percent:0,code:''};
+ function quote(user,plan,bill,text='',count=1){if(!own(PRICES,plan)||!own(DAYS,bill))fail(400,'Choose a plan.');
+  const n=Number(count);if(!COUNTS[bill].includes(n))fail(400,'Choose how long.');
+  const base=priceFor(plan,bill,n),code=String(text||'').trim().toUpperCase().slice(0,30);if(!code)return{usd:base,base,percent:0,code:''};
   const bad=(tries.get(user)||[]).filter(t=>t>now()-3600e3);if(bad.length>=10)fail(429,'Too many wrong codes. Try again in an hour.');
   const all=allCodes(),c=own(all,code)?all[code]:null;
   const used=c&&book.payments.filter(p=>p.code===code).length+Object.values(book.subs).filter(s=>s.code===code&&(s.until>0||s.user!==user&&s.at>now()-QUOTE_MS)).length+Object.values(book.orders).filter(o=>o.code===code&&o.user!==user&&o.expires>now()).length;
@@ -53,14 +60,14 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   return{usd:Math.round(base*(100-percent))/100,base,percent,code}}
 
  /* ---- orders ---- */
- const shape=(id,o)=>{const c=COINS[o.coin];return{order:id,plan:o.plan,bill:o.bill,usd:o.usd,coin:o.coin,name:c.name,network:c.network,amount:amountText(o.units,c.dec),to:to[c.wallet],mint:c.mint||'',expires:o.expires}};
- async function order(user,plan,bill,coin='sol',text=''){
+ const shape=(id,o)=>{const c=COINS[o.coin];return{order:id,plan:o.plan,bill:o.bill,usd:o.usd,coin:o.coin,count:o.count||1,name:c.name,network:c.network,amount:amountText(o.units,c.dec),to:to[c.wallet],mint:c.mint||'',expires:o.expires}};
+ async function order(user,plan,bill,coin='sol',text='',count=1){
   if(!coins().length)fail(403,'Paying with crypto is not switched on yet.');
   if(!coins().some(c=>c.id===coin))fail(400,'That coin cannot be used.');
-  const q=quote(user,plan,bill,text),c=COINS[coin];
+  const q=quote(user,plan,bill,text,count),c=COINS[coin],n=Number(count);
   for(const[id,o]of Object.entries(book.orders))if(o.at<now()-KEEP_MS)delete book.orders[id];
   const mine=Object.entries(book.orders).filter(([,o])=>o.user===user);
-  const open=mine.find(([,o])=>o.plan===plan&&o.bill===bill&&o.coin===coin&&o.code===q.code&&o.usd===q.usd&&o.expires-now()>5*60e3);if(open)return shape(...open);
+  const open=mine.find(([,o])=>o.plan===plan&&o.bill===bill&&(o.count||1)===n&&o.coin===coin&&o.code===q.code&&o.usd===q.usd&&o.expires-now()>5*60e3);if(open)return shape(...open);
   if(mine.length>=15)fail(429,'Too many unfinished payments. Try again later.');
   let price=1;if(!c.stable){try{price=await rate(c.name)}catch(e){}if(!(price>0))fail(502,`The ${c.name} price cannot be read right now. Try again in a minute.`)}
   /* a small random tail makes the amount belong to this order alone (never worth more than a few cents) */
@@ -68,7 +75,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   const tail={sol:[1e4,1e4],usdc:[1e4,1e4],usdt:[1e4,1e4],btc:[1e3,1e3],eth:[1e3,1e3]}[coin];
   const base=Math.round(q.usd/price*scale/tail[0])*tail[0];
   let units;do{units=base+crypto.randomInt(1,tail[1])}while(used.has(units));
-  const id=crypto.randomBytes(8).toString('hex');book.orders[id]={user,plan,bill,coin,usd:q.usd,code:q.code,units,at:now(),expires:now()+QUOTE_MS};save();return shape(id,book.orders[id])}
+  const id=crypto.randomBytes(8).toString('hex');book.orders[id]={user,plan,bill,count:n,coin,usd:q.usd,code:q.code,units,at:now(),expires:now()+QUOTE_MS};save();return shape(id,book.orders[id])}
 
  /* ---- what arrived ---- each source gives [{ref, at (ms, 0 while not in a block), units, final}] */
  const memo=new Map();
@@ -108,7 +115,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
    /* paying again before the end adds to the time left */
    const from=Math.max(now(),...book.payments.filter(p=>p.user===user&&p.plan===o.plan).map(p=>p.until));
    const code=o.code&&own(allCodes(),o.code)?allCodes()[o.code]:null;
-   const p={order:id,user,plan:o.plan,bill:o.bill,coin:o.coin,amount:amountText(o.units,c.dec),usd:o.usd,ref:t.ref,at:now(),until:from+DAYS[o.bill]*DAY,
+   const p={order:id,user,plan:o.plan,bill:o.bill,count:o.count||1,coin:o.coin,amount:amountText(o.units,c.dec),usd:o.usd,ref:t.ref,at:now(),until:from+DAYS[o.bill]*(o.count||1)*DAY,
     ...(o.code?{code:o.code}:{}),...(code&&code.affiliate?{affiliate:code.affiliate,commissionUsd:Math.round(o.usd*(Number(code.commission)||0))/100}:{})};
    book.payments.push(p);delete book.orders[id];save();return done(p)}
   return{paid:false,seen:waiting,expired:!waiting&&now()>o.expires+c.late}}
@@ -165,5 +172,13 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
  /* the best plan this account has paid for and that has not run out */
  function active(user){const on=[...book.payments,...Object.values(book.subs)].filter(p=>p.user===user&&p.until>now());
   const best=on.find(p=>p.plan==='max')||on[0];return best?{plan:best.plan,until:Math.max(...on.filter(p=>p.plan===best.plan).map(p=>p.until))}:null}
- return{coins,quote,order,check,paypalOn,start,subscribe,sweep,active}}
+ /* the plan that ran out in the last 30 days, when nothing paid is running now */
+ function ended(user){if(active(user))return null;
+  const last=[...book.payments,...Object.values(book.subs)].filter(p=>p.user===user&&p.until>0&&p.until<=now()&&p.until>now()-30*DAY).sort((a,b)=>b.until-a.until)[0];
+  return last?{plan:last.plan,at:last.until}:null}
+ /* each ending once, for the notification; written down so a restart does not send it again */
+ function newlyEnded(){const out=[];for(const user of new Set([...book.payments,...Object.values(book.subs)].map(p=>p.user))){const e=ended(user);
+   if(e&&(book.told||{})[user]!==e.at){(book.told=book.told||{})[user]=e.at;out.push({user,...e})}}
+  if(out.length)save();return out}
+ return{ended,newlyEnded,coins,quote,order,check,paypalOn,start,subscribe,sweep,active}}
 module.exports={billing,PRICES,COINS};

@@ -613,6 +613,9 @@ dialog{z-index:50}
 #mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+#lockcard{text-align:center;border:1px solid #222;background:#0b0b0b;border-radius:16px;padding:48px 24px;margin-bottom:14px}#lockcard[hidden],body:not(.sv) #lockcard{display:none}#lockcard h2{margin:14px 0 8px}#lockcard p{color:#999;max-width:440px;margin:0 auto 22px}#lockcard div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#lockcard a,#lockcard button{border-radius:9px;padding:11px 18px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}#lockcard a{background:#3ddc97;color:#000}#lockcard button{background:none;border:1px solid #333;color:#ededed}#lockcard button[hidden]{display:none}
+#lockcard i,.lki{display:inline-block;width:12px;height:9px;background:currentColor;border-radius:2px;position:relative;margin-top:6px}#lockcard i::before,.lki::before{content:'';position:absolute;left:2px;bottom:100%;width:4px;height:4px;border:2px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}#lockcard i{color:#888;transform:scale(2)}.lki{margin:0 0 0 auto;flex:none}.sbt button.lk{opacity:.5}
+body.locked.sv #mini,body.locked.sv main>.stage,body.locked.sv #sbduo,body.locked #planend,body.locked #run,body.locked #stp,body.locked #rst{display:none!important}
 body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
 body:not(.dv) #hud{display:none!important}
 .mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -689,6 +692,7 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 .bd,.chip,.sc .bd,.pfd{border-radius:4px}
 .morebtn,.rulechip,.rulechip em,.rlf>input,.rlf .seg,.rls2 select,.rlauto label{border-radius:6px}
 .vw{border-radius:8px}.vw button{border-radius:6px!important}
+#planend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #5a2a2a;background:#140b0b;border-radius:12px;padding:14px 16px;margin-bottom:14px}#planend[hidden]{display:none}#planend div{flex:1;min-width:200px}#planend b{display:block}#planend span{font-size:13px;color:#999}#planend a{background:#3ddc97;color:#000;border-radius:8px;padding:8px 14px;font-weight:600;text-decoration:none}#planend button{background:none;border:0;color:#888;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -706,6 +710,8 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
   <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><button type="button" id="mvb" data-v="multi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 4.500h7v15h-7zM13.500 4.500h7v15h-7z"/></svg><span>Multi view</span></button></div>
 </aside>
 <main>
+<div id="planend" role="status" hidden><div><b></b><span>Your account is on Free now. Sandboxes that Free does not include have stopped buying.</span></div><a href="/upgrade">Renew</a><button type="button">Dismiss</button></div>
+<section id="lockcard" hidden><i aria-hidden="true"></i><h2></h2><p>Your plan has ended, so this sandbox is locked. Its bot buys nothing new and still sells what it holds. Renew to unlock it, with its rules and history as they were.</p><div><a href="/upgrade">Renew to unlock</a><button type="button" hidden>Withdraw funds</button></div></section>
 <div class="mini" id="mini">
   <button type="button" data-to="wallet"><small>Balance</small><b id="mbal">–</b><span>Deposit and withdraw →</span></button>
   <button type="button" data-to="dash"><small>Total P&amp;L</small><b id="mpnl">–</b><span>Detailed stats →</span></button>
@@ -1452,7 +1458,16 @@ g('lsn').addEventListener('click',e=>{if(e.target.closest('#lmore')){allLessons=
  if(e.target.closest('#lfg'))dlg('Forget all lessons?','<p class="mu">Learned limits and blocked creator wallets of this sandbox are erased. Your own trading rules stay.</p>','Forget',async()=>{if(await post('/forget',{}))load()})});
 /* coins arrive in groups: show them one at a time, faster when more are waiting */
 (function drip(){const c=document.hidden?(LINE.length=0,null):LINE.shift();if(c)NV.fire(c);setTimeout(drip,c?Math.max(300,Math.min(1500,6000/(LINE.length+1))):200)})();
-function apply(j){const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={list:j.sbs||[],max:j.max||6,liveMax:j.liveMax||1,cur:j.sb};tabsPaint();
+/* shown until it is dismissed, once for each time a plan ends */
+function planEnd(e){const el=document.getElementById('planend');let seen='';try{seen=localStorage.getItem('strainai:ended')||''}catch(x){}
+ el.hidden=!e||seen===String(e.at);if(el.hidden)return;const n=e.plan==='max'?'Max':'Plus';
+ el.querySelector('b').textContent=`Your ${n} plan ended on ${new Date(e.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`;
+ el.querySelector('a').href=`/checkout/${e.plan}-monthly`;
+ el.querySelector('button').onclick=()=>{el.hidden=true;try{localStorage.setItem('strainai:ended',e.at)}catch(x){}}}
+function lockPaint(j){const on=!!j.locked,el=document.getElementById('lockcard');document.body.classList.toggle('locked',on);el.hidden=!on;if(!on)return;
+ el.querySelector('h2').textContent=j.sb.name+' is locked';
+ const w=el.querySelector('button');w.hidden=!j.sb.real;w.onclick=()=>CASH.open('wd')}
+function apply(j){planEnd(j.ended);lockPaint(j);const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={list:j.sbs||[],max:j.max||6,liveMax:j.liveMax||1,cur:j.sb};tabsPaint();
  for(const k in j.tok||{})TOK[k]=Object.assign(TOK[k]||{},j.tok[k]);
  RAW=Object.assign(fresh(),j.s||{chip:'NOT RUNNING',vd:b.error||'the bot is starting…'});RAW.pos.forEach(p=>{p.t=TOK[p.t.id]=TOK[p.t.id]||p.t});
  /* every coin checked since the last refresh goes through the robots (not a backlog from a hidden tab). A bought one skips the line. */
@@ -1481,7 +1496,7 @@ function pick(id){swapSb(id);ET={};calm=0;closeCoin();LINE.length=0;lastCoin=las
 const ORD='agentdesk:sbOrder';let sbDrag=false;
 function ordered(){let o=[];try{o=JSON.parse(localStorage.getItem(ORD))||[]}catch(e){}const at=x=>{const i=o.indexOf(x.id);return i<0?1e9:i};return[...SB.list].sort((a,b)=>at(a)-at(b))}
 function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.id:'',first=SB.list[0]&&SB.list[0].id;
- const html=ordered().map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}</button>`).join('')+(SB.list.length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'');
+ const html=ordered().map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}${x.locked?' lk':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.locked?'<span class="lki" role="img" aria-label="locked"></span>':`${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}`}</button>`).join('')+(SB.list.length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'');
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
 /* drag a sandbox above or below another one: at once with a mouse, after a short hold on touch screens */

@@ -63,3 +63,18 @@ test('PayPal with a code: the lower price is sent along, and maxUses counts subs
  assert.deepEqual(sent.plan.billing_cycles,[{sequence:1,total_cycles:0,pricing_scheme:{fixed_price:{value:'8.99',currency_code:'USD'}}}]);
  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'trader-billing.json'))).subs['I-CODE00001'].commissionUsd,1.8);
  await assert.rejects(b.start('u2','plus','monthly','anna',back),e=>e.code===404)});
+
+test('crypto for longer: price and end date follow the length, and then the plan ends',async()=>{
+ const{b,send,pass,now}=setup();
+ assert.equal(b.quote('u1','plus','monthly','',3).usd,29.97);assert.equal(b.quote('u1','max','yearly','',2).usd,287.76);
+ assert.deepEqual([1,2,3].map(n=>b.quote('u1','plus','yearly','',n).usd),[101.88,191.76,269.64]);
+ assert.throws(()=>b.quote('u1','plus','monthly','',5),e=>e.code===400);
+ const o=await b.order('u1','plus','monthly','sol','',3);send('s',Math.round(Number(o.amount)*1e9));
+ const r=await b.check('u1',o.order);assert.equal(r.until,now()+90*864e5);
+ pass(90*864e5-1000);assert.equal(b.active('u1').plan,'plus');pass(2000);assert.equal(b.active('u1'),null)});
+
+test('a plan that ran out is reported once, and not after renewing',async()=>{
+ const{b,send,pass}=setup(),o=await b.order('u1','plus','monthly');send('a',Math.round(Number(o.amount)*1e9));await b.check('u1',o.order);
+ assert.equal(b.ended('u1'),null);assert.deepEqual(b.newlyEnded(),[]);pass(30*864e5+1000);
+ assert.equal(b.ended('u1').plan,'plus');assert.equal(b.newlyEnded().length,1);assert.deepEqual(b.newlyEnded(),[]);
+ pass(6000);const o2=await b.order('u1','plus','monthly');send('b',Math.round(Number(o2.amount)*1e9));await b.check('u1',o2.order);assert.equal(b.ended('u1'),null)});

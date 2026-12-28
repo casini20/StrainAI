@@ -120,3 +120,16 @@ test('a second live sandbox withdraws from its own wallet, and is not removed wh
  await call('moe','/mode',{sb:id,mode:'stopped'});const s=await call('moe','/withdraw',{sb:id,to:ADDRS[1],amount:0.5});assert.equal(s.status,200,JSON.stringify(s.body));assert.equal(s.body.signature,'sig-'+acc()[own].walletId);
  assert.equal((await call('moe','/wallets',{sb:id,to:'prop'})).status,200);
  const d=await call('moe','/sandboxes',{action:'remove',sb:id});assert.equal(d.status,409);assert.match(d.body.error,/still holds/)});
+
+test('a max plan that ends leaves one sandbox open and locks the other four; renewing unlocks them',async()=>{
+ const plans=p=>fs.writeFileSync(path.join(dir,'plans.json'),JSON.stringify(p));
+ await wait(20);plans({'id-pia':'plus'});
+ let s=(await call('moe','/state')).body;assert.equal(s.sbs.length,5);
+ const open=s.sbs.filter(x=>!x.locked),shut=s.sbs.filter(x=>x.locked);assert.equal(open.length,1);assert.equal(shut.length,4);assert.equal(open[0].real,true);
+ const id=shut.find(x=>x.real).id;
+ assert.equal((await call('moe','/state?sb='+id)).body.locked,true);
+ for(const[p,b]of[['/mode',{mode:'running'}],['/settings',{cfg:{}}],['/wallets',{to:'real'}],['/deposit',{from:ADDRS[1],amount:1}]])assert.equal((await call('moe',p,{sb:id,...b})).status,403,p);
+ /* the money in a locked sandbox can still be taken out, without pressing Stop first */
+ assert.equal((await call('moe','/withdraw',{sb:id,to:ADDRS[1],amount:0.5})).status,200);
+ await wait(20);plans({'id-pia':'plus','id-moe':'max'});await wait(1100); /* the state is kept for a second */
+ const after=(await call('moe','/state')).body;assert.equal(after.sbs.filter(x=>x.locked).length,0,JSON.stringify([after.max,after.sbs.map(x=>[x.name,x.locked]),fs.readFileSync(path.join(dir,'plans.json'),'utf8')]))});
