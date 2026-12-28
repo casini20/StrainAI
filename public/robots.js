@@ -133,10 +133,11 @@ window.strainRobot=(c,x,y,R,col,glyph,st,t,ph,o)=>{
 /* plain name box: no outline, no dot */
 window.strainCard=(c,x,y,name,sub,glyph,col,off,narrow,tot)=>{
  const title=name.replace(/\b\w/g,m=>m.toUpperCase()),F=(s,w)=>`${w} ${s}px system-ui,sans-serif`,big=F(narrow?9.5:11.5,600),tiny=F(10,400);
- c.save();c.textAlign='center';c.font=big;let w=c.measureText(title).width;c.font=tiny;w=Math.max(w,c.measureText(sub).width)+18;
- const h=sub?32:20,top=y-13;c.beginPath();c.roundRect?c.roundRect(x-w/2,top,w,h,8):c.rect(x-w/2,top,w,h);c.fillStyle='rgba(20,22,32,.88)';c.fill();
+ /* no card behind the text, only a dark edge so it stays readable over the lines */
+ c.save();c.textAlign='center';c.shadowColor='#000';c.shadowBlur=4;const top=y-13;
  c.font=big;c.fillStyle=off?'#737a94':'#fff';c.fillText(title,x,top+14);if(sub){c.font=tiny;c.fillStyle='#8a90ab';c.fillText(sub,x,top+26)}
- if(tot&&tot.p+tot.f){c.fillStyle='#ff5570';c.fillRect(x-w/2+8,top+h-3,w-16,2);c.fillStyle='#22c55e';c.fillRect(x-w/2+8,top+h-3,(w-16)*tot.p/(tot.p+tot.f),2)}
+ /* the bar is always the same length; only the split between passed and rejected moves */
+ if(tot){const w=narrow?48:64,n=tot.p+tot.f;c.shadowBlur=0;c.fillStyle=n?'#ff5570':'rgba(255,255,255,.14)';c.fillRect(x-w/2,top+(sub?31:19),w,2);if(n){c.fillStyle='#22c55e';c.fillRect(x-w/2,top+(sub?31:19),w*tot.p/n,2)}}
  c.restore()};
 })();
 /* ---- sandbox: clean track, stage captions, status pads, readable coins ---- */
