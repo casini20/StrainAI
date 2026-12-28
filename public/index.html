@@ -913,7 +913,7 @@ let MYSK=[];try{const q=JSON.parse(localStorage.getItem(SKK));if(Array.isArray(q
 const saveSkins=()=>{try{localStorage.setItem(SKK,JSON.stringify(MYSK))}catch(e){}};
 const look=id=>({...BASE,...(DEFLOOK[id]||{}),...(LOOK[id]||{})});
 function setLook(id,patch){const raw={...(LOOK[id]||{}),...patch};for(const k of Object.keys(raw))if(raw[k]===''||raw[k]==null)delete raw[k];const o=cleanLook(raw);if(Object.keys(o).length)LOOK[id]=o;else delete LOOK[id];saveLook()}
-const nodeName=n=>((LOOK[n.id]||{}).n||'').trim()||n.name,badgeOf=n=>((LOOK[n.id]||{}).b||'').trim()||n.glyph;
+const nodeName=n=>((LOOK[n.id]||{}).n||'').trim()||n.name,badgeOf=n=>n.glyph;
 /* lighten (k>0) or darken (k<0) a #rrggbb colour */
 const mixc=(h,k)=>{const n=parseInt(h.slice(1),16),f=k>=0?255:0,a=Math.abs(k);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(f-v)*a).toString(16).padStart(2,'0')).join('')};
 const NV=(()=>{
@@ -1281,10 +1281,9 @@ function custInner(id){const n=NV.node(id),l=look(id),mine=LOOK[id]||{},col=NV.c
  <div class="fld"><span>Eyes</span>${lseg('e',EYES,l.e)}</div>
  <div class="fld"><span>Top piece</span>${lseg('t',TOPS,l.t)}</div>
  ${lsl('g','Glow',l.g,0,100,5,v=>v+'%')}${lsl('s','Size',l.s,70,140,5,v=>v+'%')}
- <div class="fld"><span>Chest badge (1-2 characters)</span><input type="text" id="lb" maxlength="2" value="${esc(mine.b||'')}" placeholder="${esc(n.glyph)}" aria-label="Chest badge" autocomplete="off" style="width:90px"></div>
  <div class="tgs"><button class="tg${on?' on':''}" data-lk="a" aria-pressed="${on}">Animated</button></div></details>
- <div class="dact" style="justify-content:flex-start;flex-wrap:wrap;margin-top:16px"><button id="lall">Copy look to all</button><button id="lrst">Reset this robot</button></div>
- <p class="hint">Saved in this browser only.${V.style!=='robot'?' The sandbox is not showing robots right now, so only name, colour, badge and size show. <a href="#" id="lsw" style="color:var(--tx)">Switch to robots</a>':' Click a robot in the sandbox, then Customize, to change it.'}</p>`}
+ <div class="dact" style="justify-content:flex-start;flex-wrap:wrap;margin-top:16px"><button id="lrst">Reset this robot</button></div>
+ <p class="hint">Saved in this browser only.${V.style!=='robot'?' The sandbox is not showing robots right now, so only name, colour and size show. <a href="#" id="lsw" style="color:var(--tx)">Switch to robots</a>':' Click a robot in the sandbox, then Customize, to change it.'}</p>`}
 /* draw one skin on its card; t=0 is a still picture */
 function paintSk(b,t){if(!DR||!DR.node)return;const id=DR.node,k=skinOf(b.dataset.sk,id),c=b.querySelector('canvas');if(k&&c)NV.paint(c,k,k.c,badgeOf(NV.node(id)),t||0)}
 function redoCust(sel){const c=g('ncust');if(!c||!DR||!DR.node)return;c.innerHTML=custInner(DR.node);c.querySelectorAll('.skb').forEach(b=>paintSk(b,0));const f=sel&&c.querySelector(sel);if(f)f.focus({preventScroll:true})}
@@ -1311,10 +1310,9 @@ g('dr').addEventListener('click',e=>{if(!DR||!DR.node)return;const id=DR.node;
   dlg('Save this look as a skin','<label>Name<input type="text" id="skn" maxlength="16" placeholder="My skin" autocomplete="off"></label>','Save',()=>{const l=look(id),nm=(g('skn').value||'').trim()||'My skin';MYSK.push(cleanSkin({n:nm,m:l.m,e:l.e,t:l.t,c:NV.col(id),g:l.g}));saveSkins();redoCust()});setTimeout(()=>{const f=g('skn');if(f)f.focus()},50);return}
  if(b.id==='lrand'){setLook(id,{m:rnd(MODELS)[0],e:rnd(EYES)[0],t:rnd(TOPS)[0],c:rnd(SWATCH),g:40+Math.floor(Math.random()*13)*5});redoCust('#lrand');return}
  if(b.id==='lrst'){delete LOOK[id];saveLook();redoCust('#lrst');const h=g('nh3');if(h)h.textContent=nodeName(NV.node(id));return}
- if(b.id==='lall')dlg('Copy this look to every robot?','<p class="mu">Body, eyes, top piece, glow, size and animation are copied to all robots. Their names, colours and badges stay as they are.</p>','Copy',()=>{const l=look(id);for(const x of Object.keys(DEFLOOK))setLook(x,{m:l.m,e:l.e,t:l.t,g:l.g,s:l.s,a:l.a});redoCust()})});
+});
 g('dr').addEventListener('input',e=>{if(!DR||!DR.node)return;const id=DR.node,t=e.target;
  if(t.id==='ln'){setLook(id,{n:t.value.trim()?t.value:''});const h=g('nh3');if(h)h.textContent=nodeName(NV.node(id))}
- else if(t.id==='lb')setLook(id,{b:t.value.trim()?t.value:''});
  else if(t.id==='lcc')setLook(id,{c:t.value});
  else if(t.dataset&&t.dataset.ls){const k=t.dataset.ls,v=+t.value,mn=+t.min,mx=+t.max;setLook(id,{[k]:v});t.style.setProperty('--p',(v-mn)/(mx-mn)*100+'%');g('lv-'+k).textContent=v+'%'}});
 g('dr').addEventListener('change',e=>{if(DR&&DR.node&&e.target.id==='lcc')redoCust()});

@@ -21,8 +21,7 @@ const skins=h=>{
   ["${lsl('g','Glow',l.g,0,100,5,v=>v+'%')}",""],
   ["else setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g});","else setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g,sk:k.sk||null});"],
   ["{m:null,e:null,t:null,c:null,g:null}","{m:null,e:null,t:null,c:null,g:null,sk:null}"],
-  ["setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}","setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g,sk:k.n==='Rookie'?null:'tint'})}"],
-  ["{m:l.m,e:l.e,t:l.t,g:l.g,s:l.s,a:l.a}","{m:l.m,e:l.e,t:l.t,g:l.g,s:l.s,a:l.a,sk:l.sk||null}"]];
+  ["setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g})}","setLook(id,{m:k.m,e:k.e,t:k.t,c:k.c,g:k.g,sk:k.n==='Rookie'?null:'tint'})}"]];
  const cut=[[' <div class="fld"><span>Skin catalog',' <details class="ft"'," <div class=\"fld\"><span>Skins</span><div class=\"skg\">${strainSkins(id).map((k,i)=>skinCard('t'+i,k,l,col,false)).join('')}</div></div>\n"],
   [' <div class="fld"><span>Colour</span>'," ${lsl('g'",""]];
  const miss=swap.map(p=>p[0]).concat(...cut.map(p=>p.slice(0,2))).filter(a=>!h.includes(a));

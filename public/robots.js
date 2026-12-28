@@ -129,7 +129,6 @@ window.strainRobot=(c,x,y,R,col,glyph,st,t,ph,o)=>{
   if(g==='★'){f('M-31-66L-38-110L-17-88L0-116L17-88L38-110L31-66Q0-76-31-66Z','#ffd23f');[-38,0,38].forEach(v=>f(O(v,v?-110:-116,4.5),'#ff4d61',1.5))}
   if(g==='EX'){f('M-48-32Q-48-80 0-80Q48-80 48-32Q26-60 0-60Q-26-60-48-32Z','#5b3a22');both(q=>{f(O(q*17,-64,13,11),'#e9b23a',2.5);f(O(q*17,-64,8,6.5),'#bff4ff',0)})}
   if(g==='H'){f('M-52 16L-60-44Q-50-96 0-96Q50-96 60-44L52 16L35 8L39-44Q36-64 0-64Q-36-64-39-44L-35 8Z','#e9b23a');[-56,-42,-28,-14,0].forEach(v=>both(q=>l(`M${q*42} ${v}l${q*14} 2`,'#1f4e9e',4.5)));f(O(0,-80,7),acc,2)}}
- if(o&&o.b){f(O(0,31,11),'#0d1226',2.5);tx(o.b,0,32,11,'#fff')}
  c.restore()};
 /* plain name box: no outline, no dot */
 window.strainCard=(c,x,y,name,sub,glyph,col,off,narrow,tot)=>{
@@ -144,9 +143,9 @@ window.strainCard=(c,x,y,name,sub,glyph,col,off,narrow,tot)=>{
 (()=>{
 const FX=[],coin=(c,x,y,fill,edge,ch)=>{c.beginPath();c.arc(x,y,10,0,6.283);c.fillStyle=fill;c.fill();c.lineWidth=2;c.strokeStyle=edge;c.stroke();c.fillStyle='#17110a';c.font='800 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ch,x,y+.5)};
 window.strainCaps=(c,C,layout,by,R)=>{if(layout!=='circle')return;c.save();
- /* radar rings and a slow sweep (about 25 s a turn) behind the Decision Maker */
+ /* radar rings and a slow sweep (about 4 s a turn) behind the Decision Maker */
  const o=by.core,d=Math.hypot(by.a0.x-o.x,by.a0.y-o.y),ring=k=>{c.beginPath();c.arc(o.x,o.y,d*k,0,6.283)};
- if(c.createConicGradient){const g=c.createConicGradient(matchMedia('(prefers-reduced-motion:reduce)').matches?-2.6:performance.now()/4000,o.x,o.y);
+ if(c.createConicGradient){const g=c.createConicGradient(matchMedia('(prefers-reduced-motion:reduce)').matches?-2.6:performance.now()/640,o.x,o.y);
   g.addColorStop(0,'rgba(90,140,255,0)');g.addColorStop(.17,'rgba(90,140,255,.16)');g.addColorStop(.171,'rgba(90,140,255,0)');c.fillStyle=g;ring(1.45);c.fill()}
  c.lineWidth=1;c.strokeStyle='rgba(120,150,255,.16)';[.55,1,1.45].forEach(k=>{ring(k);c.stroke()});
  c.strokeStyle='rgba(120,150,255,.07)';for(let i=0;i<8;i++){const x=Math.cos(i*.785)*d,y=Math.sin(i*.785)*d;c.beginPath();c.moveTo(o.x+x*.55,o.y+y*.55);c.lineTo(o.x+x*1.45,o.y+y*1.45);c.stroke()}
