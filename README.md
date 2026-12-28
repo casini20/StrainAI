@@ -52,6 +52,14 @@ With `USER_REAL_TRADING=1`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET` in `.env`, eac
 - Before going back to an older version of the server, restore your copy of `runner-state.json`: older versions do not know who owns a sandbox.
 - Tests: `node --test test/*.test.js`
 
+## Owner dashboard
+Open `/owner` while signed in with the `OWNER_USER_ID` account: members, bans, plans, discount codes, payments, affiliates and announcements. Press **Turn on notifications** there to hear about new sign-ups and payments.
+
+- Set `AUTH_SUPABASE_SECRET_KEY` in `.env` to see email addresses and to be told about new sign-ups.
+- A plan you set here wins over `user_plans` and over what was paid, until you set it back to Automatic.
+- A banned account cannot buy or change anything, but can still stop its bot and withdraw.
+- Bans, plans, notes and payouts are kept in `owner-data.json`, codes in `codes.json`. Back both up.
+
 ## A fixed https address: ngrok (free)
 Wallets only work over `https://`, and some hosts do not let web visitors reach your port. A free ngrok account comes with one `https://` address of its own that **never changes**, and the bot can connect it to the dashboard.
 

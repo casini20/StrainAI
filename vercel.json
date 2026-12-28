@@ -3,6 +3,7 @@
   "buildCommand": "node build.js",
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/admin-api", "destination": "https://dental-finch-pouring.ngrok-free.dev/admin-api" },
     { "source": "/server", "destination": "https://dental-finch-pouring.ngrok-free.dev/server" },
     { "source": "/state", "destination": "https://dental-finch-pouring.ngrok-free.dev/state" },
     { "source": "/wallets", "destination": "https://dental-finch-pouring.ngrok-free.dev/wallets" },

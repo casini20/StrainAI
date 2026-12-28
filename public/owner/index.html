@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Owner · StrainAI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#ededed;font:14px/1.5 "Inter Tight",system-ui,sans-serif;color-scheme:dark}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 70px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#888;text-decoration:none;font-size:13px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:15px;margin:0 0 10px}
+nav{display:flex;gap:4px;overflow-x:auto;margin:18px 0;border-bottom:1px solid #222}nav button{border:0;border-radius:0;background:none;color:#888;padding:10px 12px;border-bottom:2px solid transparent;flex:none}nav button.on{color:#ededed;border-color:#3ddc97}
+button{border:1px solid #2a2a2a;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;font-size:13px;background:none;color:#ededed;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+button.p{background:#ededed;border-color:#ededed;color:#000}button.d{color:#ff6b81;border-color:#ff6b8155}
+.card{border:1px solid #222;border-radius:12px;background:#0a0a0a;padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.stats .card{margin:0}.stats b{display:block;font-size:24px}
+.mu,small{color:#888;font-size:12px}.warn{border-color:#f5cf4f66;color:#f5cf4f}
+input,select,textarea{background:#000;border:1px solid #2a2a2a;border-radius:8px;color:#ededed;padding:8px 10px;font:inherit;max-width:100%}
+label{display:block;font-size:12px;color:#888}label input,label select,label textarea{display:block;width:100%;margin-top:4px;color:#ededed;font-size:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:14px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-top:1px solid #1c1c1c;white-space:nowrap}th{color:#888;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border:0}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:700;background:#8882}.tag.max{background:#a78bfa33;color:#c4b0ff}.tag.plus{background:#4da3ff33;color:#8cc4ff}.tag.bad{background:#ff6b8133;color:#ff8da0}
+.ev{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #1c1c1c;padding:8px 0}
+dialog{background:#0a0a0a;color:#ededed;border:1px solid #2a2a2a;border-radius:14px;width:min(480px,94vw);padding:20px}dialog::backdrop{background:#000b}
+dialog hr{border:0;border-top:1px solid #222;margin:16px 0}.chk{display:flex;gap:8px;align-items:center;margin-top:8px;color:#ededed;font-size:13px}.chk input{width:auto;display:inline;margin:0}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#ededed;color:#000;border-radius:8px;padding:9px 16px;font-weight:600;font-size:13px;width:max-content;max-width:calc(100% - 32px);z-index:5}#msg:empty{display:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header><div><a href="/dashboard">← Dashboard</a><h1>Owner</h1></div>
+  <div class="row" id="tools" hidden><button id="notify">Turn on notifications</button><button id="reload">Refresh</button></div></header>
+ <div id="app" hidden>
+  <nav id="nav"></nav>
+  <div id="warn"></div>
+  <section id="view"></section>
+ </div>
+ <p class="mu" id="gate">Loading…</p>
+</main>
+<dialog id="dlg"></dialog>
+<p id="msg" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* the publishable key is meant to be public. Everything on this page comes from /admin-api, which answers only the owner. */
+const sb=window.supabase&&window.supabase.createClient('https://sltdnajzbzlrlxsmhbkc.supabase.co','sb_publishable_n6H79IlDiyYiRajtQsbafA_T7kRDYGM');
+const $=i=>document.getElementById(i),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,tab='Overview',find='',filter='all',timer=0,shownAt=0;
+const say=t=>{$('msg').textContent=t;clearTimeout(timer);if(t)timer=setTimeout(()=>$('msg').textContent='',5000)};
+const day=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–';
+const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const usd=v=>'$'+(+v||0).toFixed(2),who=m=>m.email||m.name||'Account '+m.id.slice(0,8);
+const planTag=p=>`<span class="tag ${esc(p)}">${esc(p)}</span>`;
+async function api(path,body){let token='';if(sb){const{data}=await sb.auth.getSession();token=data.session?data.session.access_token:''}
+ if(!token){try{token=(JSON.parse(localStorage.getItem('agentdesk:runner'))||{}).key||''}catch(e){}}
+ if(!token){location.replace('/login');throw new Error('Sign in first.')}
+ const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+token,'ngrok-skip-browser-warning':'1',...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ const j=await r.json().catch(()=>null);
+ if(!r.ok||!j){const e=new Error(j&&j.error||'The server did not answer. Is it running and up to date?');e.status=r.status;throw e}return j}
+async function load(){D=await api('/admin-api');shownAt=Date.now();$('gate').hidden=true;$('app').hidden=false;$('tools').hidden=false;render()}
+async function act(body,done){const buttons=document.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+ try{const r=await api('/admin-api',body);say(typeof done==='function'?done(r):done);await load();return true}catch(e){say(e.message);return false}finally{buttons.forEach(b=>b.disabled=false)}}
+
+const table=(heads,rows,empty)=>rows.length?`<div class="tw"><table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`:`<p class="mu">${empty}</p>`;
+function memberRows(){const q=find.toLowerCase();
+ const list=D.members.filter(m=>(filter==='all'||(filter==='banned'?m.banned:filter==='paying'?m.paidUntil>Date.now():m.plan===filter))&&(!q||[m.email,m.name,m.id,m.note].join(' ').toLowerCase().includes(q)));
+ return table(['Member','Plan','Paid until','Joined','Last sign-in','Sandboxes',''],list.slice(0,300).map(m=>`<tr><td>${esc(who(m))}${m.banned?' <span class="tag bad">banned</span>':''}${m.confirmed?'':' <span class="tag">unconfirmed</span>'}${m.note?'<br><small>'+esc(m.note.slice(0,60))+'</small>':''}</td>
+  <td>${planTag(m.plan)}${m.setPlan?' <small>set by you'+(m.setUntil?' until '+day(m.setUntil):'')+'</small>':''}</td><td>${m.paidUntil?day(m.paidUntil):'–'}</td><td>${day(m.joined)}</td><td>${day(m.lastSeen)}</td><td>${m.sandboxes}${m.live?' <small>('+m.live+' live)</small>':''}</td><td><button data-member="${esc(m.id)}">Manage</button></td></tr>`),'No members match.')+(list.length>300?`<p class="mu">Showing 300 of ${list.length}. Search to narrow it down.</p>`:'')}
+
+const VIEWS={
+ Overview(){const s=D.stats,soon=D.members.filter(m=>m.paidUntil>Date.now()&&m.paidUntil<Date.now()+7*864e5);
+  return`<div class="stats">${[['Members',s.members],['New, 7 days',s.new7],['Paying now',s.paying],['Revenue, 30 days',usd(s.revenue30)],['Revenue, total',usd(s.revenue)],['Banned',s.banned]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
+  <div class="card"><h2>Latest news</h2>${D.events.slice(0,15).map(e=>`<div class="ev"><div>${esc(e.title)}<br><small>${esc(e.body)}</small></div><small>${when(e.at)}</small></div>`).join('')||'<p class="mu">New sign-ups and payments show up here.</p>'}</div>
+  <div class="card"><h2>Ending within 7 days</h2>${table(['Member','Plan','Ends'],soon.map(m=>`<tr><td>${esc(who(m))}</td><td>${planTag(m.paidPlan)}</td><td>${day(m.paidUntil)}</td></tr>`),'Nobody.')}<p class="mu">PayPal subscriptions renew by themselves. Crypto payments do not.</p></div>`},
+ Members(){return`<div class="card"><div class="row" style="margin-bottom:10px"><input id="find" placeholder="Search email, name or note" value="${esc(find)}" style="flex:1;min-width:180px"><select id="filter">${[['all','Everyone'],['paying','Paying'],['free','Free'],['plus','Plus'],['max','Max'],['banned','Banned']].map(o=>`<option value="${o[0]}"${filter===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button id="csv">Download CSV</button></div><div id="rows">${memberRows()}</div></div>`},
+ 'Discount codes'(){return`<form class="card" id="codef"><h2 id="ch">New code</h2><div class="form">
+   <label>Code<input name="code" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_\\-]+" autocomplete="off"></label>
+   <label>Discount %<input name="percent" type="number" min="0" max="90" required value="10"></label>
+   <label>Max uses (0 = no limit)<input name="maxUses" type="number" min="0" value="0"></label>
+   <label>Last day (optional)<input name="expires" type="date"></label>
+   <label>Affiliate (optional)<input name="affiliate" maxlength="40"></label>
+   <label>Commission %<input name="commission" type="number" min="0" max="100" value="0"></label></div>
+   <div class="row end"><button type="button" id="rand">Random code</button><button type="reset">Clear</button><button class="p">Save code</button></div></form>
+  <div class="card">${D.codesError?`<p class="warn">${esc(D.codesError)}</p>`:table(['Code','Discount','Used','Revenue','Ends','Affiliate','',''],D.codes.map(c=>`<tr><td><b>${esc(c.code)}</b>${c.off?' <span class="tag bad">off</span>':c.expires&&c.expires<Date.now()?' <span class="tag bad">ended</span>':''}</td><td>${c.percent}%</td><td>${c.uses}${c.maxUses?' / '+c.maxUses:''}</td><td>${usd(c.revenue)}</td><td>${day(c.expires)}</td><td>${c.affiliate?esc(c.affiliate)+' ('+c.commission+'%)':'–'}</td>
+   <td><button data-edit="${esc(c.code)}">Edit</button> <button data-toggle="${esc(c.code)}">${c.off?'Switch on':'Switch off'}</button></td><td><button class="d" data-del="${esc(c.code)}">Delete</button></td></tr>`),'No codes yet.')}</div>`},
+ Payments(){return`<div class="card">${table(['When','Member','Plan','Amount','Method','Code','Paid until'],D.payments.map(p=>`<tr><td>${when(p.at)}</td><td>${esc(p.email)}</td><td>${planTag(p.plan)} <small>${esc(p.bill)}</small></td><td>${usd(p.usd)}</td><td>${esc(p.method)}${p.status?' <small>'+esc(p.status.toLowerCase())+'</small>':''}</td><td>${esc(p.code)||'–'}</td><td>${day(p.until)}</td></tr>`),'No payments yet.')}<p class="mu">A PayPal subscription is one line, however often it has renewed, so the revenue figures count its first payment only.</p></div>`},
+ Affiliates(){return`<div class="card">${table(['Affiliate','Sales','Revenue','Earned','Paid out','Owed',''],D.affiliates.map(a=>`<tr><td><b>${esc(a.affiliate)}</b></td><td>${a.sales}</td><td>${usd(a.revenue)}</td><td>${usd(a.earned)}</td><td>${usd(a.paid)}</td><td>${usd(a.owed)}</td><td>${a.owed>0?`<button data-pay="${esc(a.affiliate)}">Mark as paid</button>`:''}</td></tr>`),'Give a code an affiliate name to see what they earn.')}<p class="mu">You send the money yourself. This only keeps count.</p></div>`},
+ Announce(){return`<form class="card" id="annf"><h2>Send a notification to members</h2><p class="mu">Reaches members who turned notifications on: ${D.reach} right now.</p>
+  <div class="form" style="grid-template-columns:1fr"><label>To<select name="to"><option value="all">All members</option><option value="paying">Paying members</option><option value="free">Members not paying</option></select></label><label>Title<input name="title" maxlength="60" required></label><label>Message<textarea name="body" maxlength="180" rows="3" required></textarea></label></div><div class="row end"><button class="p">Send</button></div></form>`},
+ Activity(){return`<div class="card"><h2>What you changed</h2>${D.log.map(l=>`<div class="ev"><div>${esc(l.text)}</div><small>${when(l.at)}</small></div>`).join('')||'<p class="mu">Nothing yet.</p>'}</div>`}};
+
+function render(){
+ $('nav').innerHTML=Object.keys(VIEWS).map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
+ const w=[];if(D.broken)w.push('owner-data.json is damaged. Restore it on the server.');
+ if(D.source==='none')w.push('Email addresses and new sign-ups are limited: add AUTH_SUPABASE_SECRET_KEY to .env on your server.');
+ if(D.source==='error')w.push('The member list could not be read from Supabase ('+D.sourceError+').');
+ if(!D.devices)w.push('No device gets your notifications yet. Press "Turn on notifications".');
+ $('warn').innerHTML=w.map(t=>`<div class="card warn">${esc(t)}</div>`).join('');
+ $('view').innerHTML=VIEWS[tab]()}
+
+/* ---- one member ---- */
+function manage(id){const m=D.members.find(x=>x.id===id);if(!m)return;const d=$('dlg'),subbed=D.payments.some(p=>p.user===id&&p.method==='PayPal'&&p.status==='ACTIVE');
+ d.innerHTML=`<h2>${esc(who(m))}</h2><p class="mu">${esc(m.id)}<br>Plan now: ${esc(m.plan)}${m.paidUntil?' · paid '+esc(m.paidPlan)+' until '+day(m.paidUntil):''}${m.banned?' · banned'+(m.reason?': '+esc(m.reason):''):''}</p>
+ <div class="form"><label>Plan<select id="mplan">${[['auto','Automatic (what they paid for)'],['free','Free'],['plus','Plus'],['max','Max']].map(o=>`<option value="${o[0]}"${(m.setPlan||'auto')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label><label>For how many days (empty = no end)<input id="mdays" type="number" min="0" max="3650"></label></div>
+ ${subbed?'<label class="chk"><input type="checkbox" id="mpp">Also stop their PayPal subscription (no more charges)</label>':''}
+ <div class="row end"><button class="p" id="msave">Save plan</button></div><hr>
+ <label>Private note<textarea id="mnote" rows="2" maxlength="500">${esc(m.note)}</textarea></label><div class="row end"><button id="mnsave">Save note</button></div><hr>
+ ${m.banned?'<p class="mu">Banned members can only stop their bots and withdraw.</p>':`<label>Reason for a ban (only you see it)<input id="mreason" maxlength="200"></label><label class="chk"><input type="checkbox" id="msell">Also sell their open positions now</label><p class="mu">A ban stops new buys. They can still stop their bot and withdraw their own money.</p>`}
+ <div class="row end"><button id="mclose">Close</button><button class="d" id="mban">${m.banned?'Lift the ban':'Ban this member'}</button></div>`;
+ const base={id,label:who(m)},checked=i=>!!($(i)&&$(i).checked),done=async(body,text)=>{if(await act({...base,...body},text))d.close()};
+ $('mclose').onclick=()=>d.close();
+ $('msave').onclick=()=>done({action:'plan',plan:$('mplan').value,days:$('mdays').value,cancelPaypal:checked('mpp')},'Plan saved.');
+ $('mnsave').onclick=()=>done({action:'note',note:$('mnote').value},'Note saved.');
+ $('mban').onclick=()=>{if(m.banned)return done({action:'unban'},'Ban lifted.');
+  if(confirm('Ban '+who(m)+'?'))done({action:'ban',reason:$('mreason').value,sell:checked('msell'),cancelPaypal:checked('mpp')},'Member banned.')};
+ d.showModal()}
+
+function csv(){const cell=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+ const rows=[['id','email','name','plan','paid until','joined','last sign-in','banned','note'],...D.members.map(m=>[m.id,m.email,m.name,m.plan,m.paidUntil?new Date(m.paidUntil).toISOString():'',m.joined?new Date(m.joined).toISOString():'',m.lastSeen?new Date(m.lastSeen).toISOString():'',m.banned?'yes':'',m.note])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download='members.csv';a.click();URL.revokeObjectURL(a.href)}
+
+/* ---- discount codes ---- an end date counts to the end of that day */
+const endOf=v=>v?new Date(v+'T23:59:59').getTime():0,localDate=t=>{const d=new Date(t);return t?new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10):''};
+let editing='';
+const codeBody=c=>({action:'code-save',code:c.code,percent:c.percent,maxUses:c.maxUses,expires:c.expires,affiliate:c.affiliate,commission:c.commission,off:c.off});
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;const x=b.dataset;
+ if(x.tab){tab=x.tab;editing='';render()}
+ else if(x.member)manage(x.member);
+ else if(b.id==='csv')csv();
+ else if(b.id==='rand'){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';$('codef').elements.code.value=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>a[n%a.length]).join('')}
+ else if(x.edit){const c=D.codes.find(k=>k.code===x.edit),f=$('codef').elements;editing=c.code;for(const k of['code','percent','maxUses','affiliate','commission'])f[k].value=c[k];f.expires.value=localDate(c.expires);f.code.readOnly=true;$('ch').textContent='Edit '+c.code;scrollTo(0,0)}
+ else if(x.toggle){const c=D.codes.find(k=>k.code===x.toggle);act({...codeBody(c),off:!c.off},c.off?'Code switched on.':'Code switched off.')}
+ else if(x.del){if(confirm('Delete code '+x.del+'?'))act({action:'code-delete',code:x.del},'Code deleted.')}
+ else if(x.pay){const a=D.affiliates.find(k=>k.affiliate===x.pay),v=prompt('Amount in dollars you paid to '+x.pay,a.owed.toFixed(2));if(v)act({action:'payout',affiliate:x.pay,usd:v},'Payout noted.')}});
+document.addEventListener('reset',e=>{if(e.target.id==='codef'){editing='';e.target.elements.code.readOnly=false;$('ch').textContent='New code'}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.elements;
+ if(e.target.id==='codef'){const old=D.codes.find(k=>k.code===editing);
+  if(await act({action:'code-save',create:!editing,code:f.code.value,percent:f.percent.value,maxUses:f.maxUses.value,expires:endOf(f.expires.value),affiliate:f.affiliate.value,commission:f.commission.value,off:!!(old&&old.off)},'Code saved.'))editing=''}
+ else if(e.target.id==='annf'){if(confirm('Send this notification?'))act({action:'announce',to:f.to.value,title:f.title.value,body:f.body.value},r=>'Sent to '+r.sent+' member'+(r.sent===1?'':'s')+'.')}});
+document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;$('rows').innerHTML=memberRows()}else if(e.target.id==='filter'){filter=e.target.value;$('rows').innerHTML=memberRows()}});
+$('reload').onclick=()=>load().then(()=>say('Up to date.'),e=>say(e.message));
+
+/* ---- notifications on this device ---- */
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+$('notify').onclick=async()=>{try{
+ if(!('serviceWorker'in navigator&&'PushManager'in window))throw new Error('This browser cannot do notifications. On an iPhone, add the page to your home screen first.');
+ if(await Notification.requestPermission()!=='granted')throw new Error('Notifications are blocked for this site in your browser.');
+ await navigator.serviceWorker.register('/sw.js');const reg=await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();const s=await api('/push',{action:'status',sub:sub&&sub.toJSON()});
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(s.key)});
+ /* a device that already gets trade messages keeps its own choice */
+ if(s.on)await api('/push',{action:'test',sub:sub.toJSON()});else await api('/push',{action:'on',realOnly:true,sub:sub.toJSON()});
+ await load();say('Notifications are on for this device.')}catch(e){say(e.message)}};
+
+/* fresh figures once a minute, but never over something you are typing */
+setInterval(()=>{if(D&&!document.hidden&&!$('dlg').open&&tab!=='Announce'&&tab!=='Discount codes'&&!(document.activeElement&&document.activeElement.id==='find')&&Date.now()-shownAt>55000)load().catch(()=>{})},60000);
+load().catch(e=>{$('gate').textContent=e.status===404?'This page is only for the owner account. Sign in with that account, and make sure your server is up to date.':e.message});
+</script>
+</body>
+</html>

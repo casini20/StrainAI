@@ -63,6 +63,8 @@ function create(dir,env=process.env){
    subs=subs.filter(x=>x.endpoint!==one.endpoint);subs.push(one);const own=subs.filter(x=>(x.user||'')===user);if(own.length>MAXSUBS){const old=new Set(own.slice(0,-MAXSUBS));subs=subs.filter(x=>!old.has(x))}save()},
   remove(endpoint,user=''){const n=subs.length;subs=subs.filter(x=>x.endpoint!==endpoint||(x.user||'')!==user);if(subs.length!==n)save()},
   send,
+  /* the accounts (not the owner) that have a device with notifications on */
+  users:()=>[...new Set(subs.map(s=>s.user||'').filter(Boolean))],
   notify(msg,user=''){if(subs.length)send(msg,undefined,user).catch(e=>console.error('push:',e.message))}}}
 
 module.exports={create,encrypt};

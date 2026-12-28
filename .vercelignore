@@ -13,4 +13,5 @@ strategy.js
 shadow.js
 test
 accounts.js
+admin.js
 supabase

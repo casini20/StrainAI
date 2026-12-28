@@ -19,7 +19,7 @@ function fromSupabase(env,fetchFn){
   for(const p of plans){const max=Math.min(20,Math.max(1,p.max_sandboxes|0));P[p.name]={max,live:Math.min(max,p.max_live>0?p.max_live|0:p.name==='max'?max:1),practice:p.practice===true,real:p.real===true}}
   if(!P.free)throw new Error('the plans table has no "free" row');return{plans:P,users:new Map(users.map(u=>[u.user_id,u.plan]))}}}
 /* paid(id): {plan} for an account with a running paid period, else null (billing.js) */
-function create(dir,env=process.env,fetchFn=fetch,paid=()=>null){
+function create(dir,env=process.env,fetchFn=fetch,paid=()=>null,override=()=>null){
  const PF=path.join(dir,'plans.json'),AF=path.join(dir,'accounts.json');
  const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),read=fromSupabase(env,fetchFn);
  let plans={},seen=-1,remote=null,warned='';
@@ -27,8 +27,9 @@ function create(dir,env=process.env,fetchFn=fetch,paid=()=>null){
  let first=refresh();if(read)setInterval(refresh,30000).unref();
  /* true once the plans are known; while they are not, it tries again */
  async function ready(){if(!read)return true;await first;if(!remote)await(first=refresh());return!!remote}
- /* the plan set by hand, or the one paid for when that is bigger */
- function planOf(id){const own=setPlan(id),p=paid(id);if(!p)return own;
+ /* a plan set on the owner page wins. Otherwise the plan set by hand, or the one paid for when that is bigger */
+ function planOf(id){const fixed=override(id);if(fixed){const all=read&&remote?remote.plans:PLANS,name=has(all,fixed)?fixed:'free';return{name,...all[name]}}
+  const own=setPlan(id),p=paid(id);if(!p)return own;
   const all=read&&remote?remote.plans:PLANS,bought=has(all,p.plan)?all[p.plan]:PLANS[p.plan];
   return bought&&bought.max>own.max?{name:p.plan,...bought}:own}
  function setPlan(id){

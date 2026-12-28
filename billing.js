@@ -35,7 +35,7 @@ const VALID={
 const amountText=(units,dec)=>(units/10**dec).toFixed(dec).replace(/\.?0+$/,'');
 /* wallets: {sol,btc,eth} addresses. rate(symbol): US dollars for 1 of it. chain(): {signatures, transaction, accountsOf} on Solana */
 /* paypal: {clientId,secret,sandbox} */
-function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now}={}){
+function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now,onPaid=()=>{}}={}){
  const FILE=path.join(dir,'trader-billing.json'),CODES=path.join(dir,'codes.json');
  const to={};for(const k of Object.keys(VALID)){const t=String(wallets[k]||'').trim(),v=VALID[k](t);if(v)to[k]=v;else if(t)console.error(`crypto payments: the ${k.toUpperCase()} address is not valid, so it is off`)}
  let book={orders:{},payments:[],subs:{}},broken=false;
@@ -53,7 +53,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   const n=Number(count);if(!COUNTS[bill].includes(n))fail(400,'Choose how long.');
   const base=priceFor(plan,bill,n),code=String(text||'').trim().toUpperCase().slice(0,30);if(!code)return{usd:base,base,percent:0,code:''};
   const bad=(tries.get(user)||[]).filter(t=>t>now()-3600e3);if(bad.length>=10)fail(429,'Too many wrong codes. Try again in an hour.');
-  const all=allCodes(),c=own(all,code)?all[code]:null;
+  const all=allCodes(),found=own(all,code)?all[code]:null,c=found&&!found.off&&!(found.expires>0&&found.expires<=now())?found:null;
   const used=c&&book.payments.filter(p=>p.code===code).length+Object.values(book.subs).filter(s=>s.code===code&&(s.until>0||s.user!==user&&s.at>now()-QUOTE_MS)).length+Object.values(book.orders).filter(o=>o.code===code&&o.user!==user&&o.expires>now()).length;
   if(!c||c.maxUses>0&&used>=c.maxUses){tries.set(user,[...bad,now()]);fail(404,'That code does not work.')}
   const percent=Math.min(90,Math.max(0,Number(c.percent)||0));
@@ -117,8 +117,10 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
    const code=o.code&&own(allCodes(),o.code)?allCodes()[o.code]:null;
    const p={order:id,user,plan:o.plan,bill:o.bill,count:o.count||1,coin:o.coin,amount:amountText(o.units,c.dec),usd:o.usd,ref:t.ref,at:now(),until:from+DAYS[o.bill]*(o.count||1)*DAY,
     ...(o.code?{code:o.code}:{}),...(code&&code.affiliate?{affiliate:code.affiliate,commissionUsd:Math.round(o.usd*(Number(code.commission)||0))/100}:{})};
-   book.payments.push(p);delete book.orders[id];save();return done(p)}
+   book.payments.push(p);delete book.orders[id];save();tell({...p,method:p.coin.toUpperCase()});return done(p)}
   return{paid:false,seen:waiting,expired:!waiting&&now()>o.expires+c.late}}
+ /* a problem while telling the owner never gets in the way of a payment */
+ const tell=p=>{try{onPaid(p)}catch(e){console.error('owner notification:',e.message)}};
  /* payments are also found while nobody has the page open */
  let sweeping=false;
  async function sweep(){if(sweeping)return;sweeping=true;
@@ -139,9 +141,10 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
  /* reads one subscription and writes down how long it is paid for. A cancelled or failed one keeps the time it had. */
  async function refresh(id){const s=book.subs[id],j=await pp('/v1/billing/subscriptions/'+id),info=j.billing_info||{};
   const paid=!!info.last_payment||(info.cycle_executions||[]).some(c=>c.tenure_type==='TRIAL'&&c.cycles_completed>0);
-  const first=!(s.until>0);s.status=String(j.status);s.checked=now();
+  const first=!(s.until>0),before=s.until;s.status=String(j.status);s.checked=now();
   if(j.status==='ACTIVE'&&paid&&!info.failed_payments_count){const next=Date.parse(info.next_billing_time)||now()+DAYS[s.bill]*DAY;s.until=Math.max(s.until,next+GRACE)}
   save();
+  if(s.until>before+DAY)tell({...s,usd:s.usd!=null?s.usd:PRICES[s.plan][s.bill],method:'PayPal',ref:id+'-'+s.until,renewal:!first});
   /* a new plan replaces the old one, or PayPal would keep charging for both */
   if(first&&s.until>0)for(const[k,x]of Object.entries(book.subs))if(k!==id&&x.user===s.user&&x.status==='ACTIVE'){try{await pp(`/v1/billing/subscriptions/${k}/cancel`,{reason:'Replaced by a new plan'});x.status='CANCELLED';save()}catch(e){console.error('could not cancel the old PayPal subscription',k,e.message)}}}
  /* q: what quote() said. An affiliate earns on the lowered price. */
@@ -180,5 +183,14 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
  function newlyEnded(){const out=[];for(const user of new Set([...book.payments,...Object.values(book.subs)].map(p=>p.user))){const e=ended(user);
    if(e&&(book.told||{})[user]!==e.at){(book.told=book.told||{})[user]=e.at;out.push({user,...e})}}
   if(out.length)save();return out}
- return{ended,newlyEnded,coins,quote,order,check,paypalOn,start,subscribe,sweep,active}}
+ /* for the owner page: every payment, and every PayPal subscription that was ever paid */
+ const history=()=>[...book.payments.map(p=>({user:p.user,plan:p.plan,bill:p.bill,usd:p.usd,at:p.at,until:p.until,method:p.coin.toUpperCase(),ref:p.ref,code:p.code||'',affiliate:p.affiliate||'',commissionUsd:p.commissionUsd||0,status:''})),
+  ...Object.entries(book.subs).filter(([,s])=>s.until>0).map(([id,s])=>({user:s.user,plan:s.plan,bill:s.bill,usd:s.usd!=null?s.usd:PRICES[s.plan][s.bill],at:s.at,until:s.until,method:'PayPal',ref:id,code:s.code||'',affiliate:s.affiliate||'',commissionUsd:s.commissionUsd||0,status:s.status}))];
+ const users=()=>[...new Set([...book.payments,...Object.values(book.subs)].map(p=>p.user))];
+ /* stops PayPal from charging this account again; the time already paid for stays. Gives how many were stopped. */
+ async function cancel(user){const mine=Object.entries(book.subs).filter(([,s])=>s.user===user&&s.status==='ACTIVE');
+  if(mine.length&&!PP)throw new Error('PayPal is not set up on this server');
+  for(const[id,s]of mine){await pp(`/v1/billing/subscriptions/${id}/cancel`,{reason:'Cancelled by StrainAI'});s.status='CANCELLED';save()}
+  return mine.length}
+ return{history,users,cancel,ended,newlyEnded,coins,quote,order,check,paypalOn,start,subscribe,sweep,active}}
 module.exports={billing,PRICES,COINS};

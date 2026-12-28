@@ -27,15 +27,36 @@ const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
    for the owner, otherwise the account id. The owner signs in with that account. */
-const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname,process.env,fetch,id=>bills.active(id)),USER_MAXS=20;
+const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname,process.env,fetch,id=>bills.active(id),id=>admin.planSet(id)),USER_MAXS=20;
+/* the owner's dashboard: bans, plans, codes, members and notifications about them */
+const admin=require('./admin.js').create(__dirname,{push,ownerId:OWNER,known:()=>[...new Set([...sbs.map(x=>x.user),...bills.users()])]});
 /* paying for a plan with crypto. SOL, USDC and USDT go to PLAN_WALLET (or the wallet that gets the preset fees),
    bitcoin to PLAN_WALLET_BTC and ether to PLAN_WALLET_ETH. A coin without an address is not offered. */
-const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),
+const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),onPaid:p=>admin.paid(p),
  paypal:{clientId:(process.env.PAYPAL_CLIENT_ID||'').trim(),secret:(process.env.PAYPAL_CLIENT_SECRET||'').trim(),sandbox:process.env.PAYPAL_ENV==='sandbox'},
  rate:async coin=>{const r=await fetch(`https://api.coinbase.com/v2/exchange-rates?currency=${coin}`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('no rate');return Number((await r.json()).data.rates.USD)}});
 /* a paid plan that just ran out: tell the owner's devices, unless a plan set by hand is still on */
 function planEnds(){for(const e of bills.newlyEnded()){if(accounts.planOf(e.user).name!=='free')continue;const n=e.plan==='max'?'Max':'Plus';
   push.notify({title:`Your ${n} plan has ended`,body:'Your account is on Free now. Renew to get your sandboxes back.',tag:'plan-ended',real:true},e.user)}}
+/* what the owner page does. The caller has been checked: only the owner gets here. */
+async function adminView(){await accounts.ready();return admin.view({planOf:id=>accounts.planOf(id).name,paidFor:id=>bills.active(id),book:bills.history(),
+ sandboxes:id=>{const all=mine(id);return{count:all.length,live:all.filter(x=>x.real).length}}})}
+async function adminAction(b){const a=String(b.action||''),id=String(b.id||'');
+ if(a==='code-save')admin.saveCode(b);
+ else if(a==='code-delete')admin.deleteCode(b);
+ else if(a==='payout')admin.payout(b);
+ else if(['ban','unban','plan','note'].includes(a)){admin.change(b);
+  /* a ban stops new buys at once; open positions keep their exit rules unless you ask to sell them */
+  if(a==='ban'&&b.sell===true)for(const x of mine(id))setMode(x,'stopped');
+  if((a==='ban'||a==='plan')&&b.cancelPaypal===true){try{const n=await bills.cancel(id);if(n)admin.log(`Cancelled ${n} PayPal subscription${n>1?'s':''}`)}
+   catch(e){console.error('cancel PayPal:',e.message);throw{code:502,msg:'The change is saved, but PayPal could not cancel the subscription. Cancel it in PayPal.'}}}}
+ else if(a==='announce'){const title=plain(b.title,60),text=plain(b.body,180);if(!title||!text)throw{code:400,msg:'Write a title and a message.'};
+  const to=push.users().filter(u=>!admin.banned(u)&&(b.to==='all'||(b.to==='paying')===!!bills.active(u)));
+  for(const u of to)push.notify({title,body:text,tag:'news',real:true},u);admin.log(`Announcement to ${to.length} member${to.length===1?'':'s'}: ${title}`);return{ok:true,sent:to.length}}
+ else throw{code:400,msg:'Unknown action.'};
+ return{ok:true}}
+const watchMembers=()=>admin.watch().catch(e=>console.error('member watch:',e.message));
+setTimeout(watchMembers,5000).unref();setInterval(watchMembers,120000).unref();
 setInterval(()=>bills.sweep().then(planEnds).catch(e=>console.error('plan payments:',e.message)),60000).unref();
 async function billingAction(b,user){if(!user)throw{code:400,msg:'Sign in with your own account to buy a plan.'};
  try{if(b.action==='order')return await bills.order(user,String(b.plan),String(b.bill),String(b.coin||'sol'),b.code,b.count||1);
@@ -80,7 +101,7 @@ function holdWallet(x){if(!x.user)return;x.wk=newKey(x);if(x.wk===x.user)for(con
 function locked(x){if(!x.user)return false;const p=accounts.planOf(x.user),all=mine(x.user),order=p.practice?all:[...all.filter(y=>y.real),...all.filter(y=>!y.real)];return order.indexOf(x)>=p.max}
 const LOCKED='This sandbox is locked. Renew your plan to use it again.',unlocked=x=>{if(locked(x))throw{code:403,msg:LOCKED};return x};
 /* may this sandbox buy? The owner's always. Others: not locked, and the plan's kind of money. */
-function allowed(x){if(!x.user)return true;const p=accounts.planOf(x.user);return!locked(x)&&(x.real?userReal()&&p.real&&mine(x.user).filter(y=>y.real&&!locked(y)).indexOf(x)<p.live:p.practice)}
+function allowed(x){if(!x.user)return true;if(admin.banned(x.user))return false;const p=accounts.planOf(x.user);return!locked(x)&&(x.real?userReal()&&p.real&&mine(x.user).filter(y=>y.real&&!locked(y)).indexOf(x)<p.live:p.practice)}
 const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]:mine(user).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
 const realSlot=x=>x.user?'r'+x.id:'real',slotOf=x=>x.real?realSlot(x):x.id;
 /* the owner's bot wallet: with a Privy app set up it is a Privy wallet (made the first time, kept in accounts.json), not the
@@ -394,7 +415,7 @@ function onboard(user,b){const x=user&&mine(user)[0];if(!x||!x.fresh)throw{code:
  if(!Object.prototype.hasOwnProperty.call(RISK,b.risk))throw{code:400,msg:'Choose a risk level.'};
  const name=cleanName(b.name);if(name)x.name=name;x.cfg={...D};setRules(x,{cfg:{...x.cfg,...RISK[b.risk]}});x.auto=false;delete x.fresh;persist();return{ok:true,...onboardView(user)}}
 /* a new account starts with one practice sandbox */
-function welcome(user){if(!user||mine(user).length)return;let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
+function welcome(user){if(!user||mine(user).length)return;admin.joinedHere(user);let id;do{id='p'+crypto.randomBytes(3).toString('hex')}while(sbOf(id));
  const real=!accounts.planOf(user).practice;
  const x={id,user,fresh:true,name:'Sandbox 1',real,start:propStart(),cfg:{...D},off:[],mode:real?'paused':'running',auto:!real,autoAt:0,autoN:0,set:''};sbs.push(x);shareRules(x,'you');persist();console.log('new account: sandbox',id);startTrader(x)}
 let page=null;
@@ -403,7 +424,7 @@ const server=http.createServer(async(req,res)=>{try{
  if((path==='/'||path==='/dashboard')&&req.method==='GET'){if(!fs.existsSync(PAGE))return send(res,200,{runner:'ok'});const m=fs.statSync(PAGE).mtimeMs;if(!page||page.m!==m)page={m,raw:fs.readFileSync(PAGE),gz:null};const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};let out=page.raw;
   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){out=page.gz=page.gz||zlib.gzipSync(page.raw);head['Content-Encoding']='gzip'}res.writeHead(200,head);return res.end(out)}
  /* the public landing page */
- if((/^\/(welcome|start|login|profile|upgrade|checkout)\/?$/.test(path)||/^\/checkout\/(plus|max)-(monthly|yearly)$/.test(path))&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
+ if((/^\/(welcome|start|login|profile|upgrade|checkout|owner)\/?$/.test(path)||/^\/checkout\/(plus|max)-(monthly|yearly)$/.test(path))&&req.method==='GET'){const f=here('public/'+path.split('/')[1]+'/index.html');if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});return res.end(fs.readFileSync(f))}
  if(path==='/server'&&req.method==='GET')return send(res,200,{server:true,push:true,accounts:!!OWNER});
  if(FILES[path]&&req.method==='GET'){const f=here('public'+path);if(!fs.existsSync(f))return send(res,404,{error:'Not found.'});
@@ -411,8 +432,15 @@ const server=http.createServer(async(req,res)=>{try{
  /* the dashboard's data requests (public, read only) */
  if(path.startsWith('/api/')&&req.method==='GET'){const r=await feeds(req.url);return send(res,r.status,r.body)}
  const user=await userOf(req);if(user===null)return send(res,401,{error:OWNER?'Sign in again.':'Wrong key.'});
+ /* to anyone but the owner this address does not exist */
+ if(path==='/admin-api'){if(user!=='')return send(res,404,{error:'Not found.'});
+  if(req.method==='GET')return send(res,200,await adminView(),req);
+  if(req.method==='POST')return send(res,200,await adminAction(await body(req)))}
+ /* a banned account can look, stop its bots and take its money out, nothing else */
+ const banned=admin.banned(user),BANNED='This account is suspended. You can still stop your bot and withdraw your money.';
+ if(banned&&req.method==='POST'&&!['/withdraw','/mode','/push'].includes(path))throw{code:403,msg:BANNED};
  if(user&&!await accounts.ready())return send(res,503,{error:'Plans cannot be read right now. Try again in a minute.'});
- welcome(user);
+ if(!banned)welcome(user);
  const q=new URLSearchParams(req.url.split('?')[1]||'');
 if(path==='/billing'&&req.method==='GET'){if(q.get('order'))return send(res,200,await billingAction({order:q.get('order')},user));const p=user&&bills.active(user);return send(res,200,{coins:bills.coins(),paypal:bills.paypalOn(),account:!!user,plan:user?accounts.planOf(user).name:'',until:p?p.until:0})}
  if(path==='/onboard'&&req.method==='GET')return send(res,200,onboardView(user));
@@ -429,7 +457,7 @@ if(path==='/billing'&&req.method==='GET'){if(q.get('order'))return send(res,200,
   if(path==='/billing')return send(res,200,await billingAction(b,user));
   if(path==='/onboard')return send(res,200,onboard(user,b));
   if(path==='/settings'){setRules(unlocked(getSb(b.sb,user)),b);return send(res,200,{ok:true})}
-  if(path==='/mode'){const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
+  if(path==='/mode'){if(banned&&b.mode==='running')throw{code:403,msg:BANNED};const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
   if(path==='/deposit')return send(res,200,await deposit(user,b));
   if(path==='/withdraw')return send(res,200,await withdraw(user,b));
   if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
