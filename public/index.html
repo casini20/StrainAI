@@ -698,6 +698,15 @@ div.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16p
 .vw{border-radius:8px}.vw button{border-radius:6px!important}
 #planend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #5a2a2a;background:#140b0b;border-radius:12px;padding:14px 16px;margin-bottom:14px}#planend[hidden]{display:none}#planend div{flex:1;min-width:200px}#planend b{display:block}#planend span{font-size:13px;color:#999}#planend a{background:#3ddc97;color:#000;border-radius:8px;padding:8px 14px;font-weight:600;text-decoration:none}#planend button{background:none;border:0;color:#888;font:inherit;cursor:pointer}
 </style>
+<style>/* P&L and profit sit in the middle of their card */
+@media(min-width:641px){body .opn .thead,body .opn .row{grid-template-columns:minmax(0,1fr) 60px auto 60px minmax(0,1fr)}
+body .opn .thead>:nth-child(2),body .opn .row>:nth-child(2){justify-self:center}
+body .opn .thead>:nth-child(3),body .opn .row>:nth-child(3){grid-column:3;text-align:center;white-space:nowrap}
+body .opn .thead>:nth-child(4),body .opn .row>:nth-child(4){grid-column:4/6;text-align:right}}
+body .trd .rt{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+body .trd .rt>b.big{grid-column:2;grid-row:1;text-align:center}
+body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
+</style>
 </head>
 <body>
 <header class="sec top">
