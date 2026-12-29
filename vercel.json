@@ -9,6 +9,7 @@
     { "source": "/wallets", "destination": "https://dental-finch-pouring.ngrok-free.dev/wallets" },
     { "source": "/journal", "destination": "https://dental-finch-pouring.ngrok-free.dev/journal" },
     { "source": "/journal/:path*", "destination": "https://dental-finch-pouring.ngrok-free.dev/journal/:path*" },
+    { "source": "/presets", "destination": "https://dental-finch-pouring.ngrok-free.dev/presets" },
     { "source": "/rulesets", "destination": "https://dental-finch-pouring.ngrok-free.dev/rulesets" },
     { "source": "/settings", "destination": "https://dental-finch-pouring.ngrok-free.dev/settings" },
     { "source": "/mode", "destination": "https://dental-finch-pouring.ngrok-free.dev/mode" },

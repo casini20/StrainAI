@@ -2239,20 +2239,22 @@ function buy(id){A.plan=id;if(!preview)try{localStorage.setItem('strainai:start2
 async function finish(skipped){
  if(preview)return close();
  busy=true;err='';paint();
- try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();try{localStorage.removeItem('strainai:start2')}catch(e){}
+ try{await SERVER.call('/onboard',{name:A.name,risk:A.risk});wear();
+  /* a rule set picked from the library on /start replaces the rules of the risk level */
+  if(A.preset)await SERVER.call('/rulesets',{action:'apply',id:A.preset.id}).catch(e=>console.warn('preset not applied:',e.message));try{localStorage.removeItem('strainai:start2')}catch(e){}
   /* a free account's first sandbox is made for real money, so picking practice after paying switches it */
   if(!skipped&&info.practice&&(A.mode==='practice'||info.realOpen))await SERVER.call('/wallets',{to:A.mode==='real'?'real':'prop'});
   location.reload()}
  catch(e){busy=false;err=e.message||'Something went wrong. Try again.';if(el)paint()}}
-function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.style='original';A.mix={};A.mode='';A.plan='plus';A.bill='yearly';
+function show(view,demo){info=view;preview=demo;step=0;shown=-1;A.name='';A.style='original';A.mix={};A.mode='';A.preset=null;A.plan='plus';A.bill='yearly';
  /* what was already chosen on /start or before the checkout: go on after the risk step */
- if(!demo)try{const s=JSON.parse(localStorage.getItem('strainai:start2'));if(s&&STYLES.some(x=>x[0]===s.style)&&RISKS.some(r=>r[0]===s.risk)){A.name=String(s.name||'').slice(0,20);A.style=s.style;A.mix=s.mix&&typeof s.mix==='object'?s.mix:roll();A.risk=s.risk;if(s.bill==='monthly')A.bill='monthly';step=2}}catch(e){}
+ if(!demo)try{const s=JSON.parse(localStorage.getItem('strainai:start2'));if(s&&STYLES.some(x=>x[0]===s.style)&&RISKS.some(r=>r[0]===s.risk)){A.name=String(s.name||'').slice(0,20);A.style=s.style;A.mix=s.mix&&typeof s.mix==='object'?s.mix:roll();A.risk=s.risk;A.preset=s.preset||null;if(s.bill==='monthly')A.bill='monthly';step=2}}catch(e){}
  el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Set up your account');document.body.appendChild(el);document.body.style.overflow='hidden';
  el.oninput=e=>{if(e.target.id==='obn')A.name=e.target.value};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
   if('skip'in d)return finish(true);
   if('back'in d){step--;err=''}else if('next'in d){if(step===names().length-1)return finish(false);if(kind()==='Plan'&&A.plan!=='free')return buy(A.plan);step++}
-  else if(d.bill)A.bill=d.bill;else if(d.style){A.style=d.style;if(d.style==='random')A.mix=roll()}else if(d.risk)A.risk=d.risk;else if(d.mode)A.mode=d.mode;else if(d.up)return buy(d.up);else if(d.plan)A.plan=d.plan;else return;
+  else if(d.bill)A.bill=d.bill;else if(d.style){A.style=d.style;if(d.style==='random')A.mix=roll()}else if(d.risk){A.risk=d.risk;A.preset=null}else if(d.mode)A.mode=d.mode;else if(d.up)return buy(d.up);else if(d.plan)A.plan=d.plan;else return;
   paint()};
  paint();anim=requestAnimationFrame(tick)}
 async function check(){const demo=location.hash==='#welcome';let v=null;

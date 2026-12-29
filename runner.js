@@ -428,6 +428,8 @@ const server=http.createServer(async(req,res)=>{try{
   res.writeHead(200,{'Content-Type':FILES[path],'Cache-Control':path==='/sw.js'?'no-cache':'public, max-age=86400'});return res.end(fs.readFileSync(f))}
  /* the dashboard's data requests (public, read only) */
  if(path.startsWith('/api/')&&req.method==='GET'){const r=await feeds(req.url);return send(res,r.status,r.body)}
+ /* the library as a visitor sees it before signing up: free presets only, names and replay numbers, never the rules */
+ if(path==='/presets'&&req.method==='GET'){const l=await libraryView('');return send(res,200,{coins:l.coins,presets:l.presets.filter(p=>!p.price).map(p=>({id:p.id,name:p.name,note:p.note||'',risk:p.risk||0,group:p.group,by:p.group==='community'?p.by:'',kept:p.stats.kept,win:p.stats.win,avg:p.stats.avg}))},req)}
  const user=await userOf(req);if(user===null)return send(res,401,{error:'Sign in again.'});
  /* to anyone but the owner this address does not exist */
  if(path==='/admin-api'){if(user!=='')return send(res,404,{error:'Not found.'});
