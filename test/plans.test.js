@@ -173,3 +173,11 @@ test('a sandbox can be archived, restored and deleted; an archived one is out of
  assert.equal((await call('owner','/sandboxes',{action:'remove',sb:id})).status,200);
  await wait(1100);assert.ok(!(await call('owner','/state')).body.arch.some(x=>x.id===id));
 });
+
+test('following the recommended preset is off by default, can be switched, and ends the other auto-pick',async()=>{
+ assert.equal((await call('owner','/rulesets')).body.rec.on,false);
+ assert.equal((await call('owner','/rulesets',{action:'follow',on:true})).status,200);
+ await wait(1100);const v=(await call('owner','/rulesets')).body;assert.equal(v.rec.on,true);assert.equal(v.auto.on,false);
+ assert.equal((await call('owner','/rulesets',{action:'follow',on:false})).status,200);
+ await wait(1100);assert.equal((await call('owner','/rulesets')).body.rec.on,false);
+});

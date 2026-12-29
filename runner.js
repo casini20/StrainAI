@@ -133,7 +133,7 @@ function persist(){try{fs.writeFileSync(FILE+'.tmp',JSON.stringify({v:4,sandboxe
 function restore(){if(!fs.existsSync(FILE))return;
  try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));
   if(Array.isArray(d.sandboxes)){
-   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,archived:x.archived===true||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set),wk:typeof x.wk==='string'?x.wk:''}));
+   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,archived:x.archived===true||undefined,rec:x.rec===true||undefined,recAt:Number(x.recAt)||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set),wk:typeof x.wk==='string'?x.wk:''}));
    if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){const seen=new Set();for(const x of ok){if(!x.user){if(x.wk!=='owner/'+x.id)x.wk='';if(x.real&&!x.wk){if(seen.has(''))x.wk='owner/'+x.id;else seen.add('')}}else{if(x.wk!==x.user&&x.wk!==x.user+'/'+x.id)x.wk='';
      if(x.real&&!x.wk){x.wk=seen.has(x.user)?x.user+'/'+x.id:x.user}if(x.wk===x.user){if(seen.has(x.user))x.wk=x.real?x.user+'/'+x.id:'';else seen.add(x.user)}}}sbs=ok}}
   else{ /* settings from before there were several sandboxes: the old wallets become sandboxes, only the one that was in use keeps running */
@@ -163,7 +163,7 @@ function setRules(x,b){if(!b.cfg||typeof b.cfg!=='object')throw{code:400,msg:'No
  const next={...x.cfg};
  for(const[k,[min,max]]of Object.entries(T.RANGE)){const v=b.cfg[k];if(v===undefined)continue;if(!num(v)||v<min||v>max)throw{code:400,msg:`${k} must be from ${min} to ${max}.`};next[k]=v}
  x.cfg=next;if(Array.isArray(b.off))x.off=b.off.filter(switchable);x.set='';
- shareRules(x,'you');persist()}
+ x.rec=false;shareRules(x,'you');persist()}
 function setMode(x,m){if(!MODES.includes(m))throw{code:400,msg:'Unknown mode.'};
  if(m==='running'&&!allowed(x))throw{code:403,msg:locked(x)?LOCKED:x.real&&!userReal()?NOT_OPEN:'Your plan does not include this sandbox.'};x.mode=m;persist();console.log(x.name,'is now',m)}
 async function resetBot(x,start){const r=R(x.id);if(x.real)throw{code:403,msg:'Real trading cannot be reset.'};
@@ -380,14 +380,14 @@ async function buyPreset(b,user){try{
  catch(e){if(e.code&&e.msg)throw e;console.error('preset purchase:',e.message);throw{code:502,msg:'Solana could not be reached. If you already paid, press "Finish purchase" in a minute.'}}}
 async function setsView(x){const r=await rankFor(x),pick=RS.autoPick(r);
  return{trades:r.trades,bought:r.real,followed:r.followed,follow:shadow&&!x.user?{...shadow.stats(),used:!x.real}:null,enough:r.enough,need:60,validated:r.validated?{ok:r.validated.ok,gain:sol4(r.validated.gain),test:r.validated.test,folds:r.validated.folds.map(f=>sol4(f.gain))}:null,exitsReplayed:r.exitsReplayed,
-  auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},set:x.set,
+  auto:{on:x.auto,at:x.autoAt,next:pick?pick.name:''},rec:{on:x.rec===true,at:x.recAt||0},set:x.set,
   labels:RS.LABEL,units:RS.UNIT,current:RS.pick(baseOf(x)),
   library:await libraryView(x.user),
   sets:r.sets.map(s=>({id:s.id,name:s.name,alias:s.alias,aliasId:s.aliasId,note:s.note,kind:s.kind,now:s.isNow,risk:s.risk,rules:s.rules,gw:sol4(s.gw),gl:sol4(s.gl),dd:sol4(s.dd),best:sol4(s.best),worst:sol4(s.worst),curve:s.curve.map(sol4),live:liveResult(x,s.rules),kept:s.kept,n:s.n,pnl:sol4(s.pnl),gain:sol4(s.gain),avg:sol4(s.avg),win:s.win,paths:s.paths,trust:s.trust,unmeasured:s.unmeasured.map(k=>RS.LABEL[k]),
    changes:s.changes.map(c=>({k:c.k,name:c.name,unit:c.unit,from:c.from,to:c.to}))}))}}
 async function setsAction(b,user){const x=getSb(b.sb,user);
  if(b.action==='apply'){const set=/^(g|m[0-9a-f]{10}$)/.test(String(b.id))?(await libraryView(user)).presets.filter(p=>p.rules).map(p=>({...p,isNow:RS.same(p.rules,baseOf(x))})).find(s=>s.id===String(b.id)):(await rankFor(x)).sets.find(s=>s.id===String(b.id));if(!set)throw{code:404,msg:'That rule set is not there any more. Open the list again.'};
-  if(set.isNow)throw{code:409,msg:'This sandbox already uses these rules.'};applySet(x,set,'rule set: '+set.name);return{ok:true}}
+  if(set.isNow)throw{code:409,msg:'This sandbox already uses these rules.'};x.rec=false;applySet(x,set,'rule set: '+set.name);return{ok:true}} /* a choice by hand ends following the recommendation */
  if(b.action==='save'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the rule set a name.'};const all=allSets();if(savedSets(user).length>=20)throw{code:400,msg:'You can save up to 20 rule sets. Delete one first.'};
   all.push({id:'s'+crypto.randomBytes(3).toString('hex'),user,name,rules:given(x,b.rules)});writeSaved(all);rankCache.clear();return{ok:true}}
  if(b.action==='delete'){const all=allSets(),hit=s=>s.id===String(b.id)&&(s.user||'')===user;if(!all.some(hit))throw{code:404,msg:'Not found.'};writeSaved(all.filter(s=>!hit(s)));rankCache.clear();return{ok:true}}
@@ -402,12 +402,25 @@ async function setsAction(b,user){const x=getSb(b.sb,user);
   return{ok:true}}
  if(b.action==='buy'||b.action==='confirm')return buyPreset(b,user);
  if(b.action==='measure'){await shared();return{ok:true,stats:library?LIB.measure(library.trades,given(x,b.rules)):null}}
- if(b.action==='auto'){x.auto=b.on===true;persist();return{ok:true,auto:x.auto}}
+ if(b.action==='auto'){x.auto=b.on===true;if(x.auto)x.rec=false;persist();return{ok:true,auto:x.auto}}
+ /* follow the recommended preset: switch now, then look again once a day */
+ if(b.action==='follow'){x.rec=b.on===true;if(x.rec){x.auto=false;x.recAt=0}persist();if(x.rec)await followRec(x);return{ok:true,on:x.rec}}
  throw{code:400,msg:'Unknown action.'}}
 /* every few minutes: a sandbox with auto-pick on moves to the best set, when the method is validated and the gain is clear.
    At most once a day per sandbox, and only after at least 25 more trades since the last look. */
+/* what a sandbox that follows the recommendation should use: the set validated on its own trades, else the shared preset
+   that did best on newer coins it had not seen. Never one without that proof. Same choice as the box on the sandbox page. */
+async function recommended(x){const r=await rankFor(x),own=RS.autoPick(r);if(own)return own;
+ return(await libraryView(x.user)).presets.filter(p=>p.rules&&!p.locked&&p.proven&&p.unseen&&p.stats&&p.stats.kept>=20).sort((a,b)=>b.unseen.avg-a.unseen.avg)[0]||null}
+const recTried=new Map();
+async function followRec(x){recTried.set(x.id,Date.now());const before=JSON.stringify(x.cfg),set=await recommended(x);
+ if(!set||!x.rec||!sbs.includes(x)||JSON.stringify(x.cfg)!==before||RS.same(set.rules,baseOf(x)))return false;
+ applySet(x,set,'auto-pick: recommended preset '+set.name);x.recAt=Date.now();persist();
+ push.notify({title:`${x.name}: rules changed`,body:`Auto-pick switched to the recommended preset "${set.name}"`,tag:'autopick-'+x.id,real:x.real},x.user);return true}
 let picking=false;
-async function autoPickAll(){if(picking)return;picking=true;try{for(const x of[...sbs]){try{if(!x.auto||!R(x.id).trader||R(x.id).switching)continue;const n=recsFor(x).length;
+async function autoPickAll(){if(picking)return;picking=true;try{for(const x of[...sbs]){try{if(x.rec&&!x.archived&&!locked(x)&&R(x.id).trader&&!R(x.id).switching){
+   if(Date.now()-(x.recAt||0)>=864e5&&Date.now()-(recTried.get(x.id)||0)>=36e5)await followRec(x);continue}
+  if(!x.auto||x.rec||!R(x.id).trader||R(x.id).switching)continue;const n=recsFor(x).length;
   if(n-x.autoN<25&&x.autoN)continue;x.autoN=n;persist();if(Date.now()-x.autoAt<864e5)continue;
   const before=JSON.stringify(x.cfg),r=await rankFor(x),best=RS.autoPick(r);
   if(!best||!x.auto||!sbs.includes(x)||JSON.stringify(x.cfg)!==before)continue; /* changed while we were ranking */

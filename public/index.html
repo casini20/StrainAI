@@ -628,6 +628,7 @@ dialog{z-index:50}
 #sbpop button{display:flex;align-items:center;gap:11px;width:100%;height:auto;border:0;border-radius:9px;background:none;text-align:left;padding:8px 10px;font-size:13.5px;color:var(--tx);cursor:pointer}#sbpop button:hover,#sbpop button:focus-visible{background:var(--sf2)}#sbpop button svg{width:17px;height:17px;color:var(--mu)}#sbpop button small{display:block;font-size:11.5px;color:var(--mu);margin-top:1px}#sbpop button.dn,#sbpop button.dn svg{color:var(--dn)}#sbpop button.dn:hover{background:color-mix(in srgb,var(--dn) 12%,transparent)}
 #rec header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}#rec header h3{margin:0}#rec{margin-bottom:16px;padding:18px 20px}#rec h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:18px}#rec ul{margin:0 0 12px;padding-left:18px;color:var(--mu);font-size:13.5px;line-height:1.6}
 .recg{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:800px){.recg{grid-template-columns:1fr}}.recs{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:10px}.recs small{display:block;font-size:11.5px;color:var(--mu)}.recs b{font-size:15px}#rec .spk{width:100%;height:56px;margin-bottom:12px}#rec .recg p{font-size:11.5px;margin:8px 0 0}
+#rec.busy .recsw{opacity:.5;pointer-events:none}.recsw{display:flex;align-items:flex-start;gap:10px;margin-top:14px;cursor:pointer;position:relative}.recsw input{position:absolute;opacity:0;width:36px;height:20px;margin:0;cursor:pointer}.recsw i{flex:none;width:36px;height:20px;border-radius:20px;background:var(--ln2);position:relative;transition:background .15s;pointer-events:none}.recsw i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}.recsw input:checked+i{background:var(--up)}.recsw input:checked+i::after{transform:translateX(16px)}.recsw input:focus-visible+i{outline:2px solid var(--tx);outline-offset:2px}.recsw b{display:block;font-size:13.5px}.recsw small{display:block;font-size:11.5px;color:var(--mu)}
 #mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -2012,7 +2013,7 @@ setInterval(()=>{if(open&&!document.hidden&&(of!==SBID||Date.now()-at>(NGROK?180
 let RC=null,rcOf=null,rcAt=0,rcBusy=false,rcShown=null;
 const ENOUGH=20;
 function choose(){const all=(RC.library&&RC.library.presets||[]).filter(p=>p.rules&&!p.locked&&p.stats&&p.stats.kept>=ENOUGH),by=f=>(a,b)=>f(b)-f(a);
- const own=RC.validated&&RC.validated.ok&&RC.sets.find(x=>x.kind==='found'&&x.trust==='ok'&&x.gain>0&&x.pnl>0);
+ const own=RC.auto&&RC.auto.next&&RC.sets.find(x=>x.kind==='found'&&x.name===RC.auto.next);
  if(own)return{p:own,kind:'own'};
  const held=all.filter(p=>p.proven&&p.unseen).sort(by(p=>p.unseen.avg))[0];if(held)return{p:held,kind:'held'};
  const won=all.filter(p=>p.stats.avg>0).sort(by(p=>p.stats.avg))[0];if(won)return{p:won,kind:'won'};
@@ -2032,6 +2033,7 @@ function recPaint(){const el=g('rec');if(!RC||rcOf!==SBID){el.hidden=true;return
   <div class="recg"><div><h4>${esc(p.name)} ${risk(p.risk)}</h4><ul>${why.filter(Boolean).map(w=>`<li>${w}</li>`).join('')}</ul>
    ${diff.length?`<div class="tags">${diff.slice(0,5).map(k=>`<span>${esc(RC.labels[k]||k)}: ${esc(u(k)(RC.current[k]))} → ${esc(u(k)(p.rules[k]))}</span>`).join('')}${diff.length>5?`<span>+${diff.length-5} more</span>`:''}</div>`:''}</div>
   <div><div class="recs">${stats}</div>${spark(own?p.curve:t.curve)}<button type="button" class="p go" data-rec="${esc(p.id)}" data-n="${esc(p.name)}"${now?' disabled':''}>${now?'In use in this sandbox':'Use this preset'}</button>
+   ${RC.rec?`<label class="recsw"><input type="checkbox" role="switch" data-follow${RC.rec.on?' checked':''}><i></i><span><b>Auto-pick recommended</b><small>${!RC.rec.on?'Switch to the recommended preset automatically, at most once a day.':c.kind==='own'||c.kind==='held'?'On. Checked once a day.':'On. Waiting for a preset that holds up on newer coins before it switches.'}</small></span></label>`:''}
    <p class="mu">Tested on past coins. It does not promise future results.</p></div></div>`;
   if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}}
 async function recTick(force){if(!document.body.classList.contains('sv')||document.hidden||!token||rcBusy)return;
@@ -2039,6 +2041,11 @@ async function recTick(force){if(!document.body.classList.contains('sv')||docume
  if(rcOf!==SBID)recPaint();rcBusy=true;const want=SBID;
  try{const r=await call('/rulesets');if(want===SBID){RC=r;rcOf=want;rcAt=Date.now()}}catch(e){rcAt=Date.now()-240000;rcOf=want}rcBusy=false;recPaint()}
 setInterval(recTick,3000);
+g('rec').addEventListener('change',e=>{const box=e.target.closest('[data-follow]');if(!box)return;
+ const set=async on=>{el_busy(true);if(await post('/rulesets',{action:'follow',on})){await recTick(true);load()}else{g('rec').dataset.k='';recPaint()}el_busy(false)};
+ const el_busy=v=>g('rec').classList.toggle('busy',v);
+ if(!box.checked)return set(false);box.checked=false;
+ dlg('Turn on auto-pick?',`<p class="mu">${esc(SB.cur?SB.cur.name:'This sandbox')} switches to the recommended preset now and checks again once a day. Only presets that held up on newer coins are used. Changing the rules yourself turns it off.</p>${SB.cur&&SB.cur.real?'<p class="dn">This sandbox uses real money. Its rules will change without asking you first.</p>':''}`,'Turn on',()=>set(true))});
 g('rec').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b||b.disabled)return;const id=b.dataset.rec,name=b.dataset.n;
  dlg('Use "'+esc(name)+'"?',`<p class="mu">It changes the entry checks and exits of ${esc(SB.cur?SB.cur.name:'this sandbox')}. Trade size and daily limits stay as you set them.</p>`,'Use it',async()=>{await applyPreset(id,name);recTick(true)})});
 return{show(v){open=v;document.body.classList.toggle('rl',v);if(v){window.scrollTo(0,0);load()}}}})();
