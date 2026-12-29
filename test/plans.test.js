@@ -87,6 +87,9 @@ test('a new sandbox can start with a chosen rule set, or live and paused',async(
  const two=await call('owner','/sandboxes',{action:'add',name:'Second live',start:1,real:true});assert.equal(two.status,200,JSON.stringify(two.body));
  const w1=(await call('owner','/wallets?sb='+l.body.id)).body.real.address,w2=(await call('owner','/wallets?sb='+two.body.id)).body.real.address,saved=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
  assert.equal(w1,saved.owner.address);assert.equal(w2,saved['owner/'+two.body.id].address);assert.notEqual(w1,w2);
+ /* money leaves the second wallet signed by that Privy wallet, not by the first */
+ const wd=await take('owner',{sb:two.body.id,to:ADDRS[14],amount:0.1});assert.equal(wd.status,200,JSON.stringify(wd.body));
+ assert.equal(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n').pop(),saved['owner/'+two.body.id].walletId);
  for(const id of[a.body.id,l.body.id,two.body.id]){await call('owner','/mode',{sb:id,mode:'stopped'});if(id!==a.body.id)assert.equal((await call('owner','/wallets',{sb:id,to:'prop'})).status,200);assert.equal((await call('owner','/sandboxes',{action:'remove',sb:id})).status,200)}});
 
 test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
