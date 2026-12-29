@@ -497,19 +497,22 @@ function retrier(log,now=Date.now){const state=new Map(),shown=new Map();
   catch(e){const wait=Math.min(max,2000*2**Math.min(s.fails,10));state.set(step,{fails:s.fails+1,until:now()+wait});
    if(!(now()-shown.get(e.message)<60000)){shown.set(e.message,now());log('error: '+e.message+' · trying again more slowly (shown at most once a minute)')}}}}
 
+/* lock files are removed when the process ends: one listener for all sandboxes */
+const locks=new Set();let unlocking=false;
+function unlockOnExit(f){locks.add(f);if(unlocking)return;unlocking=true;process.on('exit',()=>{for(const l of locks)try{fs.unlinkSync(l)}catch(e){}})}
 /* checks, one-copy lock, then the endless loop. Used by this file and by runner.js */
 async function launch(c,api,{log,control,onTrade,shadow,store}){
  need(c,['jupKey']);
  if(c.real)await checkAccess(c,api);
  const lock=path.join(__dirname,`trader-${c.slot}.lock`),pid=+(fs.existsSync(lock)&&fs.readFileSync(lock,'utf8'));
  if(pid&&pid!==process.pid){let alive=true;try{process.kill(pid,0)}catch(e){alive=e.code==='EPERM'}if(alive)throw new Error(`Another trader seems to be running (process ${pid}). If not, delete ${path.basename(lock)}.`)}
- fs.writeFileSync(lock,String(process.pid));process.on('exit',()=>{try{fs.unlinkSync(lock)}catch(e){}});if(!control)for(const s of['SIGINT','SIGTERM'])process.on(s,()=>process.exit(0));
+ fs.writeFileSync(lock,String(process.pid));unlockOnExit(lock);if(!control)for(const s of['SIGINT','SIGTERM'])process.on(s,()=>process.exit(0));
  const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:store===undefined?require('./store.js').fromEnv(process.env):store,shadow,log,control,onTrade});
  log(c.real?'*** REAL TRADING: this spends real money ***':'PRACTICE: real market quotes, no money is spent');
  log(describe(trader.rules())+(c.real?'':` · practice account ${sol(trader.state().start+trader.state().total)}`));
  let quit=false;
  /* finishes the step in hand, then lets go, so the other mode can start */
- trader.close=async()=>{quit=true;trader.retire();await trader.done;try{fs.unlinkSync(lock)}catch(e){}};
+ trader.close=async()=>{quit=true;trader.retire();await trader.done;locks.delete(lock);try{fs.unlinkSync(lock)}catch(e){}};
  const run=retrier(log);
  trader.done=(async()=>{while(!quit){trader.study().catch(e=>log('could not study a loss: '+e.message));trader.sync().catch(e=>log('could not save trades: '+e.message));
    /* manage sells open positions, so it never waits longer than 5 seconds */

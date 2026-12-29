@@ -126,8 +126,11 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
  async function sweep(){if(sweeping)return;sweeping=true;
   try{for(const[id,o]of Object.entries(book.orders)){if(now()>o.expires+COINS[o.coin].late+3600e3)continue;try{await check(o.user,id)}catch(e){console.error('plan payment:',e.message||e.msg)}}
    /* renewals and cancellations: every few hours, and often while a first payment is still on its way */
-   if(PP)for(const[id,s]of Object.entries(book.subs)){if(s.status==='CANCELLED'||s.status==='EXPIRED'||!(s.until>0)&&s.at<now()-3*DAY)continue;const every=s.until>now()+GRACE?6*3600e3:s.at>now()-DAY?60e3:3600e3;
-    if(now()-s.checked<every)continue;try{await refresh(id)}catch(e){s.checked=now();console.error('PayPal subscription:',e.message)}}}finally{sweeping=false}}
+   if(PP)for(const[id,s]of Object.entries(book.subs)){if(s.status==='CANCELLED'||s.status==='EXPIRED'||s.status==='NOT_FOUND'||!(s.until>0)&&s.at<now()-3*DAY)continue;const every=s.until>now()+GRACE?6*3600e3:s.at>now()-DAY?60e3:3600e3;
+    if(now()-s.checked<every)continue;try{await refresh(id)}catch(e){s.checked=now();
+     /* PayPal does not know it (made with other keys or in the sandbox, or never approved): after an hour an unpaid one is left alone */
+     if(e.status===404&&!(s.until>0)&&s.at<now()-3600e3){s.status='NOT_FOUND';save();console.log('PayPal does not know the unfinished subscription',id+', not asking again')}
+     else console.error('PayPal subscription',id+':',e.message)}}}finally{sweeping=false}}
  /* ---- PayPal ---- PayPal is asked about every subscription; the browser is never believed about what was paid */
  const PP=paypal.clientId&&paypal.secret?(paypal.sandbox?'https://api-m.sandbox.paypal.com':'https://api-m.paypal.com'):'';
  let token='',tokenUntil=0;
@@ -135,7 +138,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   if(now()>tokenUntil){const r=await fetchFn(PP+'/v1/oauth2/token',{method:'POST',signal:AbortSignal.timeout(15000),headers:{Authorization:'Basic '+Buffer.from(paypal.clientId+':'+paypal.secret).toString('base64'),'content-type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});
    if(!r.ok)throw new Error('PayPal sign-in answered '+r.status+', check PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET');const j=await r.json();token=j.access_token;tokenUntil=now()+(Number(j.expires_in||300)-60)*1000}
   const r=await fetchFn(PP+url,{method:body?'POST':'GET',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:body&&JSON.stringify(body)});
-  if(!r.ok)throw new Error('PayPal answered '+r.status);return r.status===204?null:r.json()}
+  if(!r.ok)throw Object.assign(new Error('PayPal answered '+r.status),{status:r.status});return r.status===204?null:r.json()}
  const paypalOn=()=>!!PP&&!broken;
  const GRACE=3*DAY;
  /* reads one subscription and writes down how long it is paid for. A cancelled or failed one keeps the time it had. */

@@ -78,3 +78,12 @@ test('a plan that ran out is reported once, and not after renewing',async()=>{
  assert.equal(b.ended('u1'),null);assert.deepEqual(b.newlyEnded(),[]);pass(30*864e5+1000);
  assert.equal(b.ended('u1').plan,'plus');assert.equal(b.newlyEnded().length,1);assert.deepEqual(b.newlyEnded(),[]);
  pass(6000);const o2=await b.order('u1','plus','monthly');send('b',Math.round(Number(o2.amount)*1e9));await b.check('u1',o2.order);assert.equal(b.ended('u1'),null)});
+
+test('PayPal: an unfinished subscription PayPal does not know is asked about once after an hour, then left alone',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pp404-'));let t=1e12,asked=0;
+ const b=billing(dir,{paypal:{clientId:'c',secret:'s'},now:()=>t,fetchFn:async(url,o)=>{
+  if(url.endsWith('/token'))return{ok:true,status:200,json:async()=>({access_token:'x',expires_in:3600})};
+  if(o.method==='POST')return{ok:true,status:201,json:async()=>({id:'I-GONE00001',links:[{rel:'approve',href:'https://paypal.example/a'}]})};
+  asked++;return{ok:false,status:404}}});
+ await b.start('u1','plus','monthly','','https://x.test/checkout/plus-monthly');
+ t+=2*3600e3;await b.sweep();t+=2*3600e3;await b.sweep();assert.equal(asked,1)});
