@@ -10,9 +10,13 @@ const ADDRS=['So11111111111111111111111111111111111111112','EPjFWdd5AufqSSqeM2qN
 let fake,child,dir;
 const call=async(who,p,body)=>{const r=await fetch(BASE+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(`aaa.${who}.zzz`)},body:body&&JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}};
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+/* a withdrawal with its emailed code */
+const take=async(who,b)=>{await wait(5);const a=await call(who,'/withdraw',b);if(a.status!==200)return a;assert.equal(a.body.code,true);return call(who,'/withdraw',{code:'123456'})};
 
 test.before(async()=>{
- fake=http.createServer((q,r)=>{if(q.url==='/auth/v1/user'){const n=(q.headers.authorization||'').split('.')[1];return r.end(JSON.stringify({id:'id-'+n,email_confirmed_at:'x'}))}r.end('[]')});
+ fake=http.createServer((q,r)=>{if(q.url==='/auth/v1/user'){const n=(q.headers.authorization||'').split('.')[1];return r.end(JSON.stringify({id:'id-'+n,email:n+'@example.com',email_confirmed_at:'x'}))}
+  if(q.url==='/auth/v1/verify'){let s='';q.on('data',c=>s+=c);return q.on('end',()=>{const b=JSON.parse(s);if(b.token!=='123456'){r.statusCode=403;return r.end('{}')}r.end(JSON.stringify({user:{id:'id-'+b.email.split('@')[0]}}))})}
+  r.end('[]')});
  await new Promise(ok=>fake.listen(0,'127.0.0.1',ok));const url='http://127.0.0.1:'+fake.address().port;
  dir=fs.mkdtempSync(path.join(os.tmpdir(),'plans-'));
  for(const f of fs.readdirSync(root))if(f.endsWith('.js'))fs.copyFileSync(path.join(root,f),path.join(dir,f));
@@ -26,7 +30,7 @@ test.before(async()=>{
   if(u.startsWith('https://rpc.invalid')){const m=JSON.parse(o.body).method;return json({result:m==='getBalance'?{value:2e9}:m==='getLatestBlockhash'?{value:{blockhash:A[0]}}:{value:[]}})}
   if(u.startsWith('https://api.jup.ag'))return json({});
   return real(u,o)}`);
- child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',MARKET_FEE_WALLET:'So11111111111111111111111111111111111111112',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
+ child=spawn(process.execPath,['-r','./stub.js','runner.js'],{cwd:dir,stdio:'ignore',env:{PATH:process.env.PATH,OWNER_USER_ID:'id-owner',PORT:String(PORT),JUPITER_API_KEY:'fake',PHANTOM_PRIVATE_KEY:OWNER_KEY,SOLANA_RPC_URL:'https://rpc.invalid',USER_REAL_TRADING:'1',WITHDRAW_CODE_WAIT_MS:'1',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'b',MARKET_FEE_WALLET:'So11111111111111111111111111111111111111112',AUTH_SUPABASE_URL:url,GECKO_URL:url,DEX_URL:url,RUGCHECK_URL:url}});
  for(let i=0;i<100;i++){try{await fetch(BASE+'/server');return}catch(e){await wait(100)}}
  throw new Error('server did not start')});
 test.after(()=>{child.kill('SIGKILL');fake.close();fs.rmSync(dir,{recursive:true,force:true})});
@@ -56,17 +60,23 @@ test('withdrawals come from the caller\'s own wallet, and only while stopped',as
  assert.equal((await call('fay','/mode',{mode:'running'})).status,200);
  assert.equal((await call('fay','/withdraw',{to:ADDRS[1],amount:'all'})).status,409);
  await call('fay','/mode',{mode:'stopped'});
- {const w=await call('fay','/withdraw',{to:ADDRS[1],amount:'all'});if(w.status!==200)console.log(w.body,(await call('fay','/wallets')).body.real.address)}
-assert.equal((await call('fay','/withdraw',{to:ADDRS[0],amount:'all'})).status,200);
+ /* asking sends no money, and neither does a wrong code */
+ assert.equal((await call('fay','/withdraw',{code:'123456'})).status,409);
+ {const a=await call('fay','/withdraw',{to:ADDRS[12],amount:'all'});assert.equal(a.body.code,true,JSON.stringify(a.body))}
+ assert.equal((await call('fay','/withdraw',{code:'000000'})).status,400);
+ assert.equal(fs.existsSync(path.join(dir,'signed.log')),false);
+ assert.equal((await call('fay','/withdraw',{code:'123456'})).status,200);
+ assert.equal((await call('fay','/withdraw',{code:'123456'})).status,409);
+ assert.equal((await take('fay',{to:ADDRS[13],amount:'all'})).status,200);
  const accounts=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
- assert.deepEqual(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n'),[accounts['id-fay'].walletId]);
+ assert.deepEqual(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n'),[accounts['id-fay'].walletId,accounts['id-fay'].walletId]);
  assert.equal((await call('owner','/withdraw',{to:'nonsense',amount:'all'})).status,400)});
 
 test('the owner has a Privy bot wallet, not the Phantom key, and withdraws from it',async()=>{
  const w=(await call('owner','/wallets')).body,id=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json'))).owner;
  assert.equal(w.real.privy,true);assert.equal(w.real.address,id.address);
  assert.equal((await call('owner','/withdraw',{to:id.address,amount:1})).status,400);
- assert.equal((await call('owner','/withdraw',{to:ADDRS[0],amount:1})).status,200);
+ assert.equal((await take('owner',{to:ADDRS[0],amount:1})).status,200);
  assert.equal(fs.readFileSync(path.join(dir,'signed.log'),'utf8').trim().split('\n').pop(),id.walletId)});
 
 test('a new sandbox can start with a chosen rule set, or live and paused',async()=>{
@@ -117,7 +127,7 @@ test('a second live sandbox withdraws from its own wallet, and is not removed wh
  const acc=()=>JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
  const own=Object.keys(acc()).find(k=>k.startsWith('id-moe/')),id=own.split('/')[1];
  await wait(300);const w=(await call('moe','/wallets?sb='+id)).body;assert.equal(w.real.address,acc()[own].address);
- await call('moe','/mode',{sb:id,mode:'stopped'});const s=await call('moe','/withdraw',{sb:id,to:ADDRS[1],amount:0.5});assert.equal(s.status,200,JSON.stringify(s.body));assert.equal(s.body.signature,'sig-'+acc()[own].walletId);
+ await call('moe','/mode',{sb:id,mode:'stopped'});const s=await take('moe',{sb:id,to:ADDRS[1],amount:0.5});assert.equal(s.status,200,JSON.stringify(s.body));assert.equal(s.body.signature,'sig-'+acc()[own].walletId);
  assert.equal((await call('moe','/wallets',{sb:id,to:'prop'})).status,200);
  const d=await call('moe','/sandboxes',{action:'remove',sb:id});assert.equal(d.status,409);assert.match(d.body.error,/still holds/)});
 
@@ -130,6 +140,6 @@ test('a max plan that ends leaves one sandbox open and locks the other four; ren
  assert.equal((await call('moe','/state?sb='+id)).body.locked,true);
  for(const[p,b]of[['/mode',{mode:'running'}],['/settings',{cfg:{}}],['/wallets',{to:'real'}],['/deposit',{from:ADDRS[1],amount:1}]])assert.equal((await call('moe',p,{sb:id,...b})).status,403,p);
  /* the money in a locked sandbox can still be taken out, without pressing Stop first */
- assert.equal((await call('moe','/withdraw',{sb:id,to:ADDRS[1],amount:0.5})).status,200);
+ assert.equal((await take('moe',{sb:id,to:ADDRS[1],amount:0.5})).status,200);
  await wait(20);plans({'id-pia':'plus','id-moe':'max'});await wait(1100); /* the state is kept for a second */
  const after=(await call('moe','/state')).body;assert.equal(after.sbs.filter(x=>x.locked).length,0,JSON.stringify([after.max,after.sbs.map(x=>[x.name,x.locked]),fs.readFileSync(path.join(dir,'plans.json'),'utf8')]))});

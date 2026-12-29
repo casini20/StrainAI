@@ -206,7 +206,7 @@ async function deposit(user,b){
  catch(e){if(e.code&&e.msg)throw e;console.error('deposit failed for account',user,e.message);throw{code:502,msg:'Could not prepare the deposit. Try again in a minute.'}}}
 /* the owner or a user takes SOL out of their own bot wallet, only while their real sandbox is not buying and holds nothing */
 const withdrawing=new Set();
-async function withdraw(user,b){
+async function withdraw(user,b,dry){
  const to=String(b.to||''),all=b.amount==='all';let l=all?0:Math.round(Number(b.amount)*1e9);
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to))throw{code:400,msg:'That is not a Solana address.'};
  if(!all&&!(l>0))throw{code:400,msg:'Enter an amount in SOL, or all.'};
@@ -220,9 +220,28 @@ async function withdraw(user,b){
   const c=T.settings(await envFor(x,true)),api=T.services(c,fetch);await T.checkAccess(c,api);
   const have=await api.balance();if(all)l=have-5000;if(!(l>0)||l+5000>have)throw{code:400,msg:'Your balance is too low for that.'};
   if(to===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Paste your own wallet address.'};
+  if(dry)return{sb:x.id};
   const sig=await api.signAndSend(T.transferTx(c.wallet,to,l,await api.blockhash()));realInfo.at=0;console.log('withdrawal by account',user,l/1e9,'SOL to',to,sig);return{ok:true,signature:sig}}
  catch(e){if(e.code&&e.msg)throw e;console.error('withdrawal failed for account',user,e.message);throw{code:502,msg:'The withdrawal did not go through. Check your balance before trying again.'}}
  finally{withdrawing.delete(user)}}
+/* Money leaves only after the account's owner types the code from their email. The first request is checked and kept here,
+   and the code sends exactly that request: the browser cannot change the address or amount afterwards. */
+const wdCodes=new Map(),CODE_MS=10*60000,CODE_WAIT=+process.env.WITHDRAW_CODE_WAIT_MS||60000;
+async function confirmedWithdraw(user,b){
+ const id=user||OWNER,email=whoIs.emailOf(id);if(!email)throw{code:409,msg:'This account has no email address to send a code to.'};
+ let p=wdCodes.get(user);
+ if(b.code===undefined){
+  const left=p?CODE_WAIT-(Date.now()-p.at):0;if(left>0)throw{code:429,msg:`A code was just sent. Wait ${Math.ceil(left/1000)} seconds for a new one.`};
+  const{sb}=await withdraw(user,b,true);
+  wdCodes.set(user,p={to:String(b.to),amount:b.amount,sb,at:Date.now(),tries:0});
+  try{await whoIs.sendCode(email)}catch(e){wdCodes.delete(user);throw e}
+  const[n,d]=email.split('@');return{ok:true,code:true,email:n.slice(0,2)+'***@'+d}}
+ if(!p||Date.now()-p.at>CODE_MS)throw{code:409,msg:'That code has expired. Ask for a new one.'};
+ if(!/^\d{6}$/.test(String(b.code)))throw{code:400,msg:'Enter the 6-digit code from the email.'};
+ if(++p.tries>5)throw{code:429,msg:'Too many wrong codes. Ask for a new one.'};
+ if(await whoIs.checkCode(email,String(b.code))!==id)throw{code:400,msg:'That code is not right.'};
+ if(wdCodes.get(user)!==p)throw{code:409,msg:'That code has expired. Ask for a new one.'};wdCodes.delete(user);
+ return withdraw(user,{to:p.to,amount:p.amount,sb:p.sb})}
 async function walletInfo(x){if(x.user)return userWallet(x);const o=mine('').find(y=>y.real&&y.id!==x.id);return{sb:x.id,type:x.real?'real':'prop',cash:true,prop:{start:x.start,bal:x.real?x.start:bal(x)},real:await realWallet(),realTaken:o?o.name:''}}
 async function sandboxAction(b,user){
  if(b.action==='add'){const name=cleanName(b.name),start=Number(b.start);
@@ -458,7 +477,7 @@ if(path==='/billing'&&req.method==='GET'){if(q.get('order'))return send(res,200,
   if(path==='/settings'){setRules(unlocked(getSb(b.sb,user)),b);return send(res,200,{ok:true})}
   if(path==='/mode'){if(banned&&b.mode==='running')throw{code:403,msg:BANNED};const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
   if(path==='/deposit')return send(res,200,await deposit(user,b));
-  if(path==='/withdraw')return send(res,200,await withdraw(user,b));
+  if(path==='/withdraw')return send(res,200,await confirmedWithdraw(user,b));
   if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
   if(path==='/sandboxes'){return send(res,200,await sandboxAction(b,user))}
   if(path==='/push'){return send(res,200,await pushAction(b,user))}

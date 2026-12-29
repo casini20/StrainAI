@@ -1623,7 +1623,10 @@ const CASH=(()=>{
   return field()+chips([['0.05','0.05'],['0.1','0.1'],['0.5','0.5'],['1','1']],'data-q')
    +`<p class="mlab">Pay with a wallet app</p>`+(list.length?`<div class="mwal">${list.map((w,i)=>`<button type="button" data-sel="${i}" class="${i===sel?'on':''}" aria-pressed="${i===sel}">${/^data:image\//.test(w.icon||'')?`<img src="${esc(w.icon)}" alt="">`:''}${esc(w.name)}</button>`).join('')}</div>${DEPNOTE()}<button type="button" class="mgo" data-pay="1" ${busy||!depAck?'disabled':''}>${busy?'Waiting for your wallet…':'Send'}</button>`:'<p class="mu">No wallet app found in this browser. Use the address below.</p>'+DEPNOTE())
    +`<p class="mlab">Or send from any wallet or exchange</p><div class="madr${depAck?'':' lk'}"><code>${esc(r.address)}</code><button type="button" data-copy="1" ${depAck?'':'disabled'}>Copy</button></div><p class="mhint">Send only SOL, on the Solana network.</p>`+(r.privy===false?'<p class="mhint">This address is your Phantom account. For a separate Privy bot wallet, add PRIVY_APP_ID and PRIVY_APP_SECRET to .env on your server and restart.</p>':'')}
- function withdrawView(){const known=DEPOSIT.last();if(!to&&!edit)to=known;
+ /* step two of a withdrawal: the code from the email */
+ let pend=null,code='';
+ function codeView(){return`<div class="mbal"><span>Sending</span><b>${esc(pend.amount==='all'?'Everything':pend.amount+' SOL')} to ${esc(shortA(pend.to))}</b></div><p class="mhint">We emailed a 6-digit code to ${esc(pend.email)}. It works for 10 minutes.</p><div class="mamt"><input id="mcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="6-digit code" value="${esc(code)}"></div><button type="button" class="mgo" data-confirm="1" ${busy?'disabled':''}>${busy?'Checking…':'Confirm and send'}</button><p class="mhint"><button type="button" data-cancel="1">Cancel</button></p>`}
+ function withdrawView(){if(pend)return codeView();const known=DEPOSIT.last();if(!to&&!edit)to=known;
   return`<div class="mbal"><span>Available to withdraw</span><b>${free()==null?'unavailable':esc(solf(free()))}</b></div>`+field()+chips([[10,'10%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']],'data-pc')
    +`<p class="mlab">To</p>`+(!edit&&known&&to===known?`<div class="madr"><code>${esc(known)}</code><button type="button" data-edit="1">Change</button></div><p class="mhint">The wallet you last deposited from.</p>`:`<div class="madr"><input id="mto" type="text" autocomplete="off" placeholder="Solana address" value="${esc(to)}">${known?'<button type="button" data-last="1">Use last</button>':''}</div>`)
    +`<button type="button" class="mgo" data-send="1" ${busy?'disabled':''}>${busy?'Sending…':'Send'}</button><p class="mhint">The bot must be stopped first.</p>${mode==='running'&&SB.cur&&SB.cur.real?'<button type="button" class="mstop" data-stop="1">Stop the bot and sell all positions</button>':''}`}
@@ -1635,18 +1638,26 @@ const CASH=(()=>{
   el.innerHTML=`<div id="mny"><div class="mtop"><div class="mtabs">${[['dep','Deposit'],['wd','Withdraw']].map(([k,t])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div><button type="button" class="mx" data-x="1" aria-label="Close">✕</button></div>${body()}${msg?`<p class="mmsg ${good?'up':'dn'}">${esc(msg)}</p>`:''}</div>`;
   if(keep&&g(keep))g(keep).focus()}
  const say=(t,ok)=>{msg=t;good=!!ok;paint()};
- function open(t){if(!token)return ask();tab=t||'dep';amt='';all=false;to='';edit=false;msg='';g('dlgb').innerHTML='<div id="mny"></div>';showDlg();paint();fetchInfo(true)}
+ function open(t){if(!token)return ask();pend=null;code='';tab=t||'dep';amt='';all=false;to='';edit=false;msg='';g('dlgb').innerHTML='<div id="mny"></div>';showDlg();paint();fetchInfo(true)}
  async function pay(i){const list=DEPOSIT.list(),w=list[i]||list[0],n=Number(amt.replace(',','.'));if(!depAck||!(n>=0.03))return say('Enter at least 0.03 SOL.');
   busy=true;say('Approve the transfer in '+w.name+'…',true);
   try{await DEPOSIT.send(w,n);busy=false;amt='';at=0;say('Deposit sent. It shows once Solana confirms it.',true);setTimeout(()=>fetchInfo(true),5000)}
   catch(e){busy=false;say(e.message||'The wallet did not send it.')}}
  async function withdraw(){const n=Number(amt.replace(',','.'));if(!all&&!(n>0))return say('Enter an amount.');if(!to.trim())return say('Enter the address to send to.');
   busy=true;say('');ver++;
-  try{await call('/withdraw',{to:to.trim(),amount:all?'all':n});busy=false;amt='';all=false;at=0;say('Withdrawal sent to '+shortA(to.trim())+'.',true);setTimeout(()=>fetchInfo(true),5000)}
+  const req={to:to.trim(),amount:all?'all':n};
+  try{const r=await call('/withdraw',req);busy=false;if(r.code){pend={...req,email:r.email,sb:SBID};code='';say('');const i=g('mcode');if(i)i.focus()}else sent(req.to)}
+  catch(e){busy=false;say(e.message)}finally{ver++}}
+ function sent(a){pend=null;code='';amt='';all=false;at=0;say('Withdrawal sent to '+shortA(a)+'.',true);setTimeout(()=>fetchInfo(true),5000)}
+ async function confirmCode(){if(busy||!pend)return;if(!/^\d{6}$/.test(code))return say('Enter the 6-digit code from the email.');
+  busy=true;say('');ver++;const p=pend;
+  try{await call('/withdraw',{sb:p.sb,code});busy=false;sent(p.to)}
   catch(e){busy=false;say(e.message)}finally{ver++}}
  g('dlgb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#mny'))return;const d=b.dataset;
+  if(d.confirm)return confirmCode();
+  if(d.cancel){pend=null;code='';msg='';return paint()}
   if(d.x)return closeDlg();
-  if(d.tab){tab=d.tab;amt='';all=false;msg='';return paint()}
+  if(d.tab){pend=null;code='';tab=d.tab;amt='';all=false;msg='';return paint()}
   if(d.q){amt=d.q;return paint()}
   if(d.pc){if(free()==null)return;all=d.pc==='100';amt=String(floor(free()*d.pc/100));return paint()}
   if(d.edit){edit=true;to='';paint();return g('mto').focus()}
@@ -1655,7 +1666,8 @@ const CASH=(()=>{
   if(d.sel){sel=+d.sel;return paint()}
   if(d.pay)return pay(sel);if(d.send)return withdraw();
   if(d.stop){setMode('stopped');return say('Stopping. Withdraw once all positions are sold.',true)}});
- g('dlgb').addEventListener('input',e=>{if(e.target.id==='mam'){amt=e.target.value;all=false}if(e.target.id==='mto')to=e.target.value});
+ g('dlgb').addEventListener('input',e=>{if(e.target.id==='mam'){amt=e.target.value;all=false}if(e.target.id==='mto')to=e.target.value;if(e.target.id==='mcode')code=e.target.value.replace(/\D/g,'')});
+ g('dlgb').addEventListener('keydown',e=>{if(e.target.id==='mcode'&&e.key==='Enter'){e.preventDefault();confirmCode()}});
  g('dlgb').addEventListener('change',e=>{if(e.target.matches('#mny [data-ack]')){depAck=e.target.checked;msg='';paint();WV.paint()}});
  return{open,warm:()=>{if(SB.cur&&SB.cur.real)fetchInfo(false)}}})();
 /* QR codes: qrcode-generator 2.0.4, MIT, (c) Kazuhiko Arase */
