@@ -36,6 +36,9 @@ ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #1c1c1c
 .lens button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#000;border-color:#242424;border-radius:12px;padding:13px 14px}.lens span{font-size:13px;font-weight:500;color:#bbb}.lens b{font-size:20px;letter-spacing:-.02em;line-height:1.3}.lens small{font-weight:400;font-size:11px;color:#777}.lens em{position:absolute;top:-8px;right:10px;font-style:normal;font-size:10.5px;font-weight:600;background:#123527;color:#3ddc97;border-radius:99px;padding:1px 8px}.lens button.on,.lens button.on:hover:not(:disabled){border-color:#3ddc97;box-shadow:0 0 0 1px #3ddc97;background:#3ddc970d}.lens button.on span{color:#3ddc97}
 @media(max-width:600px){.lens div:last-child button{padding:12px 9px}.lens div:last-child b{font-size:17px}}
 .change{background:none;border:0;color:#888;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.lens div.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}@media(max-width:420px){.lens div.two{grid-template-columns:minmax(0,1fr);row-gap:14px}}
+.lens a{position:relative;display:flex;flex-direction:column;gap:2px;background:#000;border:1px solid #242424;border-radius:12px;padding:13px 14px;color:#ededed}.lens a:hover{border-color:#555}.lens a.on{border-color:#3ddc97;box-shadow:0 0 0 1px #3ddc97;background:#3ddc970d}.lens a.on span{color:#3ddc97}.lens a b small{font-weight:400;letter-spacing:0}
+ul.trust{margin:0 0 16px;border:0;padding:0}
 </style>
 </head>
 <body>
@@ -47,7 +50,9 @@ ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #1c1c1c
     <div class="meth" role="group" aria-label="Payment method"><button type="button" data-m="paypal"><b>PayPal</b><small>Card or PayPal balance</small></button><button type="button" data-m="crypto"><b>Crypto</b><small>SOL, USDC, USDT, BTC or ETH</small></button></div></section>
    <section class="box"><h2><i>2</i><span id="s2">Choose a coin</span></h2>
     <div id="crypto"></div>
-    <div id="ppbox" hidden><button type="button" class="go" id="ppgo">Continue to payment</button><p class="mu" id="ppsmall">You approve the payment on PayPal and come straight back here.</p><p class="mu" id="ppnote" role="status"></p><p class="err" id="pperr" role="alert"></p></div></section>
+    <div id="ppbox" hidden><div class="lens" id="ppbill" role="group" aria-label="Billing"></div>
+     <ul class="trust"><li>Pay by card or from your PayPal balance</li><li>Your card details stay with PayPal</li><li>Renews until you cancel it in PayPal</li></ul>
+     <button type="button" class="go" id="ppgo">Continue with PayPal</button><p class="mu" id="ppsmall">You approve the payment on PayPal and come straight back here.</p><p class="mu" id="ppnote" role="status"></p><p class="err" id="pperr" role="alert"></p></div></section>
   </div>
   <aside class="box sum"><h2>Your order</h2>
    <div class="pname" id="pname"></div>
@@ -107,11 +112,14 @@ function summary(){const p=PLANS[plan],[tb,n]=term(),base=priceFor(p,tb,n),off=p
  $('per').textContent=method==='paypal'?(bill==='yearly'?`${money(usd/12)} a month, charged yearly.`:'Charged monthly.')+' Renews until you cancel it in PayPal.':(months>1?`${money(usd/months)} a month, paid once. `:'Paid once. ')+`Your plan runs for ${tb==='yearly'?365*n:30*n} days and then ends.`;
  $('codemsg').textContent=codeMsg;
  $('other').innerHTML=(method==='paypal'?`<a href="/checkout/${plan}-${other}">Switch to ${other}</a> · `:'')+`<a href="/upgrade">Other plans</a>`}
+/* monthly or yearly, each with its price; the choice lives in the address, like the Switch link */
+function ppTiles(){const p=PLANS[plan],code=$('code').value.trim()||q.get('code')||'';
+ $('ppbill').innerHTML=`<div class="two">${[['monthly','Monthly',p.monthly,'Charged every month'],['yearly','Yearly',p.yearly/12,money(p.yearly)+' charged once a year']].map(([b,name,m,note])=>`<a href="/checkout/${plan}-${b}${code?'?code='+encodeURIComponent(code):''}" class="${b===bill?'on':''}"${b===bill?' aria-current="true"':''}>${b==='yearly'?'<em>15% off</em>':''}<span>${name}</span><b>${money(m)}<small> a month</small></b><small>${note}</small></a>`).join('')}</div>`}
 function paint(){summary();
  document.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===method;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('s2').textContent=method==='paypal'?'Pay with PayPal':order?'Send your payment':'How long, and which coin?';
  $('crypto').hidden=method!=='crypto';
- $('ppgo').hidden=!pp||!!ppState;$('ppsmall').hidden=$('ppgo').hidden;$('ppgo').disabled=busy;$('ppgo').textContent=busy?'Opening PayPal…':'Continue to payment';
+ $('ppgo').hidden=!pp||!!ppState;$('ppsmall').hidden=$('ppgo').hidden;$('ppgo').disabled=busy;$('ppgo').textContent=busy?'Opening PayPal…':'Continue with PayPal';ppTiles();
  $('ppnote').textContent=ppState;$('pperr').textContent=ppErr;$('ppbox').hidden=method!=='paypal';
  const left=order?Math.max(0,order.expires-Date.now()):0;
  const pick=coins&&coins.length?`<div class="coins" role="group" aria-label="Coin">${coins.map(c=>`<button type="button" data-coin="${c.id}" class="${c.id===coin?'on':''}" aria-pressed="${c.id===coin}"><img src="${LOGO[c.id]}" alt="">${c.name}<small>${c.network}</small></button>`).join('')}</div>`:'';
