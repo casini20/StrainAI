@@ -614,12 +614,17 @@ dialog{z-index:50}
 #side .vw svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sds{border-top:1px solid var(--ln);padding-top:14px;min-width:0}.sds>.lbl{display:block;padding:0 10px 8px}
 #side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}#side .sbt [data-sb]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#side .sbt [data-sb].drag{position:relative;z-index:2;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:grabbing;border-color:var(--tx);background:var(--sf2);color:var(--tx)}
-#side .sbt [data-sb]{position:relative}.sbe{display:none;position:absolute;right:5px;top:50%;transform:translateY(-50%);width:24px;height:24px;place-items:center;border-radius:6px;background:var(--sf2);border:1px solid var(--ln2);color:var(--mu);cursor:pointer}.sbe:hover{color:var(--tx)}
-.sbe svg,#side .vw .sbe svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sbt [data-sb]:hover .sbe,.sbt [data-sb]:focus-within .sbe{display:grid}@media(hover:none){.sbt [data-sb].on{padding-right:34px}.sbt [data-sb].on .sbe{display:grid}}
-#side .sbt .arh,#side .sbt .ar{color:var(--mu);font-size:12px}
-#sbm{position:fixed;z-index:120;min-width:140px;display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--ln2);border-radius:10px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-#sbm button{border:0;border-radius:6px;background:none;text-align:left;padding:8px 10px;font-size:13px;color:var(--tx);cursor:pointer}#sbm button:hover,#sbm button:focus-visible{background:var(--sf2)}#sbm button.dn{color:var(--dn)}
+#side .sbt [data-sb],#side .sbt .ar{position:relative}.sbe{display:grid;place-items:center;position:absolute;right:6px;top:50%;width:26px;height:26px;border-radius:7px;color:var(--mu);cursor:pointer;opacity:0;pointer-events:none;transform:translate(4px,-50%);transition:opacity .15s,transform .15s,background .15s}.sbe:hover{color:var(--tx);background:var(--ln2)}
+.sbt .sbe svg,#side .sbt .arh svg,#sbm svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.sbt .sbe svg{width:14px;height:14px}
+.sbt [data-sb] small{transition:opacity .12s}.sbt button:is(:hover,:focus-within,.menu) .sbe{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+@media(hover:hover){#side .sbt [data-sb]:is(:hover,:focus-within,.menu){padding-right:38px}.sbt [data-sb]:is(:hover,:focus-within,.menu) small{display:none}}
+@media(hover:none){#side .sbt [data-sb].on{padding-right:38px}.sbt [data-sb].on .sbe{opacity:1;pointer-events:auto;transform:translate(0,-50%)}}
+#side .sbt button.menu{background:var(--sf2)}
+#side .sbt .arh{gap:8px;color:var(--mu);font-size:12px;margin-top:6px}#side .sbt .arh svg{width:14px;height:14px}.arh em{font-style:normal;font-size:11px;background:var(--sf2);border-radius:5px;padding:1px 6px}.arh i{width:6px;height:6px;margin-left:auto;margin-right:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .15s}.arh[aria-expanded=true] i{transform:rotate(225deg)}
+#side .sbt .ar{color:var(--mu);font-size:12.5px;padding-left:30px}
+#sbm{position:fixed;z-index:120;width:232px;padding:6px;border:1px solid var(--ln2);border-radius:14px;background:var(--sf);box-shadow:0 18px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);animation:sbm .14s ease-out}@keyframes sbm{from{opacity:0;transform:translateY(-4px) scale(.97)}}@media(prefers-reduced-motion:reduce){#sbm{animation:none}}
+#sbm header{padding:6px 10px 8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbm hr{border:0;border-top:1px solid var(--ln);margin:5px 4px}
+#sbm button{display:flex;align-items:center;gap:11px;width:100%;height:auto;border:0;border-radius:9px;background:none;text-align:left;padding:8px 10px;font-size:13.5px;color:var(--tx);cursor:pointer}#sbm button:hover,#sbm button:focus-visible{background:var(--sf2)}#sbm button svg{width:17px;height:17px;color:var(--mu)}#sbm button small{display:block;font-size:11.5px;color:var(--mu);margin-top:1px}#sbm button.dn,#sbm button.dn svg{color:var(--dn)}#sbm button.dn:hover{background:color-mix(in srgb,var(--dn) 12%,transparent)}
 #mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -1513,16 +1518,20 @@ function pick(id){swapSb(id);ET={};calm=0;closeCoin();LINE.length=0;lastCoin=las
 const ORD='agentdesk:sbOrder';let sbDrag=false;
 function ordered(){let o=[];try{o=JSON.parse(localStorage.getItem(ORD))||[]}catch(e){}const at=x=>{const i=o.indexOf(x.id);return i<0?1e9:i};return[...SB.list].sort((a,b)=>at(a)-at(b))}
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>';
+const SBI={rename:'<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',archive:'<path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/>',restore:'<path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/>',remove:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'};
 let archOpen=false;const arch=()=>SB.arch||[];
 /* the small menu behind a sandbox's pencil: rename, archive or delete it */
-function sbClose(){const m=g('sbm');if(m)m.remove()}
+function sbClose(){const m=g('sbm');if(m)m.remove();document.querySelectorAll('#sbt .menu').forEach(n=>n.classList.remove('menu'))}
 function sbMenu(id,at){const open=g('sbm');sbClose();if(open&&open.dataset.id===id)return;
  const old=arch().find(x=>x.id===id),x=old||SB.list.find(y=>y.id===id);if(!x)return;
  const m=document.createElement('div');m.id='sbm';m.dataset.id=id;m.setAttribute('role','menu');
- m.innerHTML=(old?'<button role="menuitem" data-a="restore">Restore</button>':'<button role="menuitem" data-a="rename">Rename</button><button role="menuitem" data-a="archive">Archive</button>')+'<button role="menuitem" data-a="remove" class="dn">Delete</button>';
+ const item=(a,t,d,c)=>`<button type="button" role="menuitem" data-a="${a}"${c?` class="${c}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${SBI[a]}</svg><span>${t}<small>${d}</small></span></button>`;
+ m.innerHTML=`<header>${esc(x.name)}</header>`+(old?item('restore','Restore','Bring it back, paused'):item('rename','Rename','Give it a new name')+item('archive','Archive','Stop and hide, keep the data'))+'<hr>'+item('remove','Delete','Erase it for good','dn');
  document.body.appendChild(m);const r=at.getBoundingClientRect();
- m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';
- m.style.top=(r.bottom+m.offsetHeight+8>innerHeight?r.top-m.offsetHeight-4:r.bottom+4)+'px';
+ const row=at.closest('[data-sb],.ar')||at,q=row.getBoundingClientRect(),side=innerWidth>900,fit=(v,size,all)=>Math.max(8,Math.min(v,all-size-8));
+ m.style.left=fit(side?g('side').getBoundingClientRect().right+8:r.right-m.offsetWidth,m.offsetWidth,innerWidth)+'px';
+ m.style.top=fit(side?q.top-8:q.bottom+m.offsetHeight+14>innerHeight?q.top-m.offsetHeight-6:q.bottom+6,m.offsetHeight,innerHeight)+'px';
+ row.classList.add('menu');
  m.querySelector('button').focus();
  m.onclick=e=>{const b=e.target.closest('button');if(b){sbClose();sbAct(b.dataset.a,x)}}}
 function sbAct(a,x){const cur=SB.cur&&SB.cur.id===x.id;
@@ -1536,7 +1545,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')sbClose()});addEventListener(
 g('sbt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sbe')){e.preventDefault();sbMenu(e.target.dataset.edit,e.target)}});
 function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.id:'',first=SB.list[0]&&SB.list[0].id;
  const html=ordered().map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}${x.locked?' lk':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.locked?'<span class="lki" role="img" aria-label="locked"></span>':`${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}`}<span class="sbe" role="button" tabindex="0" data-edit="${x.id}" aria-label="Rename, archive or delete ${esc(x.name)}" title="Rename, archive or delete">${PEN}</span></button>`).join('')+(SB.list.length+arch().length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'')
-  +(arch().length?`<button type="button" class="arh" aria-expanded="${archOpen}">Archived (${arch().length})</button>`+(archOpen?arch().map(x=>`<button type="button" class="ar" data-edit="${x.id}">${esc(x.name)}<small>restore</small></button>`).join(''):''):'');
+  +(arch().length?`<button type="button" class="arh" aria-expanded="${archOpen}"><svg viewBox="0 0 24 24" aria-hidden="true">${SBI.archive}</svg>Archived<em>${arch().length}</em><i></i></button>`+(archOpen?arch().map(x=>`<button type="button" class="ar" data-edit="${x.id}">${esc(x.name)}<span class="sbe" aria-hidden="true">${PEN}</span></button>`).join(''):''):'');
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
 /* drag a sandbox above or below another one: at once with a mouse, after a short hold on touch screens */
