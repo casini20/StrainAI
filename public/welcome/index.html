@@ -274,7 +274,7 @@ dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-rad
 window.seen=ids=>!document.hidden&&ids.some(i=>{const e=document.getElementById(i);if(!e)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
 window.anim=(fn,ids)=>{let last=0,first=true;(function run(t){requestAnimationFrame(run);if(t-last<32)return;if(first||seen(ids)){first=false;last=t;fn(t)}})(performance.now())};
 </script>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <nav><div class="wrap">
  <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
@@ -317,16 +317,177 @@ window.anim=(fn,ids)=>{let last=0,first=true;(function run(t){requestAnimationFr
  <small><b>This is a simulation.</b> Drag the robots to move them.</small>
  </div></section>
 
-<section id="practice"><div class="wrap"><div class="pm">
- <div><div class="freetag">No real money needed</div>
-  <h2>Practice mode: <span>try your rules first</span></h2>
-  <p>See how your rules behave before any real money is involved.</p>
-  <ul><li><b>Market quotes</b>Practice trades are priced from the market.</li><li><b>Pretend balance</b>Buys and sells use practice SOL, not your own.</li><li><b>Same journal</b>Review wins and losses, then adjust your rules.</li></ul>
-  <a class="btn" href="/login">Start practising</a></div>
- <div class="tk" aria-label="Example practice account"><small>Example practice account</small><strong>1.0842 <u>SOL</u></strong><em class="up">+0.0842 SOL</em>
-  <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,34 12,30 22,33 34,24 45,27 56,18 68,21 80,11 90,14 100,5"/></svg>
-  <div class="line"><span>$MANGO</span><b class="up">+40.0%</b></div><div class="line"><span>$PIXEL</span><b class="dn">−15.0%</b></div><div class="line"><span>$NOVA</span><b class="up">+22.4%</b></div></div>
-</div></div></section>
+<section id="practice"><div class="wrap">
+ <style>
+ .pm2{--mx:65%;--my:30%;position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;border-radius:22px;border:1px solid #22312a;padding:48px;background:radial-gradient(ellipse 65% 85% at 82% 50%,#1fa97a1f,transparent 65%),radial-gradient(ellipse 50% 60% at 12% 0%,#3ddc9714,transparent 60%),linear-gradient(160deg,#090f0c 0%,#050606 70%);overflow:hidden;isolation:isolate;box-shadow:0 32px 80px -36px #000,0 0 80px -40px #1fa97a66}
+ .pm2::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:min(520px,72%);height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.7;z-index:2}
+ .pm2::after{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff0e 1px,transparent 1px) 0 0/22px 22px;-webkit-mask-image:radial-gradient(ellipse 58% 72% at 78% 52%,#000 10%,transparent 85%);mask-image:radial-gradient(ellipse 58% 72% at 78% 52%,#000 10%,transparent 85%);pointer-events:none;z-index:0}
+ .pm2>*{position:relative;z-index:1}
+
+ .pm2-kicker{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 "Inter Tight",sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--ac);margin:0 0 14px}
+ .pm2-kicker i{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+ .pm2 h2{margin:0 0 12px;font-size:clamp(30px,4vw,44px);line-height:1.06;letter-spacing:-.025em;max-width:13ch}
+ .pm2 h2 span{color:var(--ac)}
+ .pm2-lead{margin:0 0 26px;font-size:15.5px;line-height:1.55;color:#a8b2ad;max-width:40ch}
+
+ .pm2-list{list-style:none;padding:0;margin:0 0 30px;border-top:1px solid #1a2420}
+ .pm2-list li{display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid #1a2420}
+ .pm2-list svg{width:19px;height:19px;margin-top:2px;stroke:var(--ac);stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+ .pm2-list b{display:block;font-size:15px;line-height:1.3;color:var(--tx);margin-bottom:2px}
+ .pm2-list span{display:block;font-size:13.5px;line-height:1.45;color:#8e9a94}
+
+ .pm2-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+ .pm2-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:10px;font-weight:600;font-size:14.5px;background:linear-gradient(100deg,var(--ac2),var(--ac));color:#04110b;box-shadow:0 10px 30px -10px #3ddc9788;transition:transform .2s,filter .2s,box-shadow .2s}
+ .pm2-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 14px 36px -10px #7dffc488}
+ .pm2-btn:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+ .pm2-btn em{font-style:normal;transition:transform .2s}
+ .pm2-btn:hover em{transform:translateX(3px)}
+ .pm2-note{font-size:13px;color:#87948e;line-height:1.35}
+
+ /* Right preview card */
+ .pm2-stage{display:flex;flex-direction:column;gap:10px}
+ .pm2-card{border-radius:18px;border:1px solid #26352e;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);box-shadow:0 24px 60px -24px #000,inset 0 1px 0 #7dffc41c;overflow:hidden}
+ .pm2-ctop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #161f1b;font:500 11.5px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.06em;text-transform:uppercase;color:#82918a}
+ .pm2-ctop b{font-weight:500;color:var(--ac);display:inline-flex;align-items:center;gap:6px}
+ .pm2-ctop b::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+
+ .pm2-bal{padding:18px 20px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+ .pm2-bal strong{display:block;font-size:clamp(32px,3.8vw,40px);line-height:1.05;letter-spacing:-.03em;color:var(--tx);font-variant-numeric:tabular-nums}
+ .pm2-bal strong u{text-decoration:none;font-size:15px;font-weight:600;color:#82918a;margin-left:6px;letter-spacing:0}
+ .pm2-delta{font:600 13.5px/1 "Inter Tight",sans-serif;color:var(--up);font-variant-numeric:tabular-nums;text-align:right}
+ .pm2-delta small{display:block;margin:4px 0 0;font-size:11.5px;font-weight:400;color:#7f8e87}
+
+ .pm2-chart{position:relative;padding:6px 0 2px}
+ .pm2-chart svg{display:block;width:100%;height:132px;overflow:visible}
+ .pm2-base{stroke:#2a3832;stroke-width:1;stroke-dasharray:3 4}
+ .pm2-grid{stroke:#161f1b;stroke-width:1}
+ .pm2-area{fill:url(#pm2grad)}
+ .pm2-line{fill:none;stroke:var(--ac);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #3ddc9755)}
+ .pm2-pt{fill:#070c0a;stroke:var(--ac);stroke-width:2;transition:r .2s,fill .2s,stroke .2s}
+ .pm2-pt.dn{stroke:var(--dn)}
+ .pm2-pt.on{fill:var(--ac);stroke:#06120c;filter:drop-shadow(0 0 10px var(--ac))}
+ .pm2-pt.dn.on{fill:var(--dn);stroke:#1b090c;filter:drop-shadow(0 0 10px var(--dn))}
+ .pm2-live{fill:var(--ac);filter:drop-shadow(0 0 8px var(--ac))}
+ .pm2-pulse{fill:var(--ac);opacity:.45;transform-origin:340px 22px;animation:pm2-ping 2.4s ease-out infinite}
+ @keyframes pm2-ping{0%{transform:scale(.6);opacity:.65}100%{transform:scale(2.8);opacity:0}}
+ .pm2-axis{display:flex;justify-content:space-between;padding:0 20px 10px;font:500 11px/1 ui-monospace,SFMono-Regular,monospace;color:#687670;font-variant-numeric:tabular-nums}
+
+ .pm2-trades{border-top:1px solid #161f1b;padding:6px}
+ .pm2-row{width:100%;appearance:none;border:0;background:transparent;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:11px 14px;border-radius:10px;color:var(--tx);font:inherit;text-align:left;cursor:pointer;transition:background .18s}
+ .pm2-row:hover,.pm2-row.on{background:#111a16}
+ .pm2-row:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+ .pm2-sym{display:flex;align-items:center;gap:10px;min-width:0}
+ .pm2-sym i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--up);box-shadow:0 0 8px #3ddc9788}
+ .pm2-sym i.dn{background:var(--dn);box-shadow:0 0 8px #ff6b8188}
+ .pm2-sym b{font-size:14.5px;font-weight:600;letter-spacing:.01em}
+ .pm2-sym span{font-size:12px;color:#7e8d86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pm2-sol{font:500 12.5px/1 ui-monospace,SFMono-Regular,monospace;color:#82918a;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .pm2-pct{font:600 13.5px/1 ui-monospace,SFMono-Regular,monospace;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+ .pm2-pct.up{color:var(--up)}.pm2-pct.dn{color:var(--dn)}
+
+ .pm2-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:0 4px;font-size:12px;color:#77857f}
+ .pm2-foot span:last-child{color:#96a8a0;font-variant-numeric:tabular-nums}
+
+ @media(max-width:860px){
+  .pm2{grid-template-columns:1fr;padding:28px 22px;gap:30px}
+  .pm2 h2{max-width:none}
+ }
+ @media(max-width:480px){
+  .pm2-sym span{display:none}
+  .pm2-sol{font-size:11.5px}
+ }
+ @media(prefers-reduced-motion:reduce){
+  .pm2-pulse{animation:none;opacity:0}
+  .pm2-btn,.pm2-btn em,.pm2-row,.pm2-pt{transition:none}
+ }
+ </style>
+ <div class="pm2">
+  <div>
+   <p class="pm2-kicker"><i></i>No real money needed</p>
+   <h2>Practice mode: <span>try your rules first</span></h2>
+   <p class="pm2-lead">See how your rules behave on live market quotes before any real money is ever involved.</p>
+   <ul class="pm2-list">
+    <li>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg>
+     <div><b>Market quotes</b><span>Every practice buy and sell is priced from the real market.</span></div>
+    </li>
+    <li>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+     <div><b>Pretend balance</b><span>Test bold or careful setups with practice SOL, never your wallet.</span></div>
+    </li>
+    <li>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>
+     <div><b>Same journal</b><span>Review every win, loss, and rule change just like live trading.</span></div>
+    </li>
+   </ul>
+   <div class="pm2-actions">
+    <a class="pm2-btn" href="/login">Start practising <em aria-hidden="true">→</em></a>
+    <span class="pm2-note">Free to start · Go live only when you choose</span>
+   </div>
+  </div>
+
+  <div class="pm2-stage">
+   <div class="pm2-card" aria-label="Example practice account">
+    <div class="pm2-ctop">
+     <span>Example practice account</span>
+     <b>Practice SOL</b>
+    </div>
+    <div class="pm2-bal">
+     <strong>1.0842<u>SOL</u></strong>
+     <div class="pm2-delta">+0.0842 SOL<small>+8.4% vs 1.0000 start</small></div>
+    </div>
+    <div class="pm2-chart">
+     <svg viewBox="0 0 360 132" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrative practice balance climbing from 1.0000 to 1.0842 SOL">
+      <defs>
+       <linearGradient id="pm2grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3ddc97" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#3ddc97" stop-opacity="0"/>
+       </linearGradient>
+      </defs>
+      <line class="pm2-grid" x1="16" y1="24" x2="344" y2="24"/>
+      <line class="pm2-grid" x1="16" y1="62" x2="344" y2="62"/>
+      <line class="pm2-base" x1="16" y1="104" x2="344" y2="104"/>
+      <path class="pm2-area" d="M20,104 L58,92 L92,98 L128,74 L164,82 L202,56 L236,68 L272,38 L306,46 L340,22 L340,126 L20,126 Z"/>
+      <path class="pm2-line" d="M20,104 L58,92 L92,98 L128,74 L164,82 L202,56 L236,68 L272,38 L306,46 L340,22"/>
+      <circle class="pm2-pt" data-pt="mango" cx="128" cy="74" r="4.5"/>
+      <circle class="pm2-pt dn" data-pt="pixel" cx="236" cy="68" r="4.5"/>
+      <circle class="pm2-pt" data-pt="nova" cx="340" cy="22" r="4.5"/>
+      <circle class="pm2-pulse" cx="340" cy="22" r="7"/>
+      <circle class="pm2-live" cx="340" cy="22" r="3.5"/>
+     </svg>
+     <div class="pm2-axis"><span>Start · 1.0000</span><span>Example curve</span><span>Now · 1.0842</span></div>
+    </div>
+    <div class="pm2-trades" role="list" aria-label="Example practice trades">
+     <button class="pm2-row" type="button" data-trade="mango" data-note="$MANGO · Take profit hit (+0.0560 SOL)" role="listitem">
+      <span class="pm2-sym"><i></i><b>$MANGO</b><span>Take profit</span></span>
+      <span class="pm2-sol">+0.0560 SOL</span>
+      <span class="pm2-pct up">+40.0%</span>
+     </button>
+     <button class="pm2-row" type="button" data-trade="pixel" data-note="$PIXEL · Stop loss protected (−0.0180 SOL)" role="listitem">
+      <span class="pm2-sym"><i class="dn"></i><b>$PIXEL</b><span>Stop loss</span></span>
+      <span class="pm2-sol">−0.0180 SOL</span>
+      <span class="pm2-pct dn">−15.0%</span>
+     </button>
+     <button class="pm2-row on" type="button" data-trade="nova" data-note="$NOVA · Trailing stop locked (+0.0462 SOL)" role="listitem">
+      <span class="pm2-sym"><i></i><b>$NOVA</b><span>Trailing stop</span></span>
+      <span class="pm2-sol">+0.0462 SOL</span>
+      <span class="pm2-pct up">+22.4%</span>
+     </button>
+    </div>
+   </div>
+   <div class="pm2-foot">
+    <span>Illustrative trades only.</span>
+    <span id="pm2-status">$NOVA · Trailing stop locked (+0.0462 SOL)</span>
+   </div>
+  </div>
+ </div>
+ <script>
+ (()=>{const rows=[...document.querySelectorAll('.pm2-row')],pts=[...document.querySelectorAll('.pm2-pt')],st=document.getElementById('pm2-status');
+ const pick=r=>{const k=r.dataset.trade;rows.forEach(x=>x.classList.toggle('on',x===r));pts.forEach(p=>{const hit=p.dataset.pt===k;p.classList.toggle('on',hit);p.setAttribute('r',hit?'6':'4.5');});if(st)st.textContent=r.dataset.note;};
+ rows.forEach(r=>{r.addEventListener('click',()=>pick(r));r.addEventListener('mouseenter',()=>pick(r));});
+ const first=rows.find(r=>r.classList.contains('on'));if(first)pick(first);})();
+ </script>
+</div></section>
 
 <section id="learn"><div class="wrap">
  <div class="chipai"><u></u>AI engine · runs 24/7 · no server needed</div>
@@ -339,72 +500,405 @@ window.anim=(fn,ids)=>{let last=0,first=true;(function run(t){requestAnimationFr
   <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><h3>Always on</h3><p>Runs 24/7. You do not need your own server.</p></div>
  </div>
  <style>
-#rp{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:6px}
-.pc{display:flex;flex-direction:column;padding:10px;border-radius:24px;border:1px solid var(--ln2);background:#0b0d11;transition:.25s}
-.pc:hover,.pc:focus-visible{border-color:var(--c);transform:translateY(-5px);box-shadow:0 20px 50px color-mix(in srgb,var(--c) 22%,transparent)}
-.pc-h{padding:12px 12px 16px}
-.pc b{display:block;font-size:24px;line-height:1.2;color:var(--tx)}.pc-h span{display:block;font-size:14px;color:var(--mu)}
-.pc-s{border-radius:16px;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% 0,color-mix(in srgb,var(--c) 13%,transparent),transparent),#040506;border:1px solid #ffffff12}
-.pc-r{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #ffffff10}
-.pc-r u{text-decoration:none;font-size:12px;color:var(--mu)}.pc strong{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
-.pc canvas{display:block;width:100%;height:270px}
-.pc-k{display:flex;align-items:center;gap:12px;padding:16px 12px;font-size:13px}
-.pc-k span{color:var(--mu)}.pc-k s{display:flex;gap:4px;flex:1;text-decoration:none}.pc-k u{flex:1;height:5px;border-radius:5px;background:var(--ln2);text-decoration:none}.pc-k u.on{background:var(--c)}.pc-k em{font-style:normal;font-weight:600}
-.pc i{margin-top:auto;padding:14px;border-radius:14px;background:#ffffff17;color:var(--tx);font-style:normal;font-weight:600;font-size:15px;text-align:center}
-.pc:hover i,.pc:focus-visible i{background:var(--tx);color:#000}
-@media(max-width:900px){#rp{grid-template-columns:1fr}.pc canvas{height:240px}}
+.rs-wrap{position:relative;margin-top:52px;padding-top:42px;border-top:1px solid var(--ln)}
+.rs-wrap::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:min(420px,70%);height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.65}
+.rs-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 0 26px}
+.rs-kicker{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);margin:0 0 10px;opacity:.9}
+.rs-head h3{margin:0 0 8px;font-size:clamp(26px,3.2vw,34px);line-height:1.08;letter-spacing:-.025em;color:var(--tx)}
+.rs-head h3 span{color:var(--ac)}
+.rs-head p{margin:0;max-width:520px;font-size:15px;line-height:1.55;color:var(--mu)}
+.rs-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:9px;border:1px solid #2a3330;background:#0a0e0c;font-size:13.5px;font-weight:600;color:var(--ac);white-space:nowrap;text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.rs-cta:hover{border-color:#4bd69c88;background:#0f1714;transform:translateY(-1px)}
+.rs-cta:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
+.rs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.rs-card{--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--ln2);background:linear-gradient(180deg,#0b0f0e 0%,#050606 100%);overflow:hidden;isolation:isolate;transition:border-color .25s,transform .25s,box-shadow .3s}
+.rs-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(360px circle at var(--mx) var(--my),#7dffc499,transparent 58%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:0;transition:opacity .3s;z-index:3}
+.rs-card::after{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),#3ddc9714,transparent 60%);pointer-events:none;opacity:0;transition:opacity .3s;z-index:0}
+.rs-card:hover{border-color:#3a4842;transform:translateY(-3px);box-shadow:0 22px 50px -24px #1fa97a55}
+.rs-card:hover::before,.rs-card:hover::after{opacity:1}
+
+.rs-stage{position:relative;height:164px;border-bottom:1px solid #161c19;background:radial-gradient(ellipse 70% 80% at 50% 100%,#1fa97a1f,transparent 72%),radial-gradient(#ffffff12 1px,transparent 1px) 0 0/18px 18px,#060807;overflow:hidden;display:grid;place-items:center;z-index:1}
+.rs-stage::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(transparent,#070908cc);pointer-events:none}
+.rs-num{position:absolute;top:14px;left:16px;font:500 11px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.1em;color:#6f7f78;z-index:2}
+.rs-tag{position:absolute;top:14px;right:16px;font:500 11px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8fa39a;z-index:2}
+
+/* Stage 01: Fit to your trades — diagnostic scan & gate tighten */
+.rs-scan{position:relative;width:78%;max-width:300px;display:flex;flex-direction:column;gap:10px;z-index:2}
+.rs-srow{display:flex;align-items:center;gap:10px}
+.rs-dot{width:8px;height:8px;border-radius:50%;flex:none;background:#2f3a35;box-shadow:0 0 0 3px #141a17}
+.rs-dot.dn{background:var(--dn);box-shadow:0 0 12px #ff6b8188,0 0 0 3px #2a1418}
+.rs-dot.up{background:var(--ac);box-shadow:0 0 12px #7dffc488,0 0 0 3px #0e241b}
+.rs-track{position:relative;flex:1;height:5px;border-radius:99px;background:#1a221f;overflow:hidden}
+.rs-track i{position:absolute;inset:0 auto 0 0;display:block;border-radius:99px;background:linear-gradient(90deg,#254d3e,#7dffc4)}
+.rs-srow:nth-child(2) i{width:76%;opacity:.5}
+.rs-srow:nth-child(3) i{width:38%;background:linear-gradient(90deg,#6b2835,#ff6b81);animation:rs-tighten 4.4s ease-in-out infinite}
+.rs-srow:nth-child(4) i{width:64%;animation:rs-breathe 4.4s ease-in-out infinite}
+.rs-scan-line{position:absolute;top:-12px;bottom:-12px;width:1px;background:linear-gradient(180deg,transparent,var(--ac),transparent);box-shadow:0 0 14px var(--ac);animation:rs-sweep 4.4s ease-in-out infinite;opacity:.7}
+@keyframes rs-sweep{0%,100%{left:8%;opacity:0}18%{opacity:.75}50%{left:88%;opacity:.75}82%{opacity:.2}}
+@keyframes rs-tighten{0%,20%{width:38%;filter:none}55%,85%{width:72%;background:linear-gradient(90deg,#1fa97a,#7dffc4);box-shadow:0 0 10px #7dffc466}100%{width:38%}}
+@keyframes rs-breathe{0%,100%{width:62%}50%{width:78%}}
+
+/* Stage 02: Automatically optimizes — 70/30 split validation loop */
+.rs-opt{position:relative;width:78%;max-width:300px;display:flex;flex-direction:column;gap:14px;z-index:2}
+.rs-splitbar{position:relative;display:grid;grid-template-columns:7fr 3fr;gap:6px;height:36px}
+.rs-blk{position:relative;border-radius:8px;border:1px solid #24332c;background:#0c1210;display:flex;align-items:center;padding:0 12px;overflow:hidden}
+.rs-blk.test{border-color:#2c4d3e;background:linear-gradient(135deg,#0c1e17,#0a120f)}
+.rs-blk span{position:relative;z-index:2;font:500 10.5px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8fa69b}
+.rs-blk.test span{color:var(--ac)}
+.rs-blk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#7dffc428,transparent);transform:translateX(-120%);animation:rs-pass 3.8s ease-in-out infinite}
+.rs-blk.test::after{animation-delay:.9s}
+.rs-opt-nodes{display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 2px}
+.rs-opt-nodes::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:1px;background:linear-gradient(90deg,#1f312a,var(--ac2),#1f312a)}
+.rs-opt-nodes b{position:relative;width:9px;height:9px;border-radius:50%;background:#111916;border:1.5px solid #2f4f42;z-index:1}
+.rs-opt-nodes b.lit{background:var(--ac);border-color:var(--ac);box-shadow:0 0 14px #7dffc4aa;animation:rs-pulse 2.6s ease-in-out infinite}
+.rs-opt-nodes b:nth-child(4){animation-delay:.6s}
+@keyframes rs-pass{0%{transform:translateX(-120%)}55%,100%{transform:translateX(140%)}}
+@keyframes rs-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.3);opacity:1}}
+
+/* Stage 03: Presets tested at scale — fanned glass deck + coin field */
+.rs-deck{position:relative;width:220px;height:106px;display:grid;place-items:center;z-index:2}
+.rs-ring-glow{position:absolute;width:180px;height:180px;border-radius:50%;border:1px dashed #2e4a3e;animation:rs-spin 28s linear infinite;opacity:.65}
+.rs-ring-glow::before,.rs-ring-glow::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.rs-ring-glow::before{top:-3px;left:50%}
+.rs-ring-glow::after{bottom:18px;right:16px;opacity:.6}
+.rs-tile{position:absolute;width:136px;height:78px;border-radius:11px;border:1px solid #2d3c36;background:linear-gradient(155deg,#131b18,#080b0a);box-shadow:0 14px 28px -12px #000;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .3s}
+.rs-tile i{display:block;height:4px;border-radius:99px;background:#263630}
+.rs-tile i:nth-child(1){width:58%;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+.rs-tile i:nth-child(2){width:82%}
+.rs-tile i:nth-child(3){width:44%}
+.rs-tile:nth-child(2){transform:translate(-34px,6px) rotate(-10deg) scale(.94);opacity:.72}
+.rs-tile:nth-child(3){transform:translate(34px,6px) rotate(10deg) scale(.94);opacity:.72}
+.rs-tile:nth-child(4){transform:translateY(-2px);border-color:#3f5e50;box-shadow:0 18px 34px -14px #000,0 0 28px -8px #3ddc9755}
+.rs-card:hover .rs-tile:nth-child(2){transform:translate(-48px,8px) rotate(-14deg) scale(.94);border-color:#355246}
+.rs-card:hover .rs-tile:nth-child(3){transform:translate(48px,8px) rotate(14deg) scale(.94);border-color:#355246}
+.rs-card:hover .rs-tile:nth-child(4){transform:translateY(-6px);border-color:#7dffc488}
+@keyframes rs-spin{to{transform:rotate(360deg)}}
+
+/* Stage 04: Create your own — tactile precision sliders */
+.rs-dials{position:relative;width:74%;max-width:268px;display:flex;flex-direction:column;gap:16px;z-index:2}
+.rs-dial{position:relative;height:6px;border-radius:99px;background:#18201d;border:1px solid #222d28}
+.rs-dial i{position:absolute;inset:-1px auto -1px -1px;border-radius:99px;background:linear-gradient(90deg,#1fa97a88,var(--ac));box-shadow:0 0 12px #3ddc9744}
+.rs-dial b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#f4f4f4;border:2px solid #0b110e;box-shadow:0 0 0 3px #7dffc433,0 0 14px #7dffc499;transform:translate(-50%,-50%)}
+.rs-dial:nth-child(1) i{width:62%;animation:rs-s1 5s ease-in-out infinite}
+.rs-dial:nth-child(1) b{left:62%;animation:rs-k1 5s ease-in-out infinite}
+.rs-dial:nth-child(2) i{width:34%;animation:rs-s2 5s ease-in-out infinite}
+.rs-dial:nth-child(2) b{left:34%;animation:rs-k2 5s ease-in-out infinite}
+.rs-dial:nth-child(3) i{width:78%;animation:rs-s3 5s ease-in-out infinite}
+.rs-dial:nth-child(3) b{left:78%;animation:rs-k3 5s ease-in-out infinite}
+@keyframes rs-s1{0%,100%{width:56%}50%{width:72%}}@keyframes rs-k1{0%,100%{left:56%}50%{left:72%}}
+@keyframes rs-s2{0%,100%{width:28%}50%{width:48%}}@keyframes rs-k2{0%,100%{left:28%}50%{left:48%}}
+@keyframes rs-s3{0%,100%{width:82%}50%{width:64%}}@keyframes rs-k3{0%,100%{left:82%}50%{left:64%}}
+
+.rs-body{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;padding:22px 24px 20px}
+.rs-card h4{margin:0 0 8px;font-size:20px;line-height:1.2;letter-spacing:-.015em;color:var(--tx)}
+.rs-card p{margin:0;font-size:14.5px;line-height:1.55;color:#a5ada9;max-width:44ch}
+.rs-meta{margin-top:auto;padding-top:16px;font-size:12.5px;line-height:1.4;color:#82908a;border-top:1px solid #161d1a;letter-spacing:.005em}
+.rs-card p+.rs-meta{margin-top:18px}
+.rs-foot{margin:16px 0 0;font-size:12.5px;line-height:1.5;color:#828b87;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:820px){
+ .rs-grid{grid-template-columns:1fr}
+ .rs-wrap{margin-top:40px;padding-top:32px}
+ .rs-stage{height:148px}
+}
+@media(prefers-reduced-motion:reduce){
+ .rs-card,.rs-cta,.rs-tile{transition:none}
+ .rs-scan-line,.rs-srow i,.rs-blk::after,.rs-opt-nodes b.lit,.rs-ring-glow,.rs-dial i,.rs-dial b{animation:none!important}
+}
 </style>
-<h3 class="ph" style="margin-bottom:6px">Pick a rule preset</h3>
- <p style="margin:0 0 18px;font-size:14px;color:var(--mu)">The charts show made-up example trades, both wins and losses.</p>
- <div id="rp">
-  <a class="pc" style="--c:#4da3ff" href="/start?risk=low" data-c="#4da3ff" data-tp="30" data-sl="10"><div class="pc-h"><div><b>Careful</b><span>Fewer trades, quicker exits.</span></div></div><div class="pc-s"><div class="pc-r"><u>Example trade</u><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas></div><div class="pc-k"><span>Coin checks</span><s><u class="on"></u><u class="on"></u><u class="on"></u></s><em>Stricter</em></div><i>Choose Careful</i></a>
-  <a class="pc" style="--c:#7dffc4" href="/start?risk=medium" data-c="#7dffc4" data-tp="40" data-sl="15"><div class="pc-h"><div><b>Default</b><span>The standard starting rules.</span></div></div><div class="pc-s"><div class="pc-r"><u>Example trade</u><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas></div><div class="pc-k"><span>Coin checks</span><s><u class="on"></u><u class="on"></u><u></u></s><em>Standard</em></div><i>Choose Default</i></a>
-  <a class="pc" style="--c:#a78bfa" href="/start?risk=high" data-c="#a78bfa" data-tp="60" data-sl="20"><div class="pc-h"><div><b>Bold</b><span>More trades, bigger targets.</span></div></div><div class="pc-s"><div class="pc-r"><u>Example trade</u><strong>0.0%</strong></div><canvas aria-hidden="true"></canvas></div><div class="pc-k"><span>Coin checks</span><s><u class="on"></u><u></u><u></u></s><em>Looser</em></div><i>Choose Bold</i></a>
+<div class="rs-wrap">
+ <div class="rs-head">
+  <div>
+   <p class="rs-kicker">Rule engine</p>
+   <h3>Rules that <span>keep improving</span></h3>
+   <p>Pick from the library, let StrainAI refine what you use, or craft your own from scratch.</p>
+  </div>
+  <a class="rs-cta" href="/start">Browse the library <span aria-hidden="true">→</span></a>
  </div>
- <script>
- (()=>{const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,N=100,H=60,start=performance.now();
- const cards=[...document.querySelectorAll('.pc')].map((el,k)=>({el,k,cv:el.querySelector('canvas'),out:el.querySelector('strong'),run:-1,path:[]}));
- /* one made-up trade: wins and losses take turns, and the three cards are out of step */
- function make(o){const tp=+o.el.dataset.tp,sl=+o.el.dataset.sl,end=(o.run+o.k)%2?-sl:tp;o.path=Array.from({length:N},(_,i)=>{const u=i/(N-1),w=(Math.sin(i/5+o.run+o.k*2)*6+Math.sin(i/2.1+o.k)*3)*Math.min(1,i/8)*(1-u);return Math.max(-sl*.9,Math.min(tp*.94,end*u*u+w))});o.path[N-1]=end}
- function draw(o,t){const c=o.el.dataset.c,tp=+o.el.dataset.tp,sl=+o.el.dataset.sl,cv=o.cv,g=cv.getContext('2d'),d=Math.min(1.5,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
-  const age=t-start+o.k*1700,run=Math.floor(age/6500),el=age%6500;if(run!==o.run){o.run=run;make(o)}
-  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
-  /* drawn like a charting tool's "long position": candles, with a profit box and a loss box from the buy onwards */
-  const pad=30,Y=v=>pad+(tp-v)/(tp+sl)*(h-pad*2),m=RM?N-1:Math.min(N-1,12+Math.floor(el/55)),v=o.path[m],col=v>=0?'#3ddc97':'#ff6b81',done=m===N-1,y0=Y(0),ex=w*.24,right=w-10,step=(right-ex)/34,S=3;
-  g.strokeStyle='#ffffff0b';g.lineWidth=1;for(let y=pad;y<h;y+=(h-pad*2)/4){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
-  const zone=(lv,rgb,hit)=>{const y=Y(lv);g.fillStyle='rgba('+rgb+','+(hit?.34:.15)+')';g.fillRect(ex,Math.min(y,y0),right-ex,Math.abs(y0-y));g.fillStyle='rgb('+rgb+')';g.fillRect(ex,y-1,right-ex,2);[ex,right].forEach(x=>{g.beginPath();g.arc(x,y,3.5,0,7);g.fill()})};
-  zone(tp,'61,220,151',done&&v>0);zone(-sl,'255,107,129',done&&v<0);
-  const x=ex+m/S*step,y=Y(v);
-  /* the part of the box the trade has covered so far */
-  g.fillStyle=v>=0?'rgba(61,220,151,.2)':'rgba(255,107,129,.22)';g.fillRect(ex,Math.min(y,y0),x-ex,Math.abs(y-y0));
-  g.strokeStyle='#ffffff88';g.beginPath();g.moveTo(ex,y0);g.lineTo(right,y0);g.stroke();g.setLineDash([4,4]);g.strokeStyle='#ffffff55';g.beginPath();g.moveTo(ex,y0);g.lineTo(x,y);g.stroke();g.setLineDash([]);
-  const candle=(cx,op,cl,wick,alpha)=>{g.globalAlpha=alpha;g.strokeStyle=g.fillStyle=cl>=op?'#3ddc97':'#ff6b81';g.lineWidth=1.2;g.beginPath();g.moveTo(cx,Y(Math.max(op,cl)+wick));g.lineTo(cx,Y(Math.min(op,cl)-wick));g.stroke();g.fillRect(cx-step*.33,Math.min(Y(op),Y(cl)),step*.66,Math.max(2,Math.abs(Y(op)-Y(cl))));g.globalAlpha=1};
-  /* price before the buy */
-  const before=i=>i>=0?0:Math.sin(i*1.3+o.k)*sl*.22+Math.sin(i*.55)*sl*.14;
-  for(let i=Math.floor((ex-6)/step);i>0;i--)candle(ex-i*step+step/2,before(-i),before(1-i),sl*.07,.4);
-  for(let i=0;i<m;i+=S){const seg=o.path.slice(i,Math.min(i+S,m)+1),op=seg[0],cl=seg[seg.length-1];candle(ex+i/S*step+step/2,op,cl,sl*.07,1)}
-  g.fillStyle=col;g.beginPath();g.arc(x,y,4.5,0,7);g.fill();
-  if(done&&!RM){const u=(el%900)/900;g.strokeStyle=col;g.lineWidth=2;g.globalAlpha=1-u;g.beginPath();g.arc(x,y,4+u*18,0,7);g.stroke();g.globalAlpha=1}
-  const tag=(text,cx,cy,bg,fg)=>{g.font='700 11px "Inter Tight",sans-serif';g.textAlign='center';const tw=g.measureText(text).width+16;g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(cx-tw/2,cy-10,tw,20,5):g.rect(cx-tw/2,cy-10,tw,20);g.fill();g.fillStyle=fg;g.fillText(text,cx,cy+4);g.textAlign='left'};
-  const mid=(ex+right)/2;tag('Take profit +'+tp+'%',mid,Y(tp)-14,'#3ddc97','#04140d');tag('Stop loss −'+sl+'%',mid,Y(-sl)+14,'#ff6b81','#1a0509');
-  tag('BUY',ex-22,y0,'#e8e8e8','#05070a');tag('Reward / risk '+(tp/sl).toFixed(1),right-58,y0+(v>=0?13:-13),'#151a22','#d8d8d8');
-  o.out.textContent=(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';o.out.style.color=col}
- let last=0;(function loop(t){if(!document.hidden&&t-last>=32&&(last=t))cards.forEach(o=>{const r=o.cv.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)draw(o,t)});requestAnimationFrame(loop)})(performance.now())})();
- </script>
- <small>The AI works from past trades. It cannot predict the next coin or guarantee a profit.</small>
+ <div class="rs-grid">
+  <article class="rs-card">
+   <div class="rs-stage" aria-hidden="true">
+    <span class="rs-num">01</span>
+    <span class="rs-tag">Diagnostics</span>
+    <div class="rs-scan">
+     <span class="rs-scan-line"></span>
+     <div class="rs-srow"><span class="rs-dot up"></span><span class="rs-track"><i></i></span></div>
+     <div class="rs-srow"><span class="rs-dot dn"></span><span class="rs-track"><i></i></span></div>
+     <div class="rs-srow"><span class="rs-dot up"></span><span class="rs-track"><i></i></span></div>
+    </div>
+   </div>
+   <div class="rs-body">
+    <h4>Fit to your trades</h4>
+    <p>After losses, StrainAI inspects what the coin looked like when it bought and identifies which rule let it in.</p>
+    <div class="rs-meta">Entry checks · Exit timing · Your trade history</div>
+   </div>
+  </article>
+  <article class="rs-card">
+   <div class="rs-stage" aria-hidden="true">
+    <span class="rs-num">02</span>
+    <span class="rs-tag">Auto-tune</span>
+    <div class="rs-opt">
+     <div class="rs-splitbar">
+      <div class="rs-blk"><span>Fit · 70%</span></div>
+      <div class="rs-blk test"><span>Test · 30%</span></div>
+     </div>
+     <div class="rs-opt-nodes">
+      <b></b><b class="lit"></b><b></b><b class="lit"></b><b></b>
+     </div>
+    </div>
+   </div>
+   <div class="rs-body">
+    <h4>Automatically optimizes</h4>
+    <p>Tests alternative setups on older trades in the background, then checks whether they hold up on newer unseen trades before switching.</p>
+    <div class="rs-meta">24/7 background testing · Opt-in for live money</div>
+   </div>
+  </article>
+  <article class="rs-card">
+   <div class="rs-stage" aria-hidden="true">
+    <span class="rs-num">03</span>
+    <span class="rs-tag">Millions of coins</span>
+    <div class="rs-deck">
+     <span class="rs-ring-glow"></span>
+     <div class="rs-tile"><i></i><i></i><i></i></div>
+     <div class="rs-tile"><i></i><i></i><i></i></div>
+     <div class="rs-tile"><i></i><i></i><i></i></div>
+    </div>
+   </div>
+   <div class="rs-body">
+    <h4>Presets tested at scale</h4>
+    <p>Choose from ready-made, learned, and community presets tested across millions of coins from closed trades across all sandboxes.</p>
+    <div class="rs-meta">Balanced · Rug shield · Scalper · Community sets</div>
+   </div>
+  </article>
+  <article class="rs-card">
+   <div class="rs-stage" aria-hidden="true">
+    <span class="rs-num">04</span>
+    <span class="rs-tag">Custom</span>
+    <div class="rs-dials">
+     <div class="rs-dial"><i></i><b></b></div>
+     <div class="rs-dial"><i></i><b></b></div>
+     <div class="rs-dial"><i></i><b></b></div>
+    </div>
+   </div>
+   <div class="rs-body">
+    <h4>Create your own</h4>
+    <p>Edit every liquidity, holder, take-profit, and stop-loss number by hand. Save sets privately or share them in the library for free.</p>
+    <div class="rs-meta">Custom checks · Private saves · Free sharing</div>
+   </div>
+  </article>
+ </div>
+ <p class="rs-foot"><span>Your trade size, open-position cap, and daily loss limit always stay your own.</span><span>Past results cannot guarantee future profit.</span></p>
+</div>
+<script>
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+document.querySelectorAll('.rs-card').forEach(c=>{
+ c.addEventListener('pointermove',e=>{
+  const r=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  c.style.setProperty('--my',(e.clientY-r.top)+'px');
+ });
+});})();
+</script>
 </div></section>
 
 <section id="features"><div class="wrap">
- <h2>Everything in <span>one sandbox</span></h2>
- <div class="fg">
-  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.2 7.6-8 9-4.800-1.400-8-4.500-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><h3>Rug checks</h3><p>Looks at liquidity, holders, the dev wallet and RugCheck warnings before buying.</p></div>
-  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8M15 7h5v5"/></svg><h3>Smart exits</h3><p>Take profit, stop loss, trailing stop and a time limit.</p></div>
-  <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.500 6.500l11 11"/></svg><h3>Safety limits</h3><p>Cap your trade size, open trades, buys a day and daily loss.</p></div>
-  <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.500 13v7M13 16.500h7"/></svg><h3>Several sandboxes</h3><p>Run different rules side by side and compare them.</p></div>
-  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0"/></svg><h3>Phone alerts</h3><p>Get a message when the bot buys or sells.</p></div>
-  <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/></svg><h3>Works as an app</h3><p>Add it to the home screen of your phone or desktop.</p></div>
+ <style>
+ .fx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+ .fx-kicker{font:600 12px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);margin:0 0 12px;display:inline-flex;align-items:center;gap:8px}
+ .fx-kicker i{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+ .fx-head h2{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.025em}
+ .fx-head p{margin:0;max-width:400px;font-size:15px;line-height:1.5;color:#98a59f}
+
+ .fx-shell{position:relative;border-radius:20px;border:1px solid #22302a;background:#16201c;overflow:hidden;box-shadow:0 28px 70px -36px #000}
+ .fx-shell::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(540px,72%);height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.6;z-index:3;pointer-events:none}
+ .fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#18231e}
+ .fx-cell{--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;padding:24px 26px 26px;background:linear-gradient(180deg,#080c0a 0%,#050706 100%);overflow:hidden;isolation:isolate;transition:background .25s}
+ .fx-cell::before{content:"";position:absolute;inset:0;background:radial-gradient(280px circle at var(--mx) var(--my),#3ddc9718,transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:0}
+ .fx-cell::after{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff0d 1px,transparent 1px) 0 0/18px 18px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 24%,#000 10%,transparent 90%);mask-image:radial-gradient(ellipse 70% 70% at 50% 24%,#000 10%,transparent 90%);opacity:.45;transition:opacity .3s;pointer-events:none;z-index:0}
+ .fx-cell:hover::before{opacity:1}
+ .fx-cell:hover::after{opacity:.85}
+ .fx-cell>*{position:relative;z-index:1}
+
+ .fx-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+ .fx-idx{font:500 11px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.1em;color:#62736b}
+ .fx-vis{height:76px;display:flex;align-items:center;margin-bottom:18px}
+ .fx-cell h3{margin:0 0 7px;font-size:18.5px;line-height:1.25;letter-spacing:-.015em;color:var(--tx)}
+ .fx-cell p{margin:0;font-size:14px;line-height:1.52;color:#93a09a;max-width:34ch}
+
+ /* 01: Rug checks */
+ .fx-checks{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;width:100%}
+ .fx-chk{display:flex;align-items:center;gap:7px;font:500 11.5px/1 ui-monospace,SFMono-Regular,monospace;color:#8fa098;padding:6px 9px;border-radius:7px;border:1px solid #1b2722;background:#0a100d;transition:border-color .25s,color .25s}
+ .fx-chk i{width:13px;height:13px;border-radius:50%;background:#182b23;border:1px solid #2c4a3d;display:grid;place-items:center;flex:none;font-style:normal;font-size:8.5px;color:var(--ac);transition:background .25s,box-shadow .25s}
+ .fx-cell:hover .fx-chk{border-color:#2b473b;color:#cde7dc}
+ .fx-cell:hover .fx-chk i{background:#1fa97a33;box-shadow:0 0 10px #3ddc9755}
+
+ /* 02: Smart exits */
+ .fx-exit{width:100%;height:70px;display:block;overflow:visible}
+ .fx-exit .tp{stroke:#3ddc9766;stroke-dasharray:3 4;stroke-width:1}
+ .fx-exit .sl{stroke:#ff6b8155;stroke-dasharray:3 4;stroke-width:1}
+ .fx-exit .ln{fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #3ddc9744)}
+ .fx-exit .dot{fill:var(--ac);transition:transform .3s;transform-origin:178px 18px}
+ .fx-exit text{font:500 9.5px ui-monospace,SFMono-Regular,monospace;fill:#7d9188;letter-spacing:.05em}
+ .fx-exit .tpt{fill:var(--ac)}.fx-exit .slt{fill:var(--dn)}
+ .fx-cell:hover .fx-exit .dot{filter:drop-shadow(0 0 10px var(--ac))}
+
+ /* 03: Safety limits */
+ .fx-caps{width:100%;position:relative;display:flex;flex-direction:column;gap:9px;padding-right:18px}
+ .fx-caps::after{content:"";position:absolute;top:-4px;bottom:-4px;right:16%;border-right:1px dashed #ff6b8188}
+ .fx-cap{display:flex;align-items:center;gap:10px}
+ .fx-cap span{font:500 10.5px/1 ui-monospace,SFMono-Regular,monospace;color:#7f8f88;width:44px;flex:none}
+ .fx-cap i{flex:1;height:5px;border-radius:99px;background:#161f1b;overflow:hidden;position:relative}
+ .fx-cap u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1fa97a,var(--ac));transition:width .4s cubic-bezier(.22,1,.36,1)}
+ .fx-cap:nth-child(1) u{width:58%}.fx-cap:nth-child(2) u{width:70%}.fx-cap:nth-child(3) u{width:42%}
+ .fx-cell:hover .fx-cap:nth-child(1) u{width:66%}.fx-cell:hover .fx-cap:nth-child(2) u{width:78%}.fx-cell:hover .fx-cap:nth-child(3) u{width:52%}
+
+ /* 04: Several sandboxes */
+ .fx-lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+ .fx-lane{border:1px solid #1e2b25;border-radius:9px;background:#0a100d;padding:9px 10px;display:flex;flex-direction:column;gap:8px;transition:transform .3s,border-color .3s}
+ .fx-lane span{font:500 10px/1 ui-monospace,SFMono-Regular,monospace;color:#7a8b83}
+ .fx-lane i{display:block;height:20px;border-radius:4px;background:linear-gradient(180deg,#3ddc9730,#3ddc9708);border-top:1.5px solid var(--ac)}
+ .fx-lane:nth-child(2) i{height:28px}.fx-lane:nth-child(3) i{height:15px;background:linear-gradient(180deg,#7dffc422,#7dffc406)}
+ .fx-cell:hover .fx-lane{border-color:#2e4a3d}
+ .fx-cell:hover .fx-lane:nth-child(2){transform:translateY(-3px)}
+
+ /* 05: Phone alerts */
+ .fx-alerts{display:flex;flex-direction:column;gap:7px;width:100%}
+ .fx-toast{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:9px;border:1px solid #1d2a24;background:#0a100d;font:500 11.5px/1 ui-monospace,SFMono-Regular,monospace;transition:transform .3s,border-color .3s}
+ .fx-toast b{display:inline-flex;align-items:center;gap:7px;color:#dbeae3;font-weight:500}
+ .fx-toast i{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+ .fx-toast em{font-style:normal;color:var(--up)}
+ .fx-toast:nth-child(2){opacity:.68}
+ .fx-toast:nth-child(2) i{background:#4da3ff;box-shadow:0 0 8px #4da3ff88}
+ .fx-toast:nth-child(2) em{color:#8fbfff}
+ .fx-cell:hover .fx-toast:first-child{border-color:#355e4c;transform:translateX(3px)}
+ .fx-cell:hover .fx-toast:nth-child(2){opacity:.95;transform:translateX(3px)}
+
+ /* 06: Works as an app */
+ .fx-devices{display:flex;align-items:flex-end;gap:12px;width:100%}
+ .fx-desk{flex:1;height:58px;border-radius:8px;border:1px solid #24332c;background:#0a100d;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .3s}
+ .fx-desk-bar{display:flex;gap:4px}
+ .fx-desk-bar i{width:4px;height:4px;border-radius:50%;background:#2b3d35}
+ .fx-desk-line{height:4px;width:62%;border-radius:99px;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+ .fx-phone{width:38px;height:66px;border-radius:9px;border:1px solid #2e433a;background:linear-gradient(180deg,#0f1a15,#070b09);padding:7px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;flex:none;box-shadow:0 10px 24px -10px #3ddc9755;transition:transform .3s,border-color .3s}
+ .fx-phone-dot{width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,var(--ac2),var(--ac));box-shadow:0 0 12px #7dffc466}
+ .fx-phone-bar{width:16px;height:2px;border-radius:99px;background:#3a4f46}
+ .fx-cell:hover .fx-desk{border-color:#335345}
+ .fx-cell:hover .fx-phone{border-color:#7dffc488;transform:translateY(-3px)}
+
+ @media(max-width:920px){.fx-grid{grid-template-columns:repeat(2,1fr)}}
+ @media(max-width:580px){
+  .fx-grid{grid-template-columns:1fr}
+  .fx-cell{padding:22px 20px}
+ }
+ @media(prefers-reduced-motion:reduce){
+  .fx-cell,.fx-cell::before,.fx-cell::after,.fx-chk,.fx-chk i,.fx-cap u,.fx-lane,.fx-toast,.fx-desk,.fx-phone{transition:none}
+ }
+ </style>
+ <div class="fx-head">
+  <div>
+   <p class="fx-kicker"><i></i>Built in</p>
+   <h2>Everything in <span>one sandbox</span></h2>
+  </div>
+  <p>Six tools built in from day one—no extra scripts, bots, or servers to wire up.</p>
  </div>
+ <div class="fx-shell">
+  <div class="fx-grid">
+   <article class="fx-cell">
+    <div class="fx-top"><span class="fx-idx">01</span></div>
+    <div class="fx-vis" aria-hidden="true">
+     <div class="fx-checks">
+      <span class="fx-chk"><i>✓</i>Liquidity</span>
+      <span class="fx-chk"><i>✓</i>Holders</span>
+      <span class="fx-chk"><i>✓</i>Dev wallet</span>
+      <span class="fx-chk"><i>✓</i>RugCheck</span>
+     </div>
+    </div>
+    <h3>Rug checks</h3>
+    <p>Looks at liquidity, holders, the dev wallet and RugCheck warnings before buying.</p>
+   </article>
+
+   <article class="fx-cell">
+    <div class="fx-top"><span class="fx-idx">02</span></div>
+    <div class="fx-vis" aria-hidden="true">
+     <svg class="fx-exit" viewBox="0 0 240 70" preserveAspectRatio="xMidYMid meet">
+      <line class="tp" x1="0" y1="16" x2="212" y2="16"/><text class="tpt" x="218" y="19">TP</text>
+      <line class="sl" x1="0" y1="56" x2="212" y2="56"/><text class="slt" x="218" y="59">SL</text>
+      <path class="ln" d="M4,48 L36,42 L68,46 L104,30 L138,34 L178,18 L206,24"/>
+      <circle class="dot" cx="178" cy="18" r="4"/>
+     </svg>
+    </div>
+    <h3>Smart exits</h3>
+    <p>Take profit, stop loss, trailing stop and a time limit.</p>
+   </article>
+
+   <article class="fx-cell">
+    <div class="fx-top"><span class="fx-idx">03</span></div>
+    <div class="fx-vis" aria-hidden="true">
+     <div class="fx-caps">
+      <div class="fx-cap"><span>Size</span><i><u></u></i></div>
+      <div class="fx-cap"><span>Open</span><i><u></u></i></div>
+      <div class="fx-cap"><span>Loss</span><i><u></u></i></div>
+     </div>
+    </div>
+    <h3>Safety limits</h3>
+    <p>Cap your trade size, open trades, buys a day and daily loss.</p>
+   </article>
+
+   <article class="fx-cell">
+    <div class="fx-top"><span class="fx-idx">04</span></div>
+    <div class="fx-vis" aria-hidden="true">
+     <div class="fx-lanes">
+      <div class="fx-lane"><span>Set A</span><i></i></div>
+      <div class="fx-lane"><span>Set B</span><i></i></div>
+      <div class="fx-lane"><span>Set C</span><i></i></div>
+     </div>
+    </div>
+    <h3>Several sandboxes</h3>
+    <p>Run different rules side by side and compare them.</p>
+   </article>
+
+   <article class="fx-cell">
+    <div class="fx-top"><span class="fx-idx">05</span></div>
+    <div class="fx-vis" aria-hidden="true">
+     <div class="fx-alerts">
+      <div class="fx-toast"><b><i></i>SELL · $MANGO</b><em>+24.0%</em></div>
+      <div class="fx-toast"><b><i></i>BUY · $NOVA</b><em>0.05 SOL</em></div>
+     </div>
+    </div>
+    <h3>Phone alerts</h3>
+    <p>Get a message when the bot buys or sells.</p>
+   </article>
+
+   <article class="fx-cell">
+    <div class="fx-top"><span class="fx-idx">06</span></div>
+    <div class="fx-vis" aria-hidden="true">
+     <div class="fx-devices">
+      <div class="fx-desk">
+       <div class="fx-desk-bar"><i></i><i></i><i></i></div>
+       <div class="fx-desk-line"></div>
+      </div>
+      <div class="fx-phone">
+       <span class="fx-phone-dot"></span>
+       <span class="fx-phone-bar"></span>
+      </div>
+     </div>
+    </div>
+    <h3>Works as an app</h3>
+    <p>Add it to the home screen of your phone or desktop.</p>
+   </article>
+  </div>
+ </div>
+ <script>
+ (()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ document.querySelectorAll('.fx-cell').forEach(c=>{
+  c.addEventListener('pointermove',e=>{
+   const r=c.getBoundingClientRect();
+   c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+   c.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+ });})();
+ </script>
 </div></section>
 
 <section id="journal"><div class="wrap">
@@ -472,16 +966,46 @@ window.anim=(fn,ids)=>{let last=0,first=true;(function run(t){requestAnimationFr
 </div></footer>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
-const c=document.getElementById('wave'),x=c.getContext('2d');
-function draw(){
- const w=c.width=c.clientWidth,h=c.height=c.clientHeight;
- for(let r=0;r<34;r++)for(let i=0;i<=w;i+=11){
-  const y=h*.34+r*9+Math.sin(i/130+r/7)*55+Math.sin(i/57-r/5)*22;
-  x.fillStyle=`rgba(${r%3?'61,220,151':'125,255,196'},${.15+.6*Math.abs(Math.sin(i/210+r/11))})`;
-  x.fillRect(i,y,2,2);
+const c=document.getElementById('wave'),x=c.getContext('2d'),waveRM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ww=0,wh=0,wPhase=0,wLast=0;
+function sizeWave(){
+ const nw=c.clientWidth,nh=c.clientHeight;
+ if(!nw||!nh||(nw===ww&&nh===wh))return;
+ const d=Math.min(devicePixelRatio||1,2);
+ ww=nw;wh=nh;
+ c.width=Math.round(ww*d);
+ c.height=Math.round(wh*d);
+ x.setTransform(d,0,0,d,0,0);
+}
+function drawWave(p){
+ if(!ww||!wh)return;
+ x.clearRect(0,0,ww,wh);
+ const rows=34;
+ for(let r=0;r<rows;r++){
+  const rgb=r%3?'61,220,151':'125,255,196';
+  const rowFade=Math.sin((r/(rows-1))*Math.PI);
+  for(let i=0;i<=ww;i+=11){
+   const y=wh*.33+r*9+Math.sin(i/165+r/7.5+p)*46+Math.sin(i/88-r/5.5-p*0.65)*16;
+   const shimmer=.18+.56*Math.abs(Math.sin(i/240+r/11+p*0.4));
+   x.fillStyle=`rgba(${rgb},${(shimmer*(0.35+0.65*rowFade)).toFixed(3)})`;
+   x.fillRect(i,y,2,2);
+  }
  }
 }
-draw();addEventListener('resize',draw);
+sizeWave();drawWave(0);
+addEventListener('resize',()=>{sizeWave();if(waveRM)drawWave(0)});
+if(!waveRM){
+ (function waveLoop(now){
+  requestAnimationFrame(waveLoop);
+  if(document.hidden){wLast=now;return}
+  const rc=c.getBoundingClientRect();
+  if(rc.bottom<=0||rc.top>=innerHeight){wLast=now;return}
+  const dt=wLast?Math.min(50,now-wLast):16;
+  wLast=now;
+  wPhase+=dt*0.00028;
+  drawWave(wPhase);
+ })(performance.now());
+}
 (()=>{const C={up:'#3ddc97',dn:'#ff6b81'},V={fx:true,theme:'dark'},RM=matchMedia('(prefers-reduced-motion:reduce)').matches,BASE={m:'classic',e:'bars',t:'antenna',g:60,a:true};
 const mixc=(h,k)=>{const n=parseInt(h.slice(1),16),f=k>=0?255:0,a=Math.abs(k);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(f-v)*a).toString(16).padStart(2,'0')).join('')};
 const font=(w,s)=>w+' '+s+'px "Inter Tight",sans-serif';
