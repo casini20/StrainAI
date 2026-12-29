@@ -626,13 +626,15 @@ dialog{z-index:50}
 #sbpop{position:fixed;z-index:120;width:232px;padding:6px;border:1px solid var(--ln2);border-radius:14px;background:var(--sf);box-shadow:0 18px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);animation:sbpop .14s ease-out}@keyframes sbpop{from{opacity:0;transform:translateY(-4px) scale(.97)}}@media(prefers-reduced-motion:reduce){#sbpop{animation:none}}
 #sbpop header{padding:6px 10px 8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbpop hr{border:0;border-top:1px solid var(--ln);margin:5px 4px}
 #sbpop button{display:flex;align-items:center;gap:11px;width:100%;height:auto;border:0;border-radius:9px;background:none;text-align:left;padding:8px 10px;font-size:13.5px;color:var(--tx);cursor:pointer}#sbpop button:hover,#sbpop button:focus-visible{background:var(--sf2)}#sbpop button svg{width:17px;height:17px;color:var(--mu)}#sbpop button small{display:block;font-size:11.5px;color:var(--mu);margin-top:1px}#sbpop button.dn,#sbpop button.dn svg{color:var(--dn)}#sbpop button.dn:hover{background:color-mix(in srgb,var(--dn) 12%,transparent)}
+#rec header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}#rec header h3{margin:0}#rec{margin-bottom:16px;padding:18px 20px}#rec h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:18px}#rec ul{margin:0 0 12px;padding-left:18px;color:var(--mu);font-size:13.5px;line-height:1.6}
+.recg{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:800px){.recg{grid-template-columns:1fr}}.recs{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:10px}.recs small{display:block;font-size:11.5px;color:var(--mu)}.recs b{font-size:15px}#rec .spk{width:100%;height:56px;margin-bottom:12px}#rec .recg p{font-size:11.5px;margin:8px 0 0}
 #mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 #lockcard{text-align:center;border:1px solid #222;background:#0b0b0b;border-radius:16px;padding:48px 24px;margin-bottom:14px}#lockcard[hidden],body:not(.sv) #lockcard{display:none}#lockcard h2{margin:14px 0 8px}#lockcard p{color:#999;max-width:440px;margin:0 auto 22px}#lockcard div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#lockcard a,#lockcard button{border-radius:9px;padding:11px 18px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}#lockcard a{background:#3ddc97;color:#000}#lockcard button{background:none;border:1px solid #333;color:#ededed}#lockcard button[hidden]{display:none}
 #lockcard i,.lki{display:inline-block;width:12px;height:9px;background:currentColor;border-radius:2px;position:relative;margin-top:6px}#lockcard i::before,.lki::before{content:'';position:absolute;left:2px;bottom:100%;width:4px;height:4px;border:2px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}#lockcard i{color:#888;transform:scale(2)}.lki{margin:0 0 0 auto;flex:none}.sbt button.lk{opacity:.5}
 body.locked.sv #mini,body.locked.sv main>.stage,body.locked.sv #sbduo,body.locked #planend,body.locked #run,body.locked #stp,body.locked #rst{display:none!important}
-body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
+body.locked.sv #rec,body:not(.sv) #rec,#rec[hidden],body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
 body:not(.dv) #hud{display:none!important}
 .mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mini button{display:block;text-align:left;padding:14px 18px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);min-width:0}.mini button:hover{border-color:var(--ln2);background:var(--sf2)}
@@ -756,6 +758,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
 </section>
 <section class="sec trader" id="trader" hidden></section>
 </div>
+<section class="dcard" id="rec" aria-label="Recommended rule preset" hidden></section>
 <div class="duo" id="sbduo">
 <section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
 <section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt2"></span></p><div id="log2" class="rtl"></div></section>
@@ -2004,6 +2007,40 @@ g('rl').addEventListener('click',async e=>{const x=e.target.closest('[data-rm]')
   dlg('Apply "'+name+'"?',`<p class="mu">${esc(SB.cur?SB.cur.name:'This sandbox')} uses these entry and exit rules from the next coin on.${SB.cur&&SB.cur.real?' <b class="dn">This sandbox trades real money.</b>':''}</p>`,'Apply',()=>applyPreset(id,name))}});
 g('rl').addEventListener('change',async e=>{if(e.target.id==='rlo'){order=e.target.value;return paint()}if(e.target.id==='rlmin'){least=+e.target.value;return paint()}if(e.target.id==='aut'&&await post('/rulesets',{action:'auto',on:e.target.checked}))load(true)});
 setInterval(()=>{if(open&&!document.hidden&&(of!==SBID||Date.now()-at>(NGROK?180000:60000)))load()},1500);
+/* the sandbox page's recommendation: one preset, why, and its numbers. Proof on newer or your own trades comes first;
+ when nothing made money it says so instead of dressing up the least bad one */
+let RC=null,rcOf=null,rcAt=0,rcBusy=false,rcShown=null;
+const ENOUGH=20;
+function choose(){const all=(RC.library&&RC.library.presets||[]).filter(p=>p.rules&&!p.locked&&p.stats&&p.stats.kept>=ENOUGH),by=f=>(a,b)=>f(b)-f(a);
+ const own=RC.validated&&RC.validated.ok&&RC.sets.find(x=>x.kind==='found'&&x.trust==='ok'&&x.gain>0&&x.pnl>0);
+ if(own)return{p:own,kind:'own'};
+ const held=all.filter(p=>p.proven&&p.unseen).sort(by(p=>p.unseen.avg))[0];if(held)return{p:held,kind:'held'};
+ const won=all.filter(p=>p.stats.avg>0).sort(by(p=>p.stats.avg))[0];if(won)return{p:won,kind:'won'};
+ const least=all.sort(by(p=>p.stats.avg))[0];return least?{p:least,kind:'least'}:null}
+function recPaint(){const el=g('rec');if(!RC||rcOf!==SBID){el.hidden=true;return}el.hidden=false;R2();
+ function R2(){const c=choose(),coins=(RC.library&&RC.library.coins)||0;
+  if(!c){const h=`<header><h3>Recommended rule preset</h3></header><p class="mu">Not enough trades yet to recommend one (${num(coins)} coins tested so far). Keep the sandbox running.</p>`;if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h}return}
+  const p=c.p,t=p.stats,own=c.kind==='own',now=same(p.rules,RC.current),st=(l,v,k)=>`<div><small>${l}</small><b class="${k||''}">${v}</b></div>`;
+  const why={own:[`It did best on this sandbox's own trades: ${sg(p.gain)} compared with your rules now.`,'This way of picking also won on newer trades it had not seen.'],
+   held:[p.unseen&&`On ${p.unseen.kept} newer coins it had not seen, it made ${pp(p.unseen.avg)} per trade.`,p.style?`It did better there than ${esc(p.style)}, the set it started from.`:'It did better there than the set it started from.'],
+   won:[`It made ${pp(t&&t.avg||0)} per trade across ${num(t&&t.kept||0)} coins.`,'It has not yet been confirmed on newer coins, so treat it with care.'],
+   least:['No preset made money on the collected coins right now.','This one lost the least. Practise with it rather than using real money.']}[c.kind];
+  const diff=Object.keys(p.rules).filter(k=>p.rules[k]!==RC.current[k]),u=k=>{const x=(RC.units||{})[k]||'';return v=>x==='$'?'$'+amount(v):v+x};
+  const stats=own?st('Takes',p.kept+' of '+p.n)+st('Won',p.kept?pct(p.win):'–')+st('Result',sg(p.pnl),cls(p.pnl))+st('Deepest drop',sg(p.dd),p.dd<0?'dn':'')
+   :st('Takes',num(t.kept)+' of '+num(t.coins))+st('Won',pct(t.win))+st('Per trade',pp(t.avg),cls(t.avg))+st('All trades added',pp(t.total),cls(t.total))+st('Deepest drop',pp(t.dd),t.dd<0?'dn':'');
+  const html=`<header><h3>${c.kind==='least'?'Least risky to try':'Recommended rule preset'}</h3><button type="button" class="ib" data-to="rules">All presets</button></header>
+  <div class="recg"><div><h4>${esc(p.name)} ${risk(p.risk)}</h4><ul>${why.filter(Boolean).map(w=>`<li>${w}</li>`).join('')}</ul>
+   ${diff.length?`<div class="tags">${diff.slice(0,5).map(k=>`<span>${esc(RC.labels[k]||k)}: ${esc(u(k)(RC.current[k]))} → ${esc(u(k)(p.rules[k]))}</span>`).join('')}${diff.length>5?`<span>+${diff.length-5} more</span>`:''}</div>`:''}</div>
+  <div><div class="recs">${stats}</div>${spark(own?p.curve:t.curve)}<button type="button" class="p go" data-rec="${esc(p.id)}" data-n="${esc(p.name)}"${now?' disabled':''}>${now?'In use in this sandbox':'Use this preset'}</button>
+   <p class="mu">Tested on past coins. It does not promise future results.</p></div></div>`;
+  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}}
+async function recTick(force){if(!document.body.classList.contains('sv')||document.hidden||!token||rcBusy)return;
+ if(!force&&rcOf===SBID&&Date.now()-rcAt<300000)return recPaint();
+ if(rcOf!==SBID)recPaint();rcBusy=true;const want=SBID;
+ try{const r=await call('/rulesets');if(want===SBID){RC=r;rcOf=want;rcAt=Date.now()}}catch(e){rcAt=Date.now()-240000;rcOf=want}rcBusy=false;recPaint()}
+setInterval(recTick,3000);
+g('rec').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b||b.disabled)return;const id=b.dataset.rec,name=b.dataset.n;
+ dlg('Use "'+esc(name)+'"?',`<p class="mu">It changes the entry checks and exits of ${esc(SB.cur?SB.cur.name:'this sandbox')}. Trade size and daily limits stay as you set them.</p>`,'Use it',async()=>{await applyPreset(id,name);recTick(true)})});
 return{show(v){open=v;document.body.classList.toggle('rl',v);if(v){window.scrollTo(0,0);load()}}}})();
 addEventListener('rules-applied',()=>load()); /* the dashboard's own load: balance, rules chip */
 return{sandboxes:()=>({list:ordered(),max:SB.max}),addSandbox:()=>addSb(),openSandbox:id=>{const first=SB.list[0]&&SB.list[0].id,to=id===first?'':id;if(to!==SBID)pick(to)},rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
