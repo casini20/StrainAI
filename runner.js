@@ -133,7 +133,7 @@ function persist(){try{fs.writeFileSync(FILE+'.tmp',JSON.stringify({v:4,sandboxe
 function restore(){if(!fs.existsSync(FILE))return;
  try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));
   if(Array.isArray(d.sandboxes)){
-   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,archived:x.archived===true&&x.real!==true||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set),wk:typeof x.wk==='string'?x.wk:''}));
+   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,archived:x.archived===true||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set),wk:typeof x.wk==='string'?x.wk:''}));
    if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){const seen=new Set();for(const x of ok){if(!x.user){if(x.wk!=='owner/'+x.id)x.wk='';if(x.real&&!x.wk){if(seen.has(''))x.wk='owner/'+x.id;else seen.add('')}}else{if(x.wk!==x.user&&x.wk!==x.user+'/'+x.id)x.wk='';
      if(x.real&&!x.wk){x.wk=seen.has(x.user)?x.user+'/'+x.id:x.user}if(x.wk===x.user){if(seen.has(x.user))x.wk=x.real?x.user+'/'+x.id:'';else seen.add(x.user)}}}sbs=ok}}
   else{ /* settings from before there were several sandboxes: the old wallets become sandboxes, only the one that was in use keeps running */
@@ -177,7 +177,7 @@ async function setWallet(x,to,check){if(!['prop','real'].includes(to))throw{code
  if(r.switching)throw{code:409,msg:'Already switching.'};r.switching=true;try{
   let info={};
   if(x.user){const p=accounts.planOf(x.user);if(to==='prop'&&!p.practice)throw{code:403,msg:'Practice accounts are part of Plus and Max.'};if(to==='real'&&!userReal())throw{code:403,msg:NOT_OPEN};if(to==='real'&&!p.real)throw{code:403,msg:'Your plan does not include real money.'};if(mine(x.user).includes(x))unlocked(x)}
-  if(to==='real'){const others=mine(x.user).filter(y=>y.real&&y.id!==x.id),n=liveFor(x.user);if(others.length>=n)throw{code:409,msg:n===1?`"${others[0].name}" already uses real money. ${x.user?'Your plan allows one live sandbox':'Only one sandbox can trade real money'}. Switch that one to practice first.`:`Your plan allows ${n} live sandboxes.`};
+  if(to==='real'){const others=mine(x.user).filter(y=>y.real&&y.id!==x.id),n=liveFor(x.user);if(others.length>=n)throw{code:409,msg:n===1?`"${others[0].name}"${others[0].archived?' (archived, restore it first)':''} already uses real money. ${x.user?'Your plan allows one live sandbox':'Only one sandbox can trade real money'}. Switch that one to practice first.`:`Your plan allows ${n} live sandboxes.`};
    try{const c=T.settings(await envFor(x,true)),api=T.services(c,fetch);T.need(c,['jupKey']);await T.checkAccess(c,api);info={wallet:c.wallet,balance:(await api.balance())/1e9}}
    catch(e){throw{code:409,msg:'Real money is not ready: '+e.message}}}
   if(check||(to==='real')===x.real)return info;
@@ -276,11 +276,11 @@ async function sandboxAction(b,user){
  const x=getSb(b.sb,user,true);
  if(b.action==='rename'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the sandbox a name.'};x.name=name;persist();return{ok:true}}
  if(b.action==='archive'){if(x.archived)return{ok:true};if(active(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};
-  if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};if(R(x.id).switching)throw{code:409,msg:'Busy, try again in a moment.'};
-  /* stopped: it sells what it holds and buys nothing */
+  if(R(x.id).switching)throw{code:409,msg:'Busy, try again in a moment.'};
+  /* stopped: it sells what it holds and buys nothing. A real one keeps its wallet, its SOL and its live place. */
   x.archived=true;x.mode='stopped';persist();console.log('sandbox archived:',x.name);return{ok:true}}
  if(b.action==='restore'){if(x.archived){delete x.archived;x.mode='paused';persist();console.log('sandbox restored:',x.name)}return{ok:true}}
- if(b.action==='remove'){if(!x.archived&&active(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};
+ if(b.action==='remove'){if(!x.archived&&active(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};if(x.real)throw{code:409,msg:x.archived?'This sandbox uses real money. Restore it, withdraw what is in its wallet and switch it to prop money before deleting it.':'This sandbox uses real money. Switch it to prop money first.'};
   const r=R(x.id);if(r.switching)throw{code:409,msg:'Busy, try again in a moment.'};
   /* a sandbox with a wallet of its own is only removed once that wallet is empty, or nobody could reach the money */
   if(x.user&&x.wk&&x.wk!==x.user&&accounts.walletOf(x.wk)){let have;try{have=await balanceOf(T.settings(await envFor(x,true)))}catch(e){throw{code:409,msg:'The balance of its wallet cannot be checked right now. Try again in a minute.'}}

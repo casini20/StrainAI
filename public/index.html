@@ -1539,7 +1539,7 @@ function sbAct(a,x){const cur=SB.cur&&SB.cur.id===x.id;
  const send=async more=>{if(!await post('/sandboxes',{action:a,sb:x.id,...more}))return;if(cur&&(a==='archive'||a==='remove'))pick('');else load()};
  if(a==='restore')return send();
  if(a==='rename'){dlg('Rename sandbox',`<label>Name<input id="wn3" type="text" maxlength="20" value="${esc(x.name)}" autocomplete="off"></label>`,'Save',()=>send({name:g('wn3').value}));return setTimeout(()=>{const f=g('wn3');if(f){f.focus();f.select()}},50)}
- if(a==='archive')return dlg('Archive this sandbox?',`<p class="mu">"${esc(x.name)}" stops trading, sells any open practice positions and moves to Archived. Its trades, balance and rules are kept, and you can restore it. It still counts towards your sandbox limit.</p>`,'Archive',()=>send());
+ if(a==='archive')return dlg('Archive this sandbox?',`<p class="mu">"${esc(x.name)}" stops trading, sells any open ${x.real?'positions':'practice positions'} and moves to Archived. Its trades, balance and rules are kept, and you can restore it. It still counts towards your sandbox limit.</p>${x.real?'<p class="dn">This sandbox uses real money: open positions are sold at the current market price. The SOL stays in its wallet, and it keeps its live place. Restore it to withdraw.</p>':''}`,'Archive',()=>send());
  dlg('Delete this sandbox?',`<p class="mu">"${esc(x.name)}" with all its trades, balance, lessons and rules is erased. This cannot be undone.</p>`,'Delete',()=>send())}
 addEventListener('pointerdown',e=>{if(!e.target.closest('#sbpop,[data-edit]'))sbClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape')sbClose()});addEventListener('resize',sbClose);
