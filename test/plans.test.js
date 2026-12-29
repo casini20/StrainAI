@@ -149,3 +149,9 @@ test('a max plan that ends leaves one sandbox open and locks the other four; ren
  assert.equal((await take('moe',{sb:id,to:ADDRS[1],amount:0.5})).status,200);
  await wait(20);plans({'id-pia':'plus','id-moe':'max'});await wait(1100); /* the state is kept for a second */
  const after=(await call('moe','/state')).body;assert.equal(after.sbs.filter(x=>x.locked).length,0,JSON.stringify([after.max,after.sbs.map(x=>[x.name,x.locked]),fs.readFileSync(path.join(dir,'plans.json'),'utf8')]))});
+
+test("the owner's first sandbox can be the second live one: its own wallet slot is accepted",()=>{
+ const T=require('../trader.js');
+ assert.equal(T.settings({TRADER_MODE:'practice',TRADER_SLOT:'practice',TRADER_REAL_SLOT:'rpractice'}).slot,'practice');
+ assert.equal(T.settings({TRADER_MODE:'real',TRADER_REAL_SLOT:'rpractice',JUPITER_API_KEY:'k',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'s',PRIVY_WALLET_ID:'w',WALLET_ADDRESS:'So11111111111111111111111111111111111111112',SOLANA_RPC_URL:'http://x'}).slot,'rpractice');
+});
