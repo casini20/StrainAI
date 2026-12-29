@@ -614,6 +614,12 @@ dialog{z-index:50}
 #side .vw svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sds{border-top:1px solid var(--ln);padding-top:14px;min-width:0}.sds>.lbl{display:block;padding:0 10px 8px}
 #side .sbt{flex-direction:column;gap:2px;overflow:visible}#side .sbt button{width:100%;justify-content:flex-start;border-color:transparent;border-radius:8px}#side .sbt button.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#side .sbt button small{margin-left:auto}#side .sbt [data-sb]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#side .sbt [data-sb].drag{position:relative;z-index:2;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:grabbing;border-color:var(--tx);background:var(--sf2);color:var(--tx)}
+#side .sbt [data-sb]{position:relative}.sbe{display:none;position:absolute;right:5px;top:50%;transform:translateY(-50%);width:24px;height:24px;place-items:center;border-radius:6px;background:var(--sf2);border:1px solid var(--ln2);color:var(--mu);cursor:pointer}.sbe:hover{color:var(--tx)}
+.sbe svg,#side .vw .sbe svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sbt [data-sb]:hover .sbe,.sbt [data-sb]:focus-within .sbe{display:grid}@media(hover:none){.sbt [data-sb].on{padding-right:34px}.sbt [data-sb].on .sbe{display:grid}}
+#side .sbt .arh,#side .sbt .ar{color:var(--mu);font-size:12px}
+#sbm{position:fixed;z-index:120;min-width:140px;display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--ln2);border-radius:10px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#sbm button{border:0;border-radius:6px;background:none;text-align:left;padding:8px 10px;font-size:13px;color:var(--tx);cursor:pointer}#sbm button:hover,#sbm button:focus-visible{background:var(--sf2)}#sbm button.dn{color:var(--dn)}
 #mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -1478,7 +1484,7 @@ function planEnd(e){const el=document.getElementById('planend');let seen='';try{
 function lockPaint(j){const on=!!j.locked,el=document.getElementById('lockcard');document.body.classList.toggle('locked',on);el.hidden=!on;if(!on)return;
  el.querySelector('h2').textContent=j.sb.name+' is locked';
  const w=el.querySelector('button');w.hidden=!j.sb.real;w.onclick=()=>CASH.open('wd')}
-function apply(j){planEnd(j.ended);lockPaint(j);const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={list:j.sbs||[],max:j.max||6,liveMax:j.liveMax||1,cur:j.sb};tabsPaint();
+function apply(j){planEnd(j.ended);lockPaint(j);const first=lastCoin===null,b=j.bot,real=b.mode==='real';SB={list:j.sbs||[],arch:j.arch||[],max:j.max||6,liveMax:j.liveMax||1,cur:j.sb};tabsPaint();
  for(const k in j.tok||{})TOK[k]=Object.assign(TOK[k]||{},j.tok[k]);
  RAW=Object.assign(fresh(),j.s||{chip:'NOT RUNNING',vd:b.error||'the bot is starting…'});RAW.pos.forEach(p=>{p.t=TOK[p.t.id]=TOK[p.t.id]||p.t});
  /* every coin checked since the last refresh goes through the robots (not a backlog from a hidden tab). A bought one skips the line. */
@@ -1506,8 +1512,31 @@ function pick(id){swapSb(id);ET={};calm=0;closeCoin();LINE.length=0;lastCoin=las
 /* the order you dragged the sandboxes into, kept in this browser; the server's own list stays as it is */
 const ORD='agentdesk:sbOrder';let sbDrag=false;
 function ordered(){let o=[];try{o=JSON.parse(localStorage.getItem(ORD))||[]}catch(e){}const at=x=>{const i=o.indexOf(x.id);return i<0?1e9:i};return[...SB.list].sort((a,b)=>at(a)-at(b))}
+const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>';
+let archOpen=false;const arch=()=>SB.arch||[];
+/* the small menu behind a sandbox's pencil: rename, archive or delete it */
+function sbClose(){const m=g('sbm');if(m)m.remove()}
+function sbMenu(id,at){const open=g('sbm');sbClose();if(open&&open.dataset.id===id)return;
+ const old=arch().find(x=>x.id===id),x=old||SB.list.find(y=>y.id===id);if(!x)return;
+ const m=document.createElement('div');m.id='sbm';m.dataset.id=id;m.setAttribute('role','menu');
+ m.innerHTML=(old?'<button role="menuitem" data-a="restore">Restore</button>':'<button role="menuitem" data-a="rename">Rename</button><button role="menuitem" data-a="archive">Archive</button>')+'<button role="menuitem" data-a="remove" class="dn">Delete</button>';
+ document.body.appendChild(m);const r=at.getBoundingClientRect();
+ m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';
+ m.style.top=(r.bottom+m.offsetHeight+8>innerHeight?r.top-m.offsetHeight-4:r.bottom+4)+'px';
+ m.querySelector('button').focus();
+ m.onclick=e=>{const b=e.target.closest('button');if(b){sbClose();sbAct(b.dataset.a,x)}}}
+function sbAct(a,x){const cur=SB.cur&&SB.cur.id===x.id;
+ const send=async more=>{if(!await post('/sandboxes',{action:a,sb:x.id,...more}))return;if(cur&&(a==='archive'||a==='remove'))pick('');else load()};
+ if(a==='restore')return send();
+ if(a==='rename'){dlg('Rename sandbox',`<label>Name<input id="wn3" type="text" maxlength="20" value="${esc(x.name)}" autocomplete="off"></label>`,'Save',()=>send({name:g('wn3').value}));return setTimeout(()=>{const f=g('wn3');if(f){f.focus();f.select()}},50)}
+ if(a==='archive')return dlg('Archive this sandbox?',`<p class="mu">"${esc(x.name)}" stops trading, sells any open practice positions and moves to Archived. Its trades, balance and rules are kept, and you can restore it. It still counts towards your sandbox limit.</p>`,'Archive',()=>send());
+ dlg('Delete this sandbox?',`<p class="mu">"${esc(x.name)}" with all its trades, balance, lessons and rules is erased. This cannot be undone.</p>`,'Delete',()=>send())}
+addEventListener('pointerdown',e=>{if(!e.target.closest('#sbm,[data-edit]'))sbClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')sbClose()});addEventListener('resize',sbClose);
+g('sbt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sbe')){e.preventDefault();sbMenu(e.target.dataset.edit,e.target)}});
 function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cur=SB.cur?SB.cur.id:'',first=SB.list[0]&&SB.list[0].id;
- const html=ordered().map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}${x.locked?' lk':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.locked?'<span class="lki" role="img" aria-label="locked"></span>':`${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}`}</button>`).join('')+(SB.list.length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'');
+ const html=ordered().map(x=>`<button role="tab" data-sb="${x.id}" class="${x.id===cur?'on':''}${x.err?' er':''}${x.locked?' lk':''}" aria-selected="${x.id===cur}">${esc(x.name)}${x.real?'<span class="rl">REAL</span>':''}${x.locked?'<span class="lki" role="img" aria-label="locked"></span>':`${x.bal!=null?`<small>${esc(solf(x.bal))}</small>`:''}${x.mode!=='running'?`<small>${esc(x.mode)}</small>`:''}`}<span class="sbe" role="button" tabindex="0" data-edit="${x.id}" aria-label="Rename, archive or delete ${esc(x.name)}" title="Rename, archive or delete">${PEN}</span></button>`).join('')+(SB.list.length+arch().length<SB.max?'<button class="ad" id="sba" aria-label="Add a sandbox">+ Add</button>':'')
+  +(arch().length?`<button type="button" class="arh" aria-expanded="${archOpen}">Archived (${arch().length})</button>`+(archOpen?arch().map(x=>`<button type="button" class="ar" data-edit="${x.id}">${esc(x.name)}<small>restore</small></button>`).join(''):''):'');
  if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}
  if(SB.cur&&SBID!==(SB.cur.id===first?'':SB.cur.id)){SBID=SB.cur.id===first?'':SB.cur.id}}
 /* drag a sandbox above or below another one: at once with a mouse, after a short hold on touch screens */
@@ -1526,7 +1555,7 @@ function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cu
    try{localStorage.setItem(ORD,JSON.stringify(tabs().map(e=>e.dataset.sb)))}catch(e){}
    delete nav.dataset.k;tabsPaint();WV.paint()};
   t.animate([{transform:now},{transform:'none'}],{duration:time,easing:ease}).finished.then(done,done)};
- nav.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sb]');if(!t||e.button||sbDrag)return;b=t;x=e.clientX;y=e.clientY;moved=false;touch=e.pointerType==='touch';if(touch)hold=setTimeout(start,300)});
+ nav.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sb]');if(!t||e.button||sbDrag||e.target.closest('.sbe'))return;b=t;x=e.clientX;y=e.clientY;moved=false;touch=e.pointerType==='touch';if(touch)hold=setTimeout(start,300)});
  addEventListener('pointermove',e=>{if(!b)return;
   if(!sbDrag){if(Math.hypot(e.clientX-x,e.clientY-y)>6){if(touch){clearTimeout(hold);b=null;return}start()}else return}
   /* the held sandbox follows the pointer along the list, and takes a place once it is past a neighbour's middle */
@@ -1540,7 +1569,9 @@ function tabsPaint(){if(sbDrag)return;const el=g('sbt');el.hidden=false;const cu
  nav.addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
  /* letting go after a drag must not also open that sandbox */
  nav.addEventListener('click',e=>{if(moved){moved=false;e.stopImmediatePropagation();e.preventDefault()}},true)})();
-g('sbt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+g('sbt').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed)return sbMenu(ed.dataset.edit,ed);
+ const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('arh')){archOpen=!archOpen;return tabsPaint()}
  if(b.id==='sba')return addSb();if(b.dataset.sb){const first=SB.list[0]&&SB.list[0].id,id=b.dataset.sb===first?'':b.dataset.sb;if(id!==SBID)pick(id)}});
 g('dlg').addEventListener('close',()=>{g('dlg').style.width='';g('dok')&&(g('dok').disabled=false)});
 const openSets=()=>JOURNAL.show('rules');
@@ -1557,7 +1588,7 @@ const NSCSS=document.createElement('style');NSCSS.textContent=`#dlgb h4{margin:1
 @media(max-width:520px){.ns2{grid-template-columns:1fr}#nssets{max-height:220px}}`;document.head.appendChild(NSCSS);
 /* the built-in sets (rulesets.js), so there is something to pick before the server has ranked them */
 const NSETS=[['balanced','Balanced',2,'The standard rules.'],['careful','Careful',1,'Stricter checks, quick exits.'],['shield','Rug shield',1,'Tightest safety checks.'],['deep','Deep liquidity',1,'Bigger pools, easier to sell.'],['scalper','Scalper',2,'Small targets, out in minutes.'],['bold','Bold',3,'Looser checks, bigger targets.'],['micro','Micro cap',3,'Very small coins, big swings.'],['runner','Let it run',3,'Wide stops for big movers.']];
-function addSb(){if(!token)return ask();const n=SB.list.length+1,cur=SB.cur?SB.cur.name:'this sandbox',lives=SB.list.filter(x=>x.real),liveMax=SB.liveMax||1;
+function addSb(){if(!token)return ask();const n=SB.list.length+arch().length+1,cur=SB.cur?SB.cur.name:'this sandbox',lives=SB.list.filter(x=>x.real),liveMax=SB.liveMax||1;
  let mode='practice',set='',mine=[],info={},find='',trades=0,pracNo='',liveNo=lives.length<liveMax?'':liveMax===1?`"${lives[0].name}" uses real money. Your plan allows one such sandbox.`:`All ${liveMax} real-money sandboxes are in use.`;
  /* how a set would have done: your own sets replayed on your trades, shared ones on everybody's */
  const stat=(l,v,c)=>`<span><small>${l}</small><b class="${c||''}">${v}</b></span>`,tone=v=>v>0?'up':v<0?'dn':'';

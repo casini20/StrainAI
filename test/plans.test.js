@@ -155,3 +155,16 @@ test("the owner's first sandbox can be the second live one: its own wallet slot 
  assert.equal(T.settings({TRADER_MODE:'practice',TRADER_SLOT:'practice',TRADER_REAL_SLOT:'rpractice'}).slot,'practice');
  assert.equal(T.settings({TRADER_MODE:'real',TRADER_REAL_SLOT:'rpractice',JUPITER_API_KEY:'k',PRIVY_APP_ID:'a',PRIVY_APP_SECRET:'s',PRIVY_WALLET_ID:'w',WALLET_ADDRESS:'So11111111111111111111111111111111111111112',SOLANA_RPC_URL:'http://x'}).slot,'rpractice');
 });
+
+test('a sandbox can be archived, restored and deleted; an archived one is out of reach until restored',async()=>{
+ const add=await call('owner','/sandboxes',{action:'add',name:'Shelf',start:1}),id=add.body.id;assert.equal(add.status,200);
+ assert.equal((await call('owner','/sandboxes',{action:'archive',sb:id})).status,200);
+ await wait(1100);const s=(await call('owner','/state')).body;
+ assert.ok(!s.sbs.some(x=>x.id===id));assert.ok(s.arch.some(x=>x.id===id&&x.name==='Shelf'));
+ assert.equal((await call('owner','/mode',{sb:id,mode:'running'})).status,404);
+ assert.equal((await call('owner','/sandboxes',{action:'restore',sb:id})).status,200);
+ await wait(1100);assert.equal((await call('owner','/state')).body.sbs.find(x=>x.id===id).mode,'paused');
+ assert.equal((await call('owner','/sandboxes',{action:'archive',sb:id})).status,200);
+ assert.equal((await call('owner','/sandboxes',{action:'remove',sb:id})).status,200);
+ await wait(1100);assert.ok(!(await call('owner','/state')).body.arch.some(x=>x.id===id));
+});

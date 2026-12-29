@@ -97,11 +97,13 @@ const newKey=x=>walletKey(x)||x.user+'/'+x.id;
 function holdWallet(x){if(!x.user){x.wk=ownKey(x);return}x.wk=newKey(x);if(x.wk===x.user)for(const y of mine(x.user))if(y!==x&&y.wk===x.user)y.wk=''}
 /* a sandbox over the plan's number is locked until the plan is renewed. On a plan without practice money the
    first real-money sandbox is the one that stays open. */
-function locked(x){if(!x.user)return false;const p=accounts.planOf(x.user),all=mine(x.user),order=p.practice?all:[...all.filter(y=>y.real),...all.filter(y=>!y.real)];return order.indexOf(x)>=p.max}
+function locked(x){if(!x.user)return false;const p=accounts.planOf(x.user),all=mine(x.user),kept=[...all.filter(y=>!y.archived),...all.filter(y=>y.archived)],order=p.practice?kept:[...kept.filter(y=>y.real),...kept.filter(y=>!y.real)];return order.indexOf(x)>=p.max}
 const LOCKED='This sandbox is locked. Renew your plan to use it again.',unlocked=x=>{if(locked(x))throw{code:403,msg:LOCKED};return x};
 /* may this sandbox buy? The owner's always. Others: not locked, and the plan's kind of money. */
 function allowed(x){if(!x.user)return true;if(admin.banned(x.user))return false;const p=accounts.planOf(x.user);return!locked(x)&&(x.real?userReal()&&p.real&&mine(x.user).filter(y=>y.real&&!locked(y)).indexOf(x)<p.live:p.practice)}
-const getSb=(id,user)=>{const x=id===undefined||id===null||id===''?mine(user)[0]:mine(user).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
+/* an archived sandbox is kept but hidden: only the sandbox actions (any) can reach it */
+const active=user=>mine(user).filter(y=>!y.archived);
+const getSb=(id,user,any)=>{const x=id===undefined||id===null||id===''?active(user)[0]:(any?mine(user):active(user)).find(y=>y.id===String(id));if(!x)throw{code:404,msg:'That sandbox does not exist.'};return x};
 /* the owner may run several live sandboxes too. The first trades with the owner's bot wallet (x.wk ''); every further one
    gets a Privy wallet of its own, 'owner/<id>', and keeps it. */
 const ownKey=x=>x.wk||(mine('').some(y=>y!==x&&y.id!==x.id&&y.real&&!y.wk)?'owner/'+x.id:'');
@@ -131,7 +133,7 @@ function persist(){try{fs.writeFileSync(FILE+'.tmp',JSON.stringify({v:4,sandboxe
 function restore(){if(!fs.existsSync(FILE))return;
  try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));
   if(Array.isArray(d.sandboxes)){
-   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set),wk:typeof x.wk==='string'?x.wk:''}));
+   const count={};const ok=d.sandboxes.filter(x=>{if(!x||!SID.test(x.id)||!cleanName(x.name))return false;const u=typeof x.user==='string'?x.user:'';return(count[u]=(count[u]||0)+1)<=(u?USER_MAXS:MAXS)}).map(x=>({id:x.id,user:typeof x.user==='string'?x.user:'',fresh:x.fresh===true||undefined,archived:x.archived===true&&x.real!==true||undefined,name:cleanName(x.name),real:x.real===true,start:num(x.start)&&x.start>=0.01&&x.start<=1000?x.start:propStart(),cfg:cleanCfg(x.cfg,D),off:(Array.isArray(x.off)?x.off:[]).filter(switchable),mode:MODES.includes(x.mode)?x.mode:'running',auto:typeof x.auto==='boolean'?x.auto:x.real!==true,autoAt:num(x.autoAt)?x.autoAt:0,autoN:num(x.autoN)?x.autoN:0,set:cleanName(x.set),wk:typeof x.wk==='string'?x.wk:''}));
    if(ok.length&&new Set(ok.map(x=>x.id)).size===ok.length){const seen=new Set();for(const x of ok){if(!x.user){if(x.wk!=='owner/'+x.id)x.wk='';if(x.real&&!x.wk){if(seen.has(''))x.wk='owner/'+x.id;else seen.add('')}}else{if(x.wk!==x.user&&x.wk!==x.user+'/'+x.id)x.wk='';
      if(x.real&&!x.wk){x.wk=seen.has(x.user)?x.user+'/'+x.id:x.user}if(x.wk===x.user){if(seen.has(x.user))x.wk=x.real?x.user+'/'+x.id:'';else seen.add(x.user)}}}sbs=ok}}
   else{ /* settings from before there were several sandboxes: the old wallets become sandboxes, only the one that was in use keeps running */
@@ -151,9 +153,9 @@ function shareRules(x,src){const out={...Object.fromEntries(Object.keys(T.RANGE)
 const stateOf=x=>{const t=R(x.id).trader;return t?t.state():null};
 const propFile=(id,kind)=>here(`trader-${kind}-${id}.json`);
 function bal(x){try{const t=R(x.id).trader,s=!x.real&&t?t.state():JSON.parse(fs.readFileSync(propFile(x.id,'state'),'utf8'));return Math.round((s.start+s.total)/1e5)/1e4}catch(e){return x.start}}
-function tabs(user){return mine(user).map(x=>({id:x.id,name:x.name,real:x.real,locked:locked(x),mode:x.mode,bal:x.real?null:bal(x),err:!!R(x.id).error}))}
+function tabs(user){return active(user).map(x=>({id:x.id,name:x.name,real:x.real,locked:locked(x),mode:x.mode,bal:x.real?null:bal(x),err:!!R(x.id).error}))}
 function snapshot(x){const r=R(x.id),t=r.trader,d=t&&t.dashboard(),st=t&&t.state();
- return{mode:x.mode,now:Date.now(),cfg:x.cfg,auto:x.auto,set:x.set,off:x.real?[]:x.off,sb:{id:x.id,name:x.name,real:x.real,start:x.start},sbs:tabs(x.user),locked:locked(x),ended:x.user&&accounts.planOf(x.user).name==='free'?bills.ended(x.user):null,max:maxFor(x.user),liveMax:liveFor(x.user),
+ return{mode:x.mode,now:Date.now(),cfg:x.cfg,auto:x.auto,set:x.set,off:x.real?[]:x.off,sb:{id:x.id,name:x.name,real:x.real,start:x.start},sbs:tabs(x.user),arch:mine(x.user).filter(y=>y.archived).map(y=>({id:y.id,name:y.name})),locked:locked(x),ended:x.user&&accounts.planOf(x.user).name==='free'?bills.ended(x.user):null,max:maxFor(x.user),liveMax:liveFor(x.user),
   wal:{type:x.real?'real':'prop',name:x.real?'Real money':'Prop money'},
   bot:{mode:x.real?'real':'practice',error:r.error,wallet:x.real&&st?st.wallet:'',log:r.log.slice(-12),waiting:t?t.blocked():'',pending:st&&st.pending?st.pending.type+' '+st.pending.sym:''},
   s:d?d.s:null,tok:d?d.tok:{}}}
@@ -271,9 +273,14 @@ async function sandboxAction(b,user){
   full();
   if(b.real===true){liveFull();holdWallet(x);x.real=true}
   sbs.push(x);shareRules(x,src);persist();console.log('sandbox added:',name,start,'SOL');startTrader(x);return{ok:true,id}}
- const x=getSb(b.sb,user);
+ const x=getSb(b.sb,user,true);
  if(b.action==='rename'){const name=cleanName(b.name);if(!name)throw{code:400,msg:'Give the sandbox a name.'};x.name=name;persist();return{ok:true}}
- if(b.action==='remove'){if(mine(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};
+ if(b.action==='archive'){if(x.archived)return{ok:true};if(active(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};
+  if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};if(R(x.id).switching)throw{code:409,msg:'Busy, try again in a moment.'};
+  /* stopped: it sells what it holds and buys nothing */
+  x.archived=true;x.mode='stopped';persist();console.log('sandbox archived:',x.name);return{ok:true}}
+ if(b.action==='restore'){if(x.archived){delete x.archived;x.mode='paused';persist();console.log('sandbox restored:',x.name)}return{ok:true}}
+ if(b.action==='remove'){if(!x.archived&&active(user).length<2)throw{code:409,msg:'Keep at least one sandbox.'};if(x.real)throw{code:409,msg:'This sandbox uses real money. Switch it to prop money first.'};
   const r=R(x.id);if(r.switching)throw{code:409,msg:'Busy, try again in a moment.'};
   /* a sandbox with a wallet of its own is only removed once that wallet is empty, or nobody could reach the money */
   if(x.user&&x.wk&&x.wk!==x.user&&accounts.walletOf(x.wk)){let have;try{have=await balanceOf(T.settings(await envFor(x,true)))}catch(e){throw{code:409,msg:'The balance of its wallet cannot be checked right now. Try again in a minute.'}}
