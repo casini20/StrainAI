@@ -1,7 +1,7 @@
 /* The coin collector. Every coin any sandbox screens is offered here, once. Those that pass the hard safety checks are
    followed for 90 minutes without buying them, and the price path is saved in Supabase (table "coins"). The nightly job
    learn-job.js learns the shared presets from them. Only what the coin looked like and how its price went is kept:
-   no account, sandbox or wallet. Needs SUPABASE_URL and SUPABASE_KEY; COINS=0 turns it off.
+   no account, sandbox or wallet. Needs AUTH_SUPABASE_SECRET_KEY; COINS=0 turns it off.
    Limits: the price is a market price, not a quote; a coin still being followed is lost when the server restarts. */
 'use strict';
 const has=v=>typeof v==='number'&&isFinite(v);
@@ -53,6 +53,7 @@ function collector({url,key,fetchFn=fetch,now=Date.now,max=2500,sample=0.03,foll
  return{watch,tick,flush,stats:()=>({following:live.size,waiting:done.length,saved,full}),close(){clearInterval(timer);timer=null}}}
 
 /* null when it is switched off or there is no database */
-function fromEnv(env,opts={}){const url=(env.SUPABASE_URL||'').trim().replace(/\/+$/,''),key=(env.SUPABASE_KEY||'').trim();
- return env.COINS==='0'||!url||!key?null:collector({url,key,...opts})}
-module.exports={collector,fromEnv,thin,passes};
+/* the project accounts are in (as accounts.js), not SUPABASE_URL: that one is for trades and may be another project */
+function database(env){const url=(env.AUTH_SUPABASE_URL||'https://sltdnajzbzlrlxsmhbkc.supabase.co').trim().replace(/\/+$/,''),key=(env.AUTH_SUPABASE_SECRET_KEY||'').trim();return key?{url,key}:null}
+function fromEnv(env,opts={}){const db=database(env);return env.COINS==='0'||!db?null:collector({...db,...opts})}
+module.exports={collector,fromEnv,database,thin,passes};

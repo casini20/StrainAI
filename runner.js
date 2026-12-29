@@ -330,8 +330,9 @@ let library=null,libJob=null;
 const coins=require('./coins.js').fromEnv(process.env,{log:m=>console.log(m)});
 /* what the job learned, read at most every 30 minutes; used while it is under 3 days old */
 let learnedShared=null,learnedAt=0;
-async function fromJob(){const url=(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,''),key=(process.env.SUPABASE_KEY||'').trim();
- if(!url||!key)return null;
+async function fromJob(){const db=require('./coins.js').database(process.env);
+ if(!db)return null;
+ const{url,key}=db;
  if(Date.now()-learnedAt>18e5){learnedAt=Date.now();
   try{const r=await fetch(url+'/rest/v1/learned_presets?id=eq.1&select=at,data',{headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})},signal:AbortSignal.timeout(10000)});
    if(r.ok){const row=(await r.json())[0];learnedShared=row&&Date.now()-Date.parse(row.at)<3*864e5?row.data:null}}catch(e){console.error('learned presets:',e.message)}}

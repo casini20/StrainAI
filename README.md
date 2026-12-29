@@ -260,7 +260,7 @@ Set `MARKET_FEE_WALLET=<your Solana address>` in `.env` to let people sell prese
 
 ## Coin collector and nightly learning
 
-With `SUPABASE_URL` and `SUPABASE_KEY` set, every coin the sandboxes screen that passes the hard safety checks (plus a 3% sample of the others) is followed for 90 minutes and saved. `COINS=0` turns it off. Make the tables once:
+With `AUTH_SUPABASE_SECRET_KEY` set (the project accounts are in), every coin the sandboxes screen that passes the hard safety checks (plus a 3% sample of the others) is followed for 90 minutes and saved. `COINS=0` turns it off. Make the tables once:
 
     create table if not exists public.coins (
       mint text primary key, at timestamptz not null, sym text,
@@ -272,4 +272,4 @@ With `SUPABASE_URL` and `SUPABASE_KEY` set, every coin the sandboxes screen that
     grant select, insert, delete on public.coins to service_role;
     grant select, insert, update on public.learned_presets to service_role;
 
-`learn-job.js` learns the shared presets every night on GitHub Actions. Add `SUPABASE_URL` and `SUPABASE_KEY` under the repository's Settings, Secrets and variables, Actions. The server uses the result while it is under 3 days old; before 1,000 coins it keeps learning from trades.
+`learn-job.js` learns the shared presets every night on GitHub Actions. Add that project's address and secret key as `SUPABASE_URL` and `SUPABASE_KEY` under the repository's Settings, Secrets and variables, Actions. The server uses the result while it is under 3 days old; before 1,000 coins it keeps learning from trades.
