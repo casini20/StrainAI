@@ -41,4 +41,4 @@ edit('public/start/index.html',hook);
 /* Vercel Web Analytics on every page but the owner's. Only the page path is sent: what follows ? or # can hold
    sign-in tokens and payment ids. */
 const stats="<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};va('beforeSend',function(e){return Object.assign({},e,{url:e.url.split(/[?#]/)[0]})})</script><script defer src=\"/_vercel/insights/script.js\"></script>";
-for(const p of['index','dashboard','login/index','start/index','checkout/index','profile/index','upgrade/index','welcome/index'])edit(`public/${p}.html`,h=>h.includes('/_vercel/insights/')?h:h.replace('</head>',()=>stats+'</head>'));
+for(const p of['index','dashboard','login/index','start/index','checkout/index','profile/index','upgrade/index','welcome/index','terms/index','privacy/index'])edit(`public/${p}.html`,h=>h.includes('/_vercel/insights/')?h:h.replace('</head>',()=>stats+'</head>'));

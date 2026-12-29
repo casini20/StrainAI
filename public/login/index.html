@@ -23,6 +23,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 .lr{display:flex;justify-content:space-between;align-items:end}.lr a{font-size:13px;margin-bottom:6px}
 .swap{text-align:center;color:#9a9a9a;margin:4px 0 12px}
 #msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:13px;color:#f5cf4f}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;font-size:13px;color:#bbb;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;padding:0;flex:none;accent-color:#3ddc97}.agree a{color:#f4f4f4;font-weight:700;text-decoration:underline}.agree.miss{color:#ff8b8b}
 .back{display:block;text-align:center;font-size:13px;color:#9a9a9a;margin-top:12px}
 .show{display:block;padding:0;height:100vh;position:sticky;top:0;border-left:1px solid #1b1b1b;background:#040605;overflow:hidden}
 .wall{position:absolute;inset:16px 16px 0 16px;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:start;opacity:.75;-webkit-mask-image:linear-gradient(#000 60%,#0004 92%,transparent);mask-image:linear-gradient(#000 60%,#0004 92%,transparent)}
@@ -51,6 +52,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 <main class="side"><div class="card">
  <a class="brand" href="/welcome"><img src="/logo.svg" height="28" alt="">StrainAI</a>
  <h1 id="title">Welcome back</h1><p class="sub" id="sub">Sign in to your account</p>
+ <label class="agree" id="agree" hidden><input type="checkbox" id="terms"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
  <div id="social"><button type="button" class="google" id="google"><b aria-hidden="true">G</b>Continue with Google</button>
  <div class="or">OR</div></div>
  <form id="f">
@@ -71,6 +73,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
   <p class="hint">No email? <button type="button" class="text" id="resend">Send again</button></p>
   <a class="back" href="#" id="change">Use a different email</a>
  </div>
+ <div id="gate" hidden><button type="button" id="accept">Continue</button><a class="back" href="#" id="nope">Sign out</a></div>
  <div id="in" hidden><button type="button" id="out">Sign out</button><a class="back" href="/dashboard">Open the dashboard</a></div>
  <p id="msg" role="status"></p><p class="swap" id="swap"><span id="ask">Don't have an account?</span> <a href="#register" id="other">Sign up</a></p>
 </div></main>
@@ -88,6 +91,11 @@ const first=new URLSearchParams(location.hash.slice(1)||location.search);
 let user=null,recovering=first.get('type')==='recovery';
 /* must match Supabase: Authentication > Sign In / Providers > Email > Email OTP length */
 const CODE_LENGTH=6,WAIT=60;
+/* the date of the Terms and Privacy Policy; accounts keep the one they accepted */
+const TERMS='2026-12-29',accepted=()=>!!(user&&user.user_metadata&&user.user_metadata.terms);
+/* the box ticked before leaving for Google is remembered until we are back */
+const ticked=on=>{try{if(on===undefined)return Date.now()-localStorage.getItem('strainai:agreed')<6e5;on?localStorage.setItem('strainai:agreed',Date.now()):localStorage.removeItem('strainai:agreed')}catch(e){return false}};
+function agreed(){const ok=$('terms').checked;$('agree').classList.toggle('miss',!ok);if(!ok)say('Please accept the Terms of Service and Privacy Policy first.');return ok}
 let pending=null,left=0,timer=0; /* pending: {email,type} while we wait for the emailed code */
 const sb=window.supabase&&window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -104,7 +112,7 @@ function cooldown(){clearInterval(timer);left=WAIT;
  const tick=()=>{$('resend').disabled=left>0;$('resend').textContent=left>0?'Send again in '+left+'s':'Send again';if(left--<=0)clearInterval(timer)};
  tick();timer=setInterval(tick,1000)}
 function ask(email,type){pending={email,type};$('f').reset();$('code').value='';$('boxes').classList.remove('bad');boxes();cooldown();show();$('code').focus()}
-function show(){if(pending){
+function show(){$('gate').hidden=true;$('agree').hidden=true;if(pending){
   $('title').textContent='Check your email';$('sub').textContent=pending.type==='recovery'?'Enter the code to reset your password':'Enter the code to finish signing up';
   $('to').textContent=pending.email;$('verify').hidden=false;$('social').hidden=$('f').hidden=$('in').hidden=$('swap').hidden=true;
   document.title='Check your email · StrainAI';return}
@@ -112,12 +120,14 @@ function show(){if(pending){
  $('title').textContent=recovering?'Choose a new password':done?'You are signed in':r?'Create your account':'Welcome back';
  $('sub').textContent=recovering?'At least 8 characters':done?user.email:r?'Free to start':'Sign in to your account';
  $('social').hidden=done||recovering;$('f').hidden=done;$('in').hidden=!done;$('swap').hidden=done||recovering;
+ $('agree').hidden=!(r&&!done);
  $('mail').hidden=recovering;$('email').required=!recovering;
  $('pwl').textContent=recovering?'New password':'Password';
  $('go').textContent=recovering?'Save password':r?'Register':'Sign in';
  $('again').hidden=!(r||recovering);$('pw2').required=r||recovering;$('pw').autocomplete=r||recovering?'new-password':'current-password';$('forgot').hidden=r||recovering;
  $('ask').textContent=r?'Already have an account?':"Don't have an account?";$('other').textContent=r?'Sign in':'Sign up';$('other').href=r?'#login':'#register';
- document.title=(recovering?'New password':done?'Account':r?'Register':'Sign in')+' · StrainAI';meter()}
+ document.title=(recovering?'New password':done?'Account':r?'Register':'Sign in')+' · StrainAI';meter();
+ if(done&&!accepted()){$('title').textContent='One more step';$('agree').hidden=$('gate').hidden=false;$('social').hidden=$('f').hidden=$('in').hidden=$('swap').hidden=true}}
 $('pw').oninput=meter;
 document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>eyes(b,$(b.dataset.for).type==='password'));
 $('f').onreset=()=>setTimeout(()=>{document.querySelectorAll('.eye').forEach(b=>eyes(b,false));meter()});
@@ -130,22 +140,28 @@ async function run(job){if(!sb){say('Could not load sign-in. Check your connecti
 
 /* signed in and the server has accounts: on to the dashboard. /login#account stays here, to sign out. */
 let accounts=null;
-async function go(){if(!user||recovering||location.hash==='#account')return;
+async function go(){if(!user||recovering)return;
+ if(!accepted()){if(!ticked())return;ticked(false);const x=await sb.auth.updateUser({data:{terms:TERMS}});if(x.error)say(x.error.message);return}
+ if(location.hash==='#account')return;
  accounts=accounts||fetch('/server',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(s=>!!s.accounts).catch(()=>false);
  if(await accounts&&user&&!recovering&&location.hash!=='#account')location.replace('/dashboard')}
 if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;if(user)pending=null;show();go()});
 if(first.get('error_description'))say(first.get('error_description'));
 
-$('google').onclick=()=>run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}));
+$('google').onclick=()=>{if(location.hash==='#register'){if(!agreed())return;ticked(true)}else ticked(false);run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}))};
+$('accept').onclick=()=>{if(!agreed())return;ticked(true);run(async()=>{await go();return{}})};
+$('nope').onclick=e=>{e.preventDefault();$('out').click()};
+$('terms').onchange=()=>{$('agree').classList.remove('miss');say('')};
 $('forgot').onclick=e=>{e.preventDefault();const email=$('email').value.trim();
  if(!email||!$('email').checkValidity()){say('Type your email first, then press Forgot password.');return}
  run(async()=>{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(!r.error)ask(email,'recovery');return r})};
 $('out').onclick=()=>run(async()=>{const r=await sb.auth.signOut();if(!r.error)$('f').reset();return r});
 $('f').onsubmit=e=>{e.preventDefault();const email=$('email').value.trim(),password=$('pw').value,r=location.hash==='#register';
  if((r||recovering)&&password!==$('pw2').value){say('The passwords are not the same.');return}
+ if(r&&!agreed())return;
  run(async()=>{
   if(recovering){const x=await sb.auth.updateUser({password});if(!x.error){recovering=false;$('f').reset();show();say('Password saved.');go()}return x}
-  if(r){const x=await sb.auth.signUp({email,password,options:{emailRedirectTo:back}});if(!x.error&&!x.data.session)ask(email,'signup');return x}
+  if(r){const x=await sb.auth.signUp({email,password,options:{emailRedirectTo:back,data:{terms:TERMS}}});if(!x.error&&!x.data.session)ask(email,'signup');return x}
   const x=await sb.auth.signInWithPassword({email,password});if(!x.error)$('f').reset();
   /* signed up earlier but never confirmed: send a new code */
   else if(x.error.code==='email_not_confirmed'||/not confirmed/i.test(x.error.message)){const y=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:back}});ask(email,'signup');return y}
