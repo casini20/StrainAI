@@ -109,7 +109,7 @@ function services(c,fetchFn){
    if(!r||!r.value||r.value.owner!==PUMP)return null;const d=Buffer.from(r.value.data[0],'base64');return d.length>48?{complete:d[48]===1}:null}}}
 
 /* ---------- trader ---------- */
-function createTrader({c,api,feeds,dir,store=null,shadow=null,now=Date.now,log=console.log,pendingMs=150000,retryMs=1500,studyMs=180000,noRouteMs=300000,control=()=>false,onTrade=()=>{},migrateMs=900000}){
+function createTrader({c,api,feeds,dir,store=null,shadow=null,coins=null,now=Date.now,log=console.log,pendingMs=150000,retryMs=1500,studyMs=180000,noRouteMs=300000,control=()=>false,onTrade=()=>{},migrateMs=900000}){
  /* onTrade: told about every buy and sell (runner.js turns them into phone notifications). Never stops the bot. */
  const tell=e=>{try{onTrade(e)}catch(x){}};
  const {D,AGENTS,cfg,misses,featOf}=strategy(),FILE=path.join(dir,`trader-state-${c.slot}.json`),flag=n=>fs.existsSync(path.join(dir,n))||control(n);
@@ -420,6 +420,7 @@ function createTrader({c,api,feeds,dir,store=null,shadow=null,now=Date.now,log=c
     const stop_=()=>list.slice(n+1).reverse().forEach(x=>queue.push(x.pool)); /* not looked at yet: back in line */
     if(blocked()){queue.push(pool);stop_();break}
     seen(t.addr);V.n++;V.tok[t.addr]={...t,id:t.addr,price:1};const stop=screen(t);Object.assign(V.tok[t.addr],{score:t.score,chk:t.chk});
+    if(coins)try{coins.watch(t,featOf(t))}catch(e){}
     if(stop>=0){if(shadow)follow(t);decided(t,stop);continue}
     /* one coin that passes ends the round, so open positions get their price check next */
     stop_();
@@ -501,13 +502,13 @@ function retrier(log,now=Date.now){const state=new Map(),shown=new Map();
 const locks=new Set();let unlocking=false;
 function unlockOnExit(f){locks.add(f);if(unlocking)return;unlocking=true;process.on('exit',()=>{for(const l of locks)try{fs.unlinkSync(l)}catch(e){}})}
 /* checks, one-copy lock, then the endless loop. Used by this file and by runner.js */
-async function launch(c,api,{log,control,onTrade,shadow,store}){
+async function launch(c,api,{log,control,onTrade,shadow,store,coins}){
  need(c,['jupKey']);
  if(c.real)await checkAccess(c,api);
  const lock=path.join(__dirname,`trader-${c.slot}.lock`),pid=+(fs.existsSync(lock)&&fs.readFileSync(lock,'utf8'));
  if(pid&&pid!==process.pid){let alive=true;try{process.kill(pid,0)}catch(e){alive=e.code==='EPERM'}if(alive)throw new Error(`Another trader seems to be running (process ${pid}). If not, delete ${path.basename(lock)}.`)}
  fs.writeFileSync(lock,String(process.pid));unlockOnExit(lock);if(!control)for(const s of['SIGINT','SIGTERM'])process.on(s,()=>process.exit(0));
- const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:store===undefined?require('./store.js').fromEnv(process.env):store,shadow,log,control,onTrade});
+ const trader=createTrader({c,api,feeds:require('./feeds.js'),dir:__dirname,store:store===undefined?require('./store.js').fromEnv(process.env):store,shadow,coins,log,control,onTrade});
  log(c.real?'*** REAL TRADING: this spends real money ***':'PRACTICE: real market quotes, no money is spent');
  log(describe(trader.rules())+(c.real?'':` · practice account ${sol(trader.state().start+trader.state().total)}`));
  let quit=false;

@@ -299,7 +299,7 @@ async function launchTrader(x){const r=R(x.id);
  /* another account's real sandbox runs only while that is switched on, or to sell what it still holds */
  if(x.user&&x.real&&!userReal()&&!heldReal(x)){r.error=NOT_OPEN;return}
  try{const c=T.settings({...await envFor(x,x.real),PRACTICE_SOL:String(x.start),TRADER_RULES:rulesName(x.id),TRADER_LEARNED:learnedName(x.id)});
-  r.trader=await T.launch(c,T.services(c,fetch),{log,store:x.user?null:undefined,control:n=>n==='STOP'?x.mode!=='running'||!allowed(x):n==='SELLALL'&&x.mode==='stopped',shadow:x.user?null:shadow,onTrade:e=>{push.notify(tradeMsg(x,e),x.user);if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
+  r.trader=await T.launch(c,T.services(c,fetch),{log,store:x.user?null:undefined,control:n=>n==='STOP'?x.mode!=='running'||!allowed(x):n==='SELLALL'&&x.mode==='stopped',shadow:x.user?null:shadow,coins,onTrade:e=>{push.notify(tradeMsg(x,e),x.user);if(e.type==='sell'&&e.rec)data.addTrade(slotOf(x),x.real,e.rec)}});r.error=''}
  catch(e){r.error=e.message;console.error(x.name+' did not start:',e.message);r.retry=setTimeout(()=>{if(sbOf(x.id))startTrader(x)},60000)}}
 /* ---- rule sets: judged by replaying the collected trades (rulesets.js), picked by hand or automatically ---- */
 const SAVED=here('trader-rulesets.json');
@@ -326,6 +326,16 @@ function liveResult(x,rules){const t=R(x.id).trader,out={n:0,w:0,pnl:0};for(cons
  out.pnl=sol4(out.pnl);return out}
 /* ---- the shared library (library.js): presets learned from all sandboxes' trades, and the ones people listed ---- */
 let library=null,libJob=null;
+/* coins every sandbox screens, followed and saved for the nightly learning job (coins.js, learn-job.js) */
+const coins=require('./coins.js').fromEnv(process.env,{log:m=>console.log(m)});
+/* what the job learned, read at most every 30 minutes; used while it is under 3 days old */
+let learnedShared=null,learnedAt=0;
+async function fromJob(){const url=(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,''),key=(process.env.SUPABASE_KEY||'').trim();
+ if(!url||!key)return null;
+ if(Date.now()-learnedAt>18e5){learnedAt=Date.now();
+  try{const r=await fetch(url+'/rest/v1/learned_presets?id=eq.1&select=at,data',{headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})},signal:AbortSignal.timeout(10000)});
+   if(r.ok){const row=(await r.json())[0];learnedShared=row&&Date.now()-Date.parse(row.at)<3*864e5?row.data:null}}catch(e){console.error('learned presets:',e.message)}}
+ return learnedShared}
 /* rebuilt in the background when enough new trades came in, at most every 10 minutes */
 function shared(){const n=data.count(),stale=!library||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
  if(stale&&!libJob)libJob=LIB.buildAsync({recs:data.forRank(false),D,RANGE:T.RANGE}).then(r=>{library={...r,n,at:Date.now(),measured:new Map(),trades:LIB.pool(data.forRank(false))}}).catch(e=>console.error('preset library:',e.message)).finally(()=>{libJob=null});
@@ -347,11 +357,11 @@ const plain=(t,max)=>String(t==null?'':t).replace(/[\u0000-\u001f<>]/g,' ').trim
 /* a listing's numbers are measured by the server on the shared trades, never taken from the person who listed it.
    The rules of a paid preset leave the server only for its seller and its buyers. */
 async function libraryView(user){await shared();if(!library)return{coins:0,need:LIB.NEED,at:0,presets:[],owner:!user,creator:creatorName(user),hidden:0};
- const gone=new Set(hidden());
+ const gone=new Set(hidden()),job=await fromJob(),shown=job&&Array.isArray(job.presets)?job:library;
  const listed=shop.view(user).map(s=>{const rules={...RS.pick(D),...s.rules},stats=library.measured.get(s.id)||LIB.measure(library.trades,rules);library.measured.set(s.id,stats);
   const p={...s,group:'community',rules,stats,price:s.price/1e9};
   if(s.earned!==undefined)p.earned=s.earned/1e9;if(s.locked)delete p.rules;return p});
- return{coins:library.coins,need:library.need,at:library.at,selling:shop.enabled,fee:require('./market.js').FEE_PCT,presets:[...library.presets,...listed].filter(p=>!gone.has(p.id)),owner:!user,creator:creatorName(user),hidden:user?0:gone.size}}
+ return{coins:shown.coins,need:shown.need,at:shown.at||learnedAt,selling:shop.enabled,fee:require('./market.js').FEE_PCT,presets:[...shown.presets,...listed].filter(p=>!gone.has(p.id)),owner:!user,creator:creatorName(user),hidden:user?0:gone.size}}
 /* rules sent by the preset maker: only known rules, each within its range, on top of the sandbox's own */
 function given(x,rules){const out=RS.pick(baseOf(x));if(rules&&typeof rules==='object')for(const k of RS.KEYS){const v=rules[k];if(v===undefined)continue;
   if(!num(v)||v<T.RANGE[k][0]||v>T.RANGE[k][1])throw{code:400,msg:`${RS.LABEL[k]||k} must be from ${T.RANGE[k][0]} to ${T.RANGE[k][1]}.`};out[k]=v}return out}
@@ -387,7 +397,7 @@ async function setsAction(b,user){const x=getSb(b.sb,user);
  if(b.action==='remove'||b.action==='restore'){if(user)throw{code:403,msg:'Only the owner can do that.'};const id=String(b.id);
   if(b.action==='restore'){writeHidden([]);return{ok:true}}
   if(/^m[0-9a-f]{10}$/.test(id))shop.takeDown(id);
-  else{await shared();if(!library||!library.presets.some(p=>p.id===id))throw{code:404,msg:'Not found.'};writeHidden([...new Set([...hidden(),id])])}
+  else{await shared();const job=await fromJob();if(![...(job&&job.presets||[]),...(library&&library.presets||[])].some(p=>p.id===id))throw{code:404,msg:'Not found.'};writeHidden([...new Set([...hidden(),id])])}
   return{ok:true}}
  if(b.action==='buy'||b.action==='confirm')return buyPreset(b,user);
  if(b.action==='measure'){await shared();return{ok:true,stats:library?LIB.measure(library.trades,given(x,b.rules)):null}}

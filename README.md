@@ -257,3 +257,17 @@ The Rules page learns presets from the closed trades of all sandboxes on the ser
 ### Selling presets
 
 Set `MARKET_FEE_WALLET=<your Solana address>` in `.env` to let people sell presets for SOL. Buyers pay from their own wallet in one transaction: 90% goes into the seller's sandbox wallet (they withdraw it from there), 10% to that address. Without it, presets can only be published for free. Purchases are recorded in `trader-sales.json`: back it up. Check the rules for selling trading strategies where you operate before turning this on.
+
+## Coin collector and nightly learning
+
+With `SUPABASE_URL` and `SUPABASE_KEY` set, every coin the sandboxes screen that passes the hard safety checks (plus a 3% sample of the others) is followed for 90 minutes and saved. `COINS=0` turns it off. Make the tables once:
+
+    create table if not exists public.coins (
+      mint text primary key, at timestamptz not null, sym text,
+      sample boolean not null default false, feat jsonb not null, path text not null);
+    create index if not exists coins_by_time on public.coins (at desc);
+    create table if not exists public.learned_presets (id int primary key, at timestamptz not null, data jsonb not null);
+    alter table public.coins enable row level security;
+    alter table public.learned_presets enable row level security;
+
+`learn-job.js` learns the shared presets every night on GitHub Actions. Add `SUPABASE_URL` and `SUPABASE_KEY` under the repository's Settings, Secrets and variables, Actions. The server uses the result while it is under 3 days old; before 1,000 coins it keeps learning from trades.

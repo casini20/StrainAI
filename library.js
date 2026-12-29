@@ -11,11 +11,11 @@ const RS=require('./rulesets.js');
 const STAKE=1e8,NEED=60,MAX=6000,has=v=>typeof v==='number'&&isFinite(v);
 
 /* the trades everyone's presets are learned from, oldest first */
-function pool(recs){const seen=new Set(),out=[];
+function pool(recs,max=MAX){const seen=new Set(),out=[];
  for(const t of [...recs].sort((a,b)=>a.at-b.at)){if(!t||!t.feat||!has(t.pnl)||!(t.cost>0))continue;
   const coin=String(t.id).split('-').pop()+':'+Math.floor(t.at/36e5);if(seen.has(coin))continue;seen.add(coin);
   const r={id:out.length,at:t.at,cost:STAKE,pnl:t.pnl/t.cost*STAKE,feat:t.feat,path:t.path||null};if(t.shadow)r.shadow=true;out.push(r)}
- return out.slice(-MAX)}
+ return out.slice(-max)}
 
 /* one set of rules on the pool: coins it takes, how often it won, the average return of a trade (%), and the total (%) */
 const measure=(recs,rules)=>{const e=RS.evaluate(recs,rules),d=RS.detail(recs,rules),pc=v=>Math.round(v/STAKE*1e4)/100;
@@ -31,8 +31,8 @@ const GOALS=[
 function mistakes(recs,from,to){const out={avoided:0,missed:0,addedWins:0,addedLosses:0};for(const t of recs){const a=RS.passes(t.feat,from),b=RS.passes(t.feat,to);
  if(a&&!b)t.pnl<0?out.avoided++:t.pnl>0&&out.missed++;else if(b&&!a)t.pnl<0?out.addedLosses++:t.pnl>0&&out.addedWins++}return out}
 
-function*steps({recs,D,RANGE}){
- const data=pool(recs),N=data.length,full=p=>({...RS.pick(D),...p.rules});
+function*steps({recs,D,RANGE,max}){
+ const data=pool(recs,max),N=data.length,full=p=>({...RS.pick(D),...p.rules});
  const ready=[];for(const p of RS.PRESETS){yield;const rules=full(p);ready.push({id:'g-'+p.id,group:'ready',name:p.name,note:p.note,risk:p.risk,rules,stats:measure(data,rules)})}
  const learned=[];
  if(N>=NEED){
