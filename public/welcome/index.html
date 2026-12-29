@@ -1186,29 +1186,9 @@ cv.ontouchstart=e=>{if(hit(e.touches[0]))e.preventDefault()};
 setInterval(()=>{if(seen(['nv'])){fill();fire()}},700);anim(draw,['nv']);
 })();
 </script>
-<dialog id="lib" aria-labelledby="libh">
-<div class="lib-top"><div><h3 id="libh">Rule library</h3><p>Ready-made presets. Pick one to get started.</p></div><button type="button" id="libclose" aria-label="Close">✕</button></div>
-<div class="lib-grid">
-<article><header><h4>Balanced</h4><span class="r2">Medium risk</span></header><p>The rules every new sandbox starts with.</p><ul><li>Default entry checks</li><li>Default exits</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Careful</h4><span class="r1">Lower risk</span></header><p>Stricter checks, quick exits.</p><ul><li>Take profit 30%</li><li>Stop loss 10%</li><li>Trailing stop 8%</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Rug shield</h4><span class="r1">Lower risk</span></header><p>The tightest safety checks on creator, insiders and holders.</p><ul><li>Top 10 holders max 20%</li><li>Creator holds max 1%</li><li>Stop loss 12%</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Deep liquidity</h4><span class="r1">Lower risk</span></header><p>Bigger pools and more holders, so selling is easier.</p><ul><li>Liquidity from $50k</li><li>300+ holders</li><li>Time limit 45 min</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Scalper</h4><span class="r2">Medium risk</span></header><p>Small targets, tight stop, out within minutes.</p><ul><li>Take profit 20%</li><li>Stop loss 8%</li><li>Time limit 8 min</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Bold</h4><span class="r3">Higher risk</span></header><p>Looser checks, bigger targets.</p><ul><li>Take profit 60%</li><li>Stop loss 20%</li><li>Trailing stop 15%</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Micro cap</h4><span class="r3">Higher risk</span></header><p>Only very small coins: larger swings both ways.</p><ul><li>Market cap max $100k</li><li>Take profit 80%</li><li>Time limit 20 min</li></ul><a href="/start">Use preset</a></article>
-<article><header><h4>Let it run</h4><span class="r3">Higher risk</span></header><p>Wide stops and a long time limit for the rare big mover.</p><ul><li>Take profit 150%</li><li>Trailing stop 20%</li><li>Time limit 90 min</li></ul><a href="/start">Use preset</a></article>
-</div>
-</dialog>
-<style>
-button.rs-cta{font-family:inherit;cursor:pointer}
-#lib{max-width:none;width:min(960px,94vw);max-height:88vh;padding:24px;background:#070707;color:#f4f4f4;border:1px solid #2e2e2e;border-radius:18px;overflow:auto;overscroll-behavior:contain}#lib::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
-.lib-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}.lib-top h3{margin:0;font-size:22px}.lib-top p{margin:4px 0 0;color:#9a9a9a;font-size:13px}#libclose{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #2e2e2e;background:none;color:#f4f4f4;cursor:pointer}
-.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.lib-grid article{display:flex;flex-direction:column;gap:10px;border:1px solid #222;border-radius:14px;padding:15px;background:#000}.lib-grid header{display:flex;flex-direction:column;gap:5px;align-items:flex-start;margin:0;padding:0}.lib-grid h4{margin:0;font-size:16px}
-.lib-grid header{min-height:0;text-align:left}.lib-grid header::before,.lib-grid header::after{content:none}.lib-grid article p{max-width:none;margin:0}.lib-grid li{padding:5px 0;border-top:1px solid #1b1b1b}.lib-grid li::before{content:none}.lib-grid article:hover{transform:none;box-shadow:none;border-color:#3ddc9788}
-.lib-grid header span{font-size:11px;border-radius:99px;padding:2px 9px;background:#123527;color:#3ddc97}.lib-grid header span.r2{background:#33280f;color:#f5bd4f}.lib-grid header span.r3{background:#371820;color:#ff6b81}
-.lib-grid p{margin:0;color:#9a9a9a;font-size:12.5px;line-height:1.45}.lib-grid ul{list-style:none;margin:0 0 auto;padding:0;font-size:12px}.lib-grid li{padding:4px 0;border-top:1px solid #1b1b1b}
-.lib-grid a{text-align:center;text-decoration:none;font-size:13px;font-weight:600;padding:9px;border-radius:10px;background:#3ddc97;color:#04150d}
-</style>
-<script>(()=>{const d=document.getElementById('lib');document.body.append(d);document.getElementById('libopen').onclick=()=>d.showModal();document.getElementById('libclose').onclick=()=>d.close();d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})})()</script>
+<script src="/rulelib.js"></script>
+<style>button.rs-cta{font-family:inherit;cursor:pointer}</style>
+<script>/* "Use preset" keeps the choice for /start, which hands it on to the new account */
+document.getElementById('libopen').onclick=()=>ruleLib({onUse:p=>{try{const A=JSON.parse(localStorage.getItem('strainai:start2'))||{};A.preset={id:p.id,name:p.name};A.risk=['low','medium','high'][(p.risk||2)-1];localStorage.setItem('strainai:start2',JSON.stringify(A))}catch(e){}location.href='/start'}})</script>
 </body>
 </html>

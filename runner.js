@@ -372,7 +372,7 @@ function tradeMsg(x,e){const who=x.name+(e.real?' · REAL':' · practice'),tag=x
  const pct=e.cost?(e.got/e.cost-1)*100:0;
  return{title:`Sold ${e.sym}  ${pct>=0?'+':''}${pct.toFixed(1)}%`,body:`${fmt(e.pnl,true)} (${e.why}) · today ${fmt(e.day,true)} · ${who}`,tag,real:e.real}}
 /* the files that make the dashboard an installable app with notifications; public, like the page */
-const FILES={'/sw.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png','/favicon.svg':'image/svg+xml','/logo.svg':'image/svg+xml','/login/dashboard.webp':'image/webp','/login/stats.webp':'image/webp','/login/calendar.webp':'image/webp','/login/panel.webp':'image/webp','/login/sandbox.webp':'image/webp','/login/brain.webp':'image/webp','/login/features.webp':'image/webp','/login/presets.webp':'image/webp','/login/bento.webp':'image/webp','/login/cards.webp':'image/webp'};
+const FILES={'/rulelib.js':'text/javascript; charset=utf-8','/sw.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png','/favicon.svg':'image/svg+xml','/logo.svg':'image/svg+xml','/login/dashboard.webp':'image/webp','/login/stats.webp':'image/webp','/login/calendar.webp':'image/webp','/login/panel.webp':'image/webp','/login/sandbox.webp':'image/webp','/login/brain.webp':'image/webp','/login/features.webp':'image/webp','/login/presets.webp':'image/webp','/login/bento.webp':'image/webp','/login/cards.webp':'image/webp'};
 async function pushAction(b,user){const sub=b.sub&&typeof b.sub==='object'?b.sub:null,ep=sub?String(sub.endpoint||''):'';
  if(b.action==='status')return{key:push.publicKey,on:!!ep&&push.has(ep,user),realOnly:push.realOnly(ep,user),devices:push.count(user)};
  if(b.action==='on'){push.add(sub,b.realOnly===true,user);const r=await push.send({title:'Notifications are on',body:'You will get a message when '+(b.realOnly===true?'the real-money bot':'a bot')+' buys or sells.',tag:'welcome'},ep);
@@ -428,8 +428,8 @@ const server=http.createServer(async(req,res)=>{try{
   res.writeHead(200,{'Content-Type':FILES[path],'Cache-Control':path==='/sw.js'?'no-cache':'public, max-age=86400'});return res.end(fs.readFileSync(f))}
  /* the dashboard's data requests (public, read only) */
  if(path.startsWith('/api/')&&req.method==='GET'){const r=await feeds(req.url);return send(res,r.status,r.body)}
- /* the library as a visitor sees it before signing up: free presets only, names and replay numbers, never the rules */
- if(path==='/presets'&&req.method==='GET'){const l=await libraryView('');return send(res,200,{coins:l.coins,presets:l.presets.filter(p=>!p.price).map(p=>({id:p.id,name:p.name,note:p.note||'',risk:p.risk||0,group:p.group,by:p.group==='community'?p.by:'',kept:p.stats.kept,win:p.stats.win,avg:p.stats.avg}))},req)}
+ /* the library as a visitor sees it before signing up: free presets only, replay numbers and the four exit and size rules shown on a card */
+ if(path==='/presets'&&req.method==='GET'){const l=await libraryView('');return send(res,200,{coins:l.coins,presets:l.presets.filter(p=>!p.price).map(p=>({id:p.id,name:p.name,note:p.note||'',risk:p.risk||0,group:p.group,by:p.group==='community'?p.by:'',proven:!!p.proven,kept:p.stats.kept,win:p.stats.win,avg:p.stats.avg,total:p.stats.total,dd:p.stats.dd,curve:p.stats.curve,rules:p.rules?{tp:p.rules.tp,sl:p.rules.sl,hold:p.rules.hold,maxMc:p.rules.maxMc}:null}))},req)}
  const user=await userOf(req);if(user===null)return send(res,401,{error:'Sign in again.'});
  /* to anyone but the owner this address does not exist */
  if(path==='/admin-api'){if(user!=='')return send(res,404,{error:'Not found.'});
