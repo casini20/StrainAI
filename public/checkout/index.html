@@ -94,7 +94,7 @@ const priceFor=(p,b,n)=>(b==='yearly'?Math.round(cents(p.monthly)*(100-YEAR_OFF[
 let method='paypal',pp=null,ppState='',ppErr='',coins=null,coin='',price=null,codeMsg='',order=null,err='',busy=false,seen=false,timer=0,copied='';
 async function call(path,body){const s=sb&&(await sb.auth.getSession()).data.session;if(!s){location.href='/login#register';throw new Error('Sign in first.')}
  const r=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+s.access_token,'ngrok-skip-browser-warning':'1'},body:body&&JSON.stringify(body)});
- let j;try{j=await r.json()}catch(e){}if(!r.ok||!j)throw new Error(j&&j.error||'The server cannot be reached. Try again in a moment.');return j}
+ let j;try{j=await r.json()}catch(e){}if(!r.ok||!j)throw new Error(j&&j.error||'We cannot connect right now. Try again in a moment.');return j}
 function qrSvg(text){const c=QRLIB.default(0,'H');c.addData(text);c.make();const n=c.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(c.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
  return`<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code of the payment"><path fill="#000" d="${d}"/></svg>`}
 const field=(label,value,k)=>`<div class="field"><div><small>${label}</small><b>${value}</b></div><button type="button" data-copy="${k}">${copied===k?'Copied':'Copy'}</button></div>`;

@@ -60,7 +60,7 @@ nav button{display:flex;align-items:center;gap:10px;transition:background .15s,c
     <section><form id="fp"><div class="in"><h2 id="pwh">Change password</h2><label for="pw">New password</label><input id="pw" type="password" minlength="8" required autocomplete="new-password"><div class="meter" aria-hidden="true"><i id="meter"></i></div>
       <label for="pw2">Repeat new password</label><input id="pw2" type="password" minlength="8" required autocomplete="new-password"></div>
      <div class="ft"><span class="mu">At least 8 characters.</span><button class="p">Save password</button></div></form></section>
-    <section><div class="in"><h2>Sessions</h2><p class="mu">Log out here, or everywhere you are signed in. Your bot keeps running on the server.</p></div>
+    <section><div class="in"><h2>Sessions</h2><p class="mu">Log out here, or everywhere you are signed in. Your bot keeps running.</p></div>
      <div class="ft"><button type="button" id="out">Log out</button><button type="button" id="outall">Log out of all devices</button></div></section>
    </div>
   </div>
@@ -111,7 +111,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{history.replac
  const info=t=>$('planinfo').textContent=t;
  fetch('/wallets',{headers:{Authorization:'Bearer '+data.session.access_token,'ngrok-skip-browser-warning':'1'}}).then(r=>r.ok?r.json():Promise.reject()).then(w=>{
   $('plan').textContent=w.account?w.plan[0].toUpperCase()+w.plan.slice(1):'Owner';
-  info(!w.account?'This is the server owner account.':w.practice?'Live and practice sandboxes.':'Live sandboxes only. Practice is part of Plus and Max.')}).catch(()=>info('Your plan could not be loaded. Is your server running?'))})();
+  info(!w.account?'This is the owner account.':w.practice?'Live and practice sandboxes.':'Live sandboxes only. Practice is part of Plus and Max.')}).catch(()=>info('Your plan could not be loaded. Try again in a moment.'))})();
 </script>
 </body>
 </html>
