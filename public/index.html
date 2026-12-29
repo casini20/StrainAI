@@ -1717,7 +1717,7 @@ const WV=(()=>{
   if(d.acc){const first=SB.list[0]&&SB.list[0].id,id=d.acc===first?'':d.acc;if(id!==SBID){pick(id);paint()}return}
   if(d.w==='reset')return SERVER.reset();
   if(d.w==='more'){all=!all;return paint()}
-  if(d.w==='dep')return CASH.open('dep');if(d.w==='wd')return CASH.open('wd');if(d.w==='switch')return openWallets(W.type==='real'?'':'real');
+  if(d.w==='dep')return CASH.open('dep');if(d.w==='wd')return CASH.open('wd');if(d.w==='switch')return W.type==='real'?openWallets(''):goLive();
   if(d.w==='copy'&&navigator.clipboard)navigator.clipboard.writeText(W.real.address).then(()=>{copied=Date.now();paint();setTimeout(paint,2100)},()=>{})});
  return{show(v){shown=v;at=0;paint()},paint,qr}})();
 /* the wallet button in the header and its menu. The amount is the free SOL from the state the page already reads. */
@@ -1736,7 +1736,7 @@ const MENU=(()=>{
    +item('set',live()?'Wallet settings':'Go live',live()?'Address, practice or live':'Trade with real SOL');
   el.hidden=false;const r=g('wlt').getBoundingClientRect();el.style.top=r.bottom+8+'px';el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px'}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;close();
-  if(m==='dep'||m==='wd')return CASH.open(m);if(m==='page')return JOURNAL.show('wallet');openWallets(live()?'':'real')});
+  if(m==='dep'||m==='wd')return CASH.open(m);if(m==='page')return JOURNAL.show('wallet');live()?openWallets(''):goLive()});
  addEventListener('click',e=>{if(!el.hidden&&!el.contains(e.target)&&!g('wlt').contains(e.target))close()});
  addEventListener('keydown',e=>{if(e.key==='Escape')close()});addEventListener('resize',close);addEventListener('scroll',close,{passive:true});
  return{open,label}})();
@@ -1753,6 +1753,11 @@ const solf=n=>n==null?'unknown':(+n).toLocaleString('en-US',{maximumFractionDigi
 const showDlg=()=>{const d=g('dlg');if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')},closeDlg=()=>{const d=g('dlg');d.close?d.close():d.removeAttribute('open')};
 let wtab='';
 /* t: 'real' or 'prop' opens on that side; otherwise the one in use */
+/* going live is one short warning, not the wallet window */
+async function goLive(){if(!token)return ask();
+ try{await call('/wallets',{to:'real',check:true});
+  dlg('Go live?','<p class="mu">This sandbox will trade real SOL from its own wallet, and you can lose all of it. <b>Its practice data (balance, positions and history) will be reset.</b> It starts paused: deposit SOL, then press Resume.</p>','Go live',async()=>{if(await post('/wallets',{to:'real'}))after()})}
+ catch(x){tell('Not done',x.message)}}
 function openWallets(t){if(!token)return ask();werr='';wtab=t==='real'||t==='prop'?t:'';WL=null;showDlg();wpaint();wfetch()}
 async function wfetch(){try{WL=await call('/wallets');werr=''}catch(e){werr=e.message}if(g('wmg'))wpaint()}
 const after=()=>{lastCoin=lastTrade=null;load()};
@@ -1765,7 +1770,7 @@ function wpaint(){const el=g('dlgb');if(!el)return;const cur=SB.cur||{name:'Sand
  let body='';
  if(!onReal)body=`<span class="mu">Practice balance</span><b class="wmb">${esc(solf(p.bal))}</b><p class="mu">Pretend money to test the bot. Started with ${esc(solf(p.start))}.</p>${state}`
    +(real?'<button type="button" class="wmgo" data-use="prop">Switch to practice</button>':'<button type="button" class="wmsec" data-rst="1">Reset balance</button>');
- else if(!r||!r.address)body=`<p class="mu">${esc((r&&r.note)||'No wallet yet.')}</p>`;
+ else if(!r||!r.address)body=`<p class="mu">${esc((r&&r.note)||'No wallet yet.')}</p>${!real&&r&&r.ready?'<button type="button" class="wmgo" data-use="real">Start using real money</button>':''}`;
  else{const taken=!real&&WL.realTaken,one=(WL.live||1)===1,low=r.bal!=null&&r.bal<0.021;
    body=`<span class="mu">In your bot wallet</span><b class="wmb">${esc(solf(r.bal))}</b>
    <div class="madr"><code>${esc(r.address)}</code><button type="button" data-copy="1">Copy</button></div>
@@ -1780,9 +1785,7 @@ g('dlgb').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(d.rst){closeDlg();return SERVER.reset()}
  if(d.dep)return CASH.open('dep');
  if(d.wd)return CASH.open('wd');
- if(d.use==='real'){try{const w=await call('/wallets',{to:'real',check:true});
-   dlg('Switch to real money?',`<p class="mu">${token?'After switching, press Resume to start trading with real SOL from this wallet.':'This sandbox will start trading right away with real SOL from this wallet.'} You can lose all of it.</p><p style="overflow-wrap:anywhere">${esc(w.wallet)}<br><b>${esc((+w.balance).toFixed(5))} SOL</b></p>`,'Use real money',async()=>{if(await post('/wallets',{to:'real'})){after();setTimeout(()=>openWallets('real'))}})}
-  catch(x){tell('Not done',x.message)}return}
+ if(d.use==='real')return goLive();
  if(d.use==='prop'){if(await post('/wallets',{to:'prop'})){closeDlg();after()}return}
  if(d.ren){const nm=SB.cur?SB.cur.name:'';dlg('Rename sandbox',`<label>Name<input id="wn2" type="text" maxlength="20" value="${esc(nm)}" autocomplete="off"></label>`,'Save',async()=>{if(await post('/sandboxes',{action:'rename',name:g('wn2').value}))load()});return}
  if(d.del){dlg('Remove this sandbox?',`<p class="mu">"${esc(SB.cur?SB.cur.name:'')}" with all its trades, balance, lessons and rules is erased. Its robot looks stay in this browser only. This cannot be undone.</p>`,'Remove',async()=>{if(await post('/sandboxes',{action:'remove'}))pick('')})}});

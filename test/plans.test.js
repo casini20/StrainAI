@@ -83,8 +83,11 @@ test('a new sandbox can start with a chosen rule set, or live and paused',async(
  const a=await call('owner','/sandboxes',{action:'add',name:'Picked',start:5,set:'scalper'});assert.equal(a.status,200);
  const l=await call('owner','/sandboxes',{action:'add',name:'Live one',start:1,real:true});assert.equal(l.status,200,JSON.stringify(l.body));
  const state=(await call('owner','/state?sb='+l.body.id)).body;assert.equal(state.bot.mode,'real');assert.equal(state.mode,'paused');
- assert.equal((await call('owner','/sandboxes',{action:'add',name:'Second live',start:1,real:true})).status,409);
- for(const id of[a.body.id,l.body.id]){await call('owner','/mode',{sb:id,mode:'stopped'});if(id===l.body.id)await call('owner','/wallets',{sb:id,to:'prop'});await call('owner','/sandboxes',{action:'remove',sb:id})}});
+ /* a second live sandbox of the owner gets a wallet of its own; the first keeps the bot wallet */
+ const two=await call('owner','/sandboxes',{action:'add',name:'Second live',start:1,real:true});assert.equal(two.status,200,JSON.stringify(two.body));
+ const w1=(await call('owner','/wallets?sb='+l.body.id)).body.real.address,w2=(await call('owner','/wallets?sb='+two.body.id)).body.real.address,saved=JSON.parse(fs.readFileSync(path.join(dir,'accounts.json')));
+ assert.equal(w1,saved.owner.address);assert.equal(w2,saved['owner/'+two.body.id].address);assert.notEqual(w1,w2);
+ for(const id of[a.body.id,l.body.id,two.body.id]){await call('owner','/mode',{sb:id,mode:'stopped'});if(id!==a.body.id)assert.equal((await call('owner','/wallets',{sb:id,to:'prop'})).status,200);assert.equal((await call('owner','/sandboxes',{action:'remove',sb:id})).status,200)}});
 
 test('a deposit is an unsigned transfer to the caller\'s own wallet',async()=>{
  const from='So11111111111111111111111111111111111111112',r=await call('fay','/deposit',{from,amount:0.5});assert.equal(r.status,200);
