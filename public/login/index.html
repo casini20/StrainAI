@@ -144,7 +144,9 @@ async function go(){if(!user||recovering)return;
  if(!accepted()){if(!ticked())return;ticked(false);const x=await sb.auth.updateUser({data:{terms:TERMS}});if(x.error)say(x.error.message);return}
  if(location.hash==='#account')return;
  accounts=accounts||fetch('/server',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(s=>!!s.accounts).catch(()=>false);
- if(await accounts&&user&&!recovering&&location.hash!=='#account')location.replace('/dashboard')}
+ if(await accounts&&user&&!recovering&&location.hash!=='#account')location.replace(next()||'/dashboard')}
+/* set by /affiliates, and only good for half an hour */
+function next(){try{const n=JSON.parse(localStorage.getItem('strainai:next'));localStorage.removeItem('strainai:next');return n&&n.to==='/affiliates'&&Date.now()-n.at<18e5?n.to:''}catch(e){return''}}
 if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;if(user)pending=null;show();go()});
 if(first.get('error_description'))say(first.get('error_description'));
 

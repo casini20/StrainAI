@@ -55,6 +55,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   const bad=(tries.get(user)||[]).filter(t=>t>now()-3600e3);if(bad.length>=10)fail(429,'Too many wrong codes. Try again in an hour.');
   const all=allCodes(),found=own(all,code)?all[code]:null,c=found&&!found.off&&!(found.expires>0&&found.expires<=now())?found:null;
   const used=c&&book.payments.filter(p=>p.code===code).length+Object.values(book.subs).filter(s=>s.code===code&&(s.until>0||s.user!==user&&s.at>now()-QUOTE_MS)).length+Object.values(book.orders).filter(o=>o.code===code&&o.user!==user&&o.expires>now()).length;
+  if(c&&c.affiliateId&&c.affiliateId===user)fail(400,'That is your own affiliate code. It works for other people.');
   if(!c||c.maxUses>0&&used>=c.maxUses){tries.set(user,[...bad,now()]);fail(404,'That code does not work.')}
   const percent=Math.min(90,Math.max(0,Number(c.percent)||0));
   return{usd:Math.round(base*(100-percent))/100,base,percent,code}}
@@ -116,7 +117,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
    const from=Math.max(now(),...book.payments.filter(p=>p.user===user&&p.plan===o.plan).map(p=>p.until));
    const code=o.code&&own(allCodes(),o.code)?allCodes()[o.code]:null;
    const p={order:id,user,plan:o.plan,bill:o.bill,count:o.count||1,coin:o.coin,amount:amountText(o.units,c.dec),usd:o.usd,ref:t.ref,at:now(),until:from+DAYS[o.bill]*(o.count||1)*DAY,
-    ...(o.code?{code:o.code}:{}),...(code&&code.affiliate?{affiliate:code.affiliate,commissionUsd:Math.round(o.usd*(Number(code.commission)||0))/100}:{})};
+    ...(o.code?{code:o.code}:{}),...(code&&code.affiliate&&!code.affiliateId?{affiliate:code.affiliate,commissionUsd:Math.round(o.usd*(Number(code.commission)||0))/100}:{})};
    book.payments.push(p);delete book.orders[id];save();tell({...p,method:p.coin.toUpperCase()});return done(p)}
   return{paid:false,seen:waiting,expired:!waiting&&now()>o.expires+c.late}}
  /* a problem while telling the owner never gets in the way of a payment */
@@ -126,7 +127,7 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
  async function sweep(){if(sweeping)return;sweeping=true;
   try{for(const[id,o]of Object.entries(book.orders)){if(now()>o.expires+COINS[o.coin].late+3600e3)continue;try{await check(o.user,id)}catch(e){console.error('plan payment:',e.message||e.msg)}}
    /* renewals and cancellations: every few hours, and often while a first payment is still on its way */
-   if(PP)for(const[id,s]of Object.entries(book.subs)){if(s.status==='CANCELLED'||s.status==='EXPIRED'||s.status==='NOT_FOUND'||!(s.until>0)&&s.at<now()-3*DAY)continue;const every=s.until>now()+GRACE?6*3600e3:s.at>now()-DAY?60e3:3600e3;
+   if(PP)for(const[id,s]of Object.entries(book.subs)){if(!s.txDue&&(s.status==='CANCELLED'||s.status==='EXPIRED')||s.status==='NOT_FOUND'||!(s.until>0)&&s.at<now()-3*DAY)continue;const every=s.txDue?3600e3:s.until>now()+GRACE?6*3600e3:s.at>now()-DAY?60e3:3600e3;
     if(now()-s.checked<every)continue;try{await refresh(id)}catch(e){s.checked=now();
      /* PayPal does not know it (made with other keys or in the sandbox, or never approved): after an hour an unpaid one is left alone */
      if(e.status===404&&!(s.until>0)&&s.at<now()-3600e3){s.status='NOT_FOUND';save();console.log('PayPal does not know the unfinished subscription',id+', not asking again')}
@@ -146,13 +147,39 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   const paid=!!info.last_payment||(info.cycle_executions||[]).some(c=>c.tenure_type==='TRIAL'&&c.cycles_completed>0);
   const first=!(s.until>0),before=s.until;s.status=String(j.status);s.checked=now();
   if(j.status==='ACTIVE'&&paid&&!info.failed_payments_count){const next=Date.parse(info.next_billing_time)||now()+DAYS[s.bill]*DAY;s.until=Math.max(s.until,next+GRACE)}
+  if(first&&s.until>0)s.firstAt=now();
   save();
+  /* every payment PayPal took for it, renewals and refunds included: affiliates earn on each one */
+  const last=info.last_payment&&info.last_payment.time;
+  if(last&&(!s.tx||s.lastPay!==last)){try{await transactions(id);if(s.tx.some(t=>t.status!=='PENDING'&&Math.abs(t.at-Date.parse(last))<2*DAY))s.lastPay=last}catch(e){console.error('PayPal payments of',id+':',e.message)}
+   /* not final or not listed yet: asked again, also after a cancellation */
+   s.txDue=s.lastPay!==last;save()}
   if(s.until>before+DAY)tell({...s,usd:s.usd!=null?s.usd:PRICES[s.plan][s.bill],method:'PayPal',ref:id+'-'+s.until,renewal:!first});
   /* a new plan replaces the old one, or PayPal would keep charging for both */
   if(first&&s.until>0)for(const[k,x]of Object.entries(book.subs))if(k!==id&&x.user===s.user&&x.status==='ACTIVE'){try{await pp(`/v1/billing/subscriptions/${k}/cancel`,{reason:'Replaced by a new plan'});x.status='CANCELLED';save()}catch(e){console.error('could not cancel the old PayPal subscription',k,e.message)}}}
+ async function transactions(id){const s=book.subs[id];
+  const j=await pp(`/v1/billing/subscriptions/${id}/transactions?start_time=${new Date(s.at-DAY).toISOString()}&end_time=${new Date(now()).toISOString()}`);
+  if(!j)throw new Error('PayPal gave no list of payments');
+  const all=new Map((s.tx||[]).map(t=>[t.id,t]));
+  for(const t of j.transactions||[]){const gross=((t.amount_with_breakdown||{}).gross_amount)||{};if(!t.id)continue;
+   all.set(t.id,{id:t.id,at:Date.parse(t.time)||s.at,usd:Number(gross.value)||(all.get(t.id)||{}).usd||0,status:String(t.status)})}
+  s.tx=[...all.values()];save()}
+ /* all money that came in, one line per payment, for the affiliate program. refunded: given back, wholly or partly */
+ function money(){const out=book.payments.map(p=>({id:p.ref,user:p.user,usd:p.usd,at:p.at,code:p.code||'',plan:p.plan,bill:p.bill,method:p.coin.toUpperCase()}));
+  for(const s of Object.values(book.subs))for(const t of s.tx||[])if(['COMPLETED','REFUNDED','PARTIALLY_REFUNDED'].includes(t.status))
+   out.push({id:'pp-'+t.id,user:s.user,usd:t.usd,at:t.at,code:s.code||'',plan:s.plan,bill:s.bill,method:'PayPal',refunded:t.status!=='COMPLETED'});
+  return out}
+ /* each account's first payment ever: when, and with which code */
+ function firstPaid(){const out=new Map();
+  for(const p of[...book.payments,...Object.values(book.subs).filter(s=>s.until>0)]){/* a subscription counts from when it was first paid, not from when it was started */
+   const at=p.firstAt||p.at,have=out.get(p.user);if(!have||at<have.at)out.set(p.user,{at,code:p.code||''})}
+  return out}
+ /* asks PayPal again about these accounts' payments, to learn of refunds */
+ async function recheck(users){const who=new Set(users);
+  for(const[id,s]of Object.entries(book.subs))if(who.has(s.user)&&s.until>0){if(!PP)throw new Error('PayPal is not set up on this server');try{await transactions(id)}catch(e){/* unknown to PayPal and nothing on record: nothing to refund */if(!(e.status===404&&!(s.tx||[]).length))throw e}}}
  /* q: what quote() said. An affiliate earns on the lowered price. */
  const record=(user,plan,bill,q)=>{const c=q&&q.code?allCodes()[q.code]:null;
-  return{user,plan,bill,until:0,at:now(),status:'',checked:0,...(q&&q.code?{code:q.code,usd:q.usd}:{}),...(c&&c.affiliate?{affiliate:c.affiliate,commissionUsd:Math.round(q.usd*(Number(c.commission)||0))/100}:{})}};
+  return{user,plan,bill,until:0,at:now(),status:'',checked:0,...(q&&q.code?{code:q.code,usd:q.usd}:{}),...(c&&c.affiliate&&!c.affiliateId?{affiliate:c.affiliate,commissionUsd:Math.round(q.usd*(Number(c.commission)||0))/100}:{})}};
  /* starts a subscription and gives the PayPal page where the buyer approves it. back: our checkout page, to return to */
  async function start(user,plan,bill,text,back){
   if(!paypalOn())fail(403,'Paying with PayPal is not switched on yet.');
@@ -195,5 +222,5 @@ function billing(dir,{wallets={},rate,chain,paypal={},fetchFn=fetch,now=Date.now
   if(mine.length&&!PP)throw new Error('PayPal is not set up on this server');
   for(const[id,s]of mine){await pp(`/v1/billing/subscriptions/${id}/cancel`,{reason:'Cancelled by StrainAI'});s.status='CANCELLED';save()}
   return mine.length}
- return{history,users,cancel,ended,newlyEnded,coins,quote,order,check,paypalOn,start,subscribe,sweep,active}}
+ return{money,firstPaid,recheck,history,users,cancel,ended,newlyEnded,coins,quote,order,check,paypalOn,start,subscribe,sweep,active}}
 module.exports={billing,PRICES,COINS};

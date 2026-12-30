@@ -179,7 +179,13 @@ paint();
    if(id)confirmSub(id)}
   else{ppState='PayPal is not switched on yet. You can pay with crypto.';method='crypto'}}catch(e){err=e.message}
  /* a link with ?code= fills it in: /checkout/plus-yearly?code=ANNA */
- if(q.get('code')){$('code').value=q.get('code').slice(0,30);await apply()}else paint()})();
+ if(q.get('code')){$('code').value=q.get('code').slice(0,30);await apply()}
+ else if(referral()){$('code').value=referral();await apply();
+  /* a remembered code that no longer works is dropped without a fuss */
+  if(!price){$('code').value='';codeMsg='';paint()}}
+ else paint()})();
+/* from an affiliate link (?ref=CODE), here or on the landing page, for 30 days */
+function referral(){try{const c=q.get('ref');if(c)return c.slice(0,20);const r=JSON.parse(localStorage.getItem('strainai:ref'));return r&&Date.now()-r.at<30*864e5?String(r.code).slice(0,20):''}catch(e){return''}}
 </script>
 </body>
 </html>

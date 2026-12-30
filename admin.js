@@ -66,11 +66,21 @@ function create(dir,{push,env=process.env,fetchFn=fetch,ownerId='',known=()=>[],
   if(!(commission>=0&&commission<=100))fail(400,'The commission is 0 to 100 percent.');
   if(!(maxUses>=0))fail(400,'Maximum uses cannot be negative.');
   if(!(expires>=0))fail(400,'That end date is not valid.');
+  /* a code of the affiliate program stays tied to its account */
+  const owner=old&&all[old].affiliateId;
   if(old)delete all[old];
-  all[code]={percent,...(affiliate?{affiliate,commission}:{}),...(maxUses?{maxUses}:{}),...(expires?{expires}:{}),...(b.off?{off:true}:{})};
+  all[code]={percent,...(affiliate?{affiliate,commission}:{}),...(owner?{affiliateId:owner}:{}),...(maxUses?{maxUses}:{}),...(expires?{expires}:{}),...(b.off?{off:true}:{})};
   writeJson(CODES,all);log(`${old?'Changed':'Added'} code ${code} (${percent}% off${b.off?', switched off':''})`);save()}
  function deleteCode(b){const all=readCodes(),code=text(b.code,30).toUpperCase(),old=Object.keys(all).find(k=>k.trim().toUpperCase()===code);if(!old)fail(404,'That code does not exist.');
   delete all[old];writeJson(CODES,all);log('Deleted code '+code);save()}
+
+ /* the affiliate program's codes (affiliates.js). create: the code must be new. Limits you set on it stay. */
+ function putCode(code,entry,create){const all=readCodes(),old=Object.keys(all).find(k=>k.trim().toUpperCase()===code);
+  if(create&&old)fail(409,`The code ${code} already exists. Give them another one.`);
+  if(!create&&old&&all[old].affiliateId!==entry.affiliateId)fail(409,`The code ${code} now belongs to something else.`);
+  const keep=old?all[old]:{};if(old)delete all[old];
+  all[code]={...(keep.maxUses?{maxUses:keep.maxUses}:{}),...(keep.expires?{expires:keep.expires}:{}),...(keep.off?{off:true}:{}),...entry};
+  if(!all[code].off)delete all[code].off;writeJson(CODES,all)}
 
  /* ---- members ---- */
  function change(b){if(broken)fail(500,'owner-data.json is damaged. Restore it first.');
@@ -112,5 +122,5 @@ function create(dir,{push,env=process.env,fetchFn=fetch,ownerId='',known=()=>[],
   return{stats,members,payments:payments.slice(0,500),codes:codeRows,codesError,affiliates,log:d.log,events:d.events,
    source:!key?'none':listError?'error':'supabase',sourceError:listError,devices:push?push.count(''):0,reach:push?push.users().length:0,broken}}
 
- return{banned,planSet,joined,joinedHere,watch,paid,saveCode,deleteCode,change,payout,view,log:t=>{log(t);save()}}}
+ return{banned,planSet,alert,putCode,joined,joinedHere,watch,paid,saveCode,deleteCode,change,payout,view,log:t=>{log(t);save()}}}
 module.exports={create};

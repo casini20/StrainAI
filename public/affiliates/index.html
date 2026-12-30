@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiliate program · StrainAI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/affiliates/affiliates.css">
+</head>
+<body>
+<main>
+<header><a class="brand" href="/welcome"><img src="/logo.svg" height="28" alt="">StrainAI</a><nav><a href="/affiliates/dashboard">Affiliate dashboard</a></nav></header>
+<h1>Earn 20% for as long as they stay.</h1>
+<p class="lead">Share your code for StrainAI. Your followers get 10% off, and you earn 20% of every payment they make, month after month.</p>
+<div class="grid">
+ <div class="card step"><i>1</i><h3>Apply</h3><p>Tell us where you will share StrainAI. We check every application by hand.</p></div>
+ <div class="card step"><i>2</i><h3>Share your code</h3><p>You get your own code and link. New customers who pay with it are yours for life.</p></div>
+ <div class="card step"><i>3</i><h3>Get paid in SOL</h3><p>Commission unlocks after 14 days. Withdraw to your wallet from $20.</p></div>
+</div>
+<section class="card">
+ <h2>What that adds up to</h2>
+ <div class="two"><label>Customers paying monthly: <b id="nout">25</b><input type="range" id="n" min="1" max="500" value="25"></label>
+ <label>Their plan<select id="plan"><option value="9.99">Plus, $9.99 a month</option><option value="14.99">Max, $14.99 a month</option></select></label></div>
+ <div class="hero-n" id="earn"></div><p class="mu">a month, while those customers keep paying. An example, not a promise: what you earn depends on who subscribes and how long they stay.</p>
+</section>
+<section class="card" id="apply">
+ <h2 id="title">Apply</h2>
+ <p class="mu" id="status">Loading…</p>
+ <div id="signin" hidden><p>You need a free StrainAI account first. You will come back here afterwards.</p><a class="btn p" id="reg" href="/login#register">Create account</a> <a class="btn" id="log" href="/login">Sign in</a></div>
+ <a class="btn p" id="dash" href="/affiliates/dashboard" hidden>Open your dashboard</a>
+ <form id="f" hidden novalidate>
+  <div class="two"><label>Your name or brand<input id="name" maxlength="60" autocomplete="name" required></label>
+  <label>The code you would like<input id="code" maxlength="20" placeholder="For example ANNA" autocomplete="off" required></label></div>
+  <label>Where will you share it? Add your links<textarea id="channels" rows="2" maxlength="500" placeholder="youtube.com/@you, x.com/you" required></textarea></label>
+  <label>Size of your audience<select id="audience" required><option value="">Choose</option></select></label>
+  <label>Anything else we should know (optional)<textarea id="about" rows="3" maxlength="800"></textarea></label>
+  <label class="chk"><input type="checkbox" id="agree"><span>I agree to the <a href="/terms#affiliates" target="_blank" rel="noopener">affiliate rules</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+  <button class="p" id="send">Send application</button><p class="err" id="err" role="alert"></p>
+ </form>
+</section>
+<footer><a href="/welcome">Home</a><a href="/affiliates">Affiliate program</a><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/affiliates/affiliates.js"></script>
+<script>
+const calc=()=>{const n=+$('n').value,paid=Math.round($('plan').value*100*.9),each=Math.round(paid*.2);$('nout').textContent=n;$('earn').textContent=usd(n*each/100)};
+$('n').oninput=calc;$('plan').onchange=calc;calc();
+/* comes back here after signing in or up */
+for(const id of['reg','log'])$(id).onclick=()=>{try{localStorage.setItem('strainai:next',JSON.stringify({to:'/affiliates',at:Date.now()}))}catch(e){}};
+function show(v){$('status').hidden=$('signin').hidden=$('dash').hidden=$('f').hidden=true;
+ const say=t=>{$('status').textContent=t;$('status').hidden=false};
+ if(v.state==='signedout'){$('signin').hidden=false;return}
+ if(v.state==='owner')return say('You run this program. Applications and payouts are in your owner dashboard, under Affiliates.');
+ if(v.state==='off')return say('Applications are closed for the moment.');
+ if(v.state==='pending'){$('title').textContent='Your application is in';return say('We are reviewing it. You will see the answer here, and as a notification if you turned those on.')}
+ if(v.state==='active'||v.state==='suspended'){$('title').textContent='You are an affiliate';$('dash').hidden=false;return}
+ if(v.state==='rejected')say('Your last application was not accepted'+(v.reason?': '+v.reason:'.')+' You can send a new one.');
+ $('f').hidden=false;if($('audience').options.length<2)for(const a of v.audiences)$('audience').add(new Option(a,a))}
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+ if(!$('agree').checked){$('err').textContent='Please accept the affiliate rules first.';return}
+ $('send').disabled=true;
+ try{show(await api({action:'apply',name:$('name').value,code:$('code').value,channels:$('channels').value,audience:$('audience').value,about:$('about').value,agree:true}));$('apply').scrollIntoView({behavior:'smooth'})}
+ catch(x){$('err').textContent=x.message}$('send').disabled=false};
+(async()=>{try{if(!await signedIn())return show({state:'signedout'});show(await api())}catch(x){$('status').textContent=x.message;$('status').hidden=false}})();
+</script>
+</body>
+</html>

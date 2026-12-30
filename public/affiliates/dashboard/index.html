@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiliate dashboard · StrainAI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/affiliates/affiliates.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<main>
+<header><a class="brand" href="/welcome"><img src="/logo.svg" height="28" alt="">StrainAI</a><nav><a href="/affiliates">The program</a><a href="/dashboard">My bot</a></nav></header>
+<p class="mu" id="gate">Loading…</p>
+<div id="app" hidden>
+ <p class="card err" id="paused" hidden>Your affiliate account is paused: your code does not work and you cannot withdraw. Contact us about it.</p>
+ <section class="card"><small>Available to withdraw</small><div class="hero-n" id="avail"></div><p class="mu" id="why"></p>
+  <button class="p" id="start">Withdraw</button>
+  <form id="wd" hidden novalidate>
+   <div id="pick"><p><b>Where should the SOL go?</b></p><div id="wallets"></div>
+    <label id="otherl" hidden>Solana address<input id="other" autocomplete="off" spellcheck="false" maxlength="44"></label>
+    <label class="chk"><input type="checkbox" id="sure"><span>I checked the address. A crypto transfer cannot be undone.</span></label></div>
+   <label id="codel" hidden>Enter the 6-digit code we sent to <b id="mail"></b><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+   <button class="p" id="go">Email me a code</button> <button type="button" id="cancel">Cancel</button><p class="err" id="err" role="alert"></p>
+  </form></section>
+ <div class="grid">
+  <div class="card"><small>Unlocking</small><b class="n" id="pending"></b><small id="holdnote"></small></div>
+  <div class="card"><small>Paid out</small><b class="n" id="paid"></b><small id="reqnote"></small></div>
+  <div class="card"><small>Earned in total</small><b class="n" id="earned"></b><small id="salesnote"></small></div>
+  <div class="card"><small>Your customers</small><b class="n" id="customers"></b><small>Paid with your code</small></div>
+ </div>
+ <section class="card"><h2>Share</h2><p class="mu" id="terms"></p>
+  <div class="copy"><div><small>Your code</small><b id="codeOut"></b></div><button type="button" data-copy="codeOut">Copy</button></div>
+  <div class="copy"><div><small>Your link, the discount is applied by itself</small><b id="link"></b></div><button type="button" data-copy="link">Copy</button></div>
+  <p class="mu">Always say that your post is an ad and that you earn from it. Never promise profits.</p></section>
+ <section class="card"><h2>Payouts</h2><div id="payouts"></div></section>
+ <section class="card"><h2>Commission</h2><div id="rows"></div></section>
+</div>
+<footer><a href="/welcome">Home</a><a href="/affiliates">Affiliate program</a><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/affiliates/affiliates.js"></script>
+<script>
+let V=null,step='pick';
+const table=(heads,rows,empty)=>rows.length?`<div class="tw"><table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`:`<p class="mu">${empty}</p>`;
+const tag=(t,c)=>`<span class="tag ${c}">${t}</span>`;
+const PAYOUT={requested:['Waiting for approval','wait'],sending:['Sending','wait'],sent:['Sent','ok'],rejected:['Declined','bad']};
+function paint(){const s=V.stats,open=V.payouts.find(p=>p.status==='requested'||p.status==='sending');
+ $('gate').hidden=true;$('app').hidden=false;$('paused').hidden=V.state!=='suspended';
+ $('avail').textContent=usd(s.available);
+ const can=V.state==='active'&&!open&&s.available>=V.min;
+ $('why').textContent=open?`Your payout of ${usd(open.usd)} is ${open.status==='sending'?'being sent':'waiting for approval'}.`:s.available<V.min?`You can withdraw from ${usd(V.min)}.`:'Paid in SOL, at the price on the day it is sent.';
+ $('start').hidden=!$('wd').hidden;$('start').disabled=!can;
+ $('pending').textContent=usd(s.pending);$('holdnote').textContent=`Free to withdraw ${V.hold} days after each payment`;
+ $('paid').textContent=usd(s.paid);$('reqnote').textContent=s.requested?usd(s.requested)+' on the way':'';
+ $('earned').textContent=usd(s.earned);$('salesnote').textContent=s.sales+(s.sales===1?' payment':' payments');
+ $('customers').textContent=s.customers;
+ $('codeOut').textContent=V.code;$('link').textContent=location.origin+'/?ref='+V.code;
+ $('terms').textContent=`Your followers get ${V.discount}% off. You earn ${V.pct}% of every payment a new customer makes.`;
+ $('payouts').innerHTML=table(['Requested','Amount','SOL','To','Status'],V.payouts.map(p=>`<tr><td>${day(p.at)}</td><td>${usd(p.usd)}</td><td>${p.sol?p.sol.toFixed(4):'–'}</td><td title="${esc(p.to)}">${esc(p.to.slice(0,4))}…${esc(p.to.slice(-4))}</td><td>${tag(...PAYOUT[p.status])}${p.signature?` <a href="https://solscan.io/tx/${esc(p.signature)}" target="_blank" rel="noopener">View</a>`:''}${p.reason?`<br><span class="mu">${esc(p.reason)}</span>`:''}</td></tr>`),'No payouts yet.');
+ $('rows').innerHTML=table(['Date','Customer','Plan','They paid','You earn','Status'],V.commissions.map(c=>`<tr><td>${day(c.at)}</td><td>#${esc(c.customer)}</td><td>${c.plan==='max'?'Max':'Plus'} ${esc(c.bill)}</td><td>${usd(c.paid)}</td><td><b>${usd(c.amount)}</b></td><td>${c.status==='earned'?tag('Unlocked','ok'):c.status==='pending'?tag('Unlocks '+day(c.availableAt),'wait'):tag(c.status==='refunded'?'Refunded':'Cancelled','bad')}</td></tr>`),'Nothing yet. Share your code to get started.')}
+function reset(){step='pick';$('wd').hidden=true;$('pick').hidden=false;$('codel').hidden=true;$('code').value='';$('sure').checked=false;$('go').textContent='Email me a code';$('err').textContent='';paint()}
+const chosen=()=>{const r=document.querySelector('input[name=w]:checked');return!r?'':r.value===''?$('other').value.trim():r.value};
+$('start').onclick=()=>{const opt=(v,t,sm,on)=>`<label class="opt"><input type="radio" name="w" value="${esc(v)}"${on?' checked':''}><span>${esc(t)}<small>${esc(sm)}</small></span></label>`;
+ $('wallets').innerHTML=V.wallets.map((w,i)=>opt(w.address,w.label,w.address+'. If that bot is live, it can trade with this money.',i===0)).join('')+opt('','Another wallet','Paste a Solana address',!V.wallets.length);
+ $('otherl').hidden=!!V.wallets.length;$('wd').hidden=false;$('start').hidden=true};
+$('wallets').onchange=()=>{$('otherl').hidden=document.querySelector('input[name=w]:checked').value!==''};
+$('cancel').onclick=reset;
+$('wd').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+ if(step==='pick'){if(!chosen()){$('err').textContent='Paste the Solana address.';return}if(!$('sure').checked){$('err').textContent='Check the address and tick the box.';return}}
+ $('go').disabled=true;
+ try{if(step==='pick'){const r=await api({action:'payout',to:chosen()});step='code';$('mail').textContent=r.email;$('pick').hidden=true;$('codel').hidden=false;$('go').textContent='Request payout';$('code').focus()}
+  else{V=await api({action:'payout',code:$('code').value.trim()});reset()}}
+ catch(x){$('err').textContent=x.message}$('go').disabled=false};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{})});
+async function load(){const v=await api();if(v.state!=='active'&&v.state!=='suspended')return location.replace('/affiliates');V=v;paint()}
+(async()=>{try{if(!await signedIn())return location.replace('/affiliates');await load()}catch(x){$('gate').textContent=x.message}})();
+/* a payout that is waiting is looked at again now and then, never while you are filling in the form */
+setInterval(()=>{if(V&&$('wd').hidden&&!document.hidden&&V.payouts.some(p=>p.status!=='sent'&&p.status!=='rejected'))load().catch(()=>{})},60000);
+</script>
+</body>
+</html>

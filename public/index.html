@@ -2243,7 +2243,7 @@ async function leave(){try{const reg=await navigator.serviceWorker.getRegistrati
  location.href='/login'}
 const close=()=>{menu.hidden=true;b.setAttribute('aria-expanded','false')};
 b.onclick=()=>{if(!menu.hidden)return close();const u=info();
- menu.innerHTML=(u.email?'<p><b>'+esc(u.name||'Your account')+'</b>'+esc(u.email)+'</p><a href="/profile">Profile settings</a><a href="/upgrade">Plans</a><button type="button" id="meo">Log out</button>'
+ menu.innerHTML=(u.email?'<p><b>'+esc(u.name||'Your account')+'</b>'+esc(u.email)+'</p><a href="/profile">Profile settings</a><a href="/upgrade">Plans</a><a href="/affiliates">Affiliate program</a><button type="button" id="meo">Log out</button>'
   :'<a href="/login">Sign in</a>');
  menu.hidden=false;b.setAttribute('aria-expanded','true');if(owner)link();else findOwner();const o=g('meo');if(o)o.onclick=leave};
 document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});

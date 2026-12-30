@@ -104,6 +104,13 @@ function services(c,fetchFn){
   accountsOf:async(owner,mint)=>(await rpc('getTokenAccountsByOwner',[owner,{mint},{encoding:'jsonParsed',commitment:'confirmed'}])).value.map(x=>x.pubkey),
   transaction:sig=>rpc('getTransaction',[sig,{encoding:'json',commitment:'confirmed',maxSupportedTransactionVersion:0}]),
   blockhash:async()=>(await rpc('getLatestBlockhash',[{commitment:'finalized'}])).value.blockhash,
+  /* for a transfer that has to be followed up: how long it can still arrive, and what became of it */
+  latest:async()=>(await rpc('getLatestBlockhash',[{commitment:'finalized'}])).value,
+  broadcast:tx=>rpc('sendTransaction',[tx,{encoding:'base64',preflightCommitment:'confirmed'}]),
+  status:async sig=>{const s=(await rpc('getSignatureStatuses',[[sig],{searchTransactionHistory:true}])).value[0];
+   /* 'processed' may still be on a fork that is dropped, errors included */
+   return!s?'missing':s.confirmationStatus==='processed'?'pending':s.err?'failed':'confirmed'},
+  height:()=>rpc('getBlockHeight',[{commitment:'finalized'}]),
   /* pump.fun coins: whether the bonding curve is complete, which means the coin is moving (migrating) or has moved to its own pool. null for other coins. */
   curve:async mint=>{const r=await rpc('getAccountInfo',[pda([Buffer.from('bonding-curve'),key(mint)],PUMP),{encoding:'base64',commitment:'confirmed'}]);
    if(!r||!r.value||r.value.owner!==PUMP)return null;const d=Buffer.from(r.value.data[0],'base64');return d.length>48?{complete:d[48]===1}:null}}}

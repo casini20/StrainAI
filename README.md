@@ -273,3 +273,11 @@ With `AUTH_SUPABASE_SECRET_KEY` set (the project accounts are in), every coin th
     grant select, insert, update on public.learned_presets to service_role;
 
 `learn-job.js` learns the shared presets every night on GitHub Actions. Add that project's address and secret key as `SUPABASE_URL` and `SUPABASE_KEY` under the repository's Settings, Secrets and variables, Actions. The server uses the result while it is under 3 days old; before 1,000 coins it keeps learning from trades.
+
+## Affiliate program
+
+People apply at /affiliates. You approve them on the owner page (Affiliates), where you also approve every payout. Affiliates earn a share of every payment their customers make, for as long as they pay, and see it on /affiliates/dashboard.
+
+- Press "Create payout wallet" on the owner page once, then send SOL to it. It is a Privy wallet of its own (needs `PRIVY_APP_ID` and `PRIVY_APP_SECRET`); no bot trades with it. Keep only what you expect to pay out.
+- `AFFILIATE_HOLD_DAYS` (14) and `AFFILIATE_MIN_USD` (20) in `.env` change the waiting period and the minimum payout.
+- `trader-affiliates.json` says who is owed money. Back it up, together with `trader-billing.json` and `accounts.json`.

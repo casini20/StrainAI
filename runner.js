@@ -32,19 +32,37 @@ const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').cr
 const admin=require('./admin.js').create(__dirname,{push,ownerId:OWNER,known:()=>[...new Set([...sbs.map(x=>x.user),...bills.users()])]});
 /* paying for a plan with crypto. SOL, USDC and USDT go to PLAN_WALLET (or the wallet that gets the preset fees),
    bitcoin to PLAN_WALLET_BTC and ether to PLAN_WALLET_ETH. A coin without an address is not offered. */
-const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),onPaid:p=>admin.paid(p),
+const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),onPaid:p=>{admin.paid(p);try{affiliates.settle()}catch(e){console.error('affiliates:',e.message)}},
  paypal:{clientId:(process.env.PAYPAL_CLIENT_ID||'').trim(),secret:(process.env.PAYPAL_CLIENT_SECRET||'').trim(),sandbox:process.env.PAYPAL_ENV==='sandbox'},
- rate:async coin=>{const r=await fetch(`https://api.coinbase.com/v2/exchange-rates?currency=${coin}`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('no rate');return Number((await r.json()).data.rates.USD)}});
+ rate:usdRate});
+async function usdRate(coin){const r=await fetch(`https://api.coinbase.com/v2/exchange-rates?currency=${coin}`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('no rate');return Number((await r.json()).data.rates.USD)}
+/* the affiliate program. Payouts leave from a Privy wallet of their own ('payout'), which you top up; no bot trades with it */
+async function payoutApi(){const w=accounts.walletOf('payout');if(!w)return null;
+ const c=T.settings({...process.env,TRADER_MODE:'practice',PHANTOM_PRIVATE_KEY:'',PRIVY_WALLET_ID:w.walletId,WALLET_ADDRESS:w.address});return{c,api:T.services(c,fetch)}}
+const payout=async()=>(await payoutApi()||(()=>{throw new Error('there is no payout wallet yet')})()).api;
+const payer={
+ async info(){const p=await payoutApi();if(!p)return null;let lamports=null;try{lamports=await p.api.balance()}catch(e){console.error('payout wallet balance:',e.message)}return{address:p.c.wallet,lamports}},
+ latest:async()=>(await payout()).latest(),
+ async sign(to,lamports,blockhash){const p=await payoutApi();await T.checkAccess(p.c,p.api);return p.api.sign(T.transferTx(p.c.wallet,to,lamports,blockhash))},
+ send:async tx=>(await payout()).broadcast(tx),status:async sig=>(await payout()).status(sig),height:async()=>(await payout()).height()};
+async function makePayoutWallet(){if(!(process.env.PRIVY_APP_ID&&process.env.PRIVY_APP_SECRET))throw{code:409,msg:'The payout wallet needs PRIVY_APP_ID and PRIVY_APP_SECRET in .env on your server.'};
+ try{await accounts.wallet('payout',()=>T.services(T.settings({...process.env,TRADER_MODE:'practice'}),fetch).createWallet())}
+ catch(e){console.error('payout wallet:',e.message);throw{code:502,msg:'The payout wallet could not be made. Try again in a minute.'}}}
+const setting=(name,d,max)=>{const v=Number(process.env[name]);return process.env[name]!==undefined&&process.env[name]!==''&&v>=0&&v<=max?v:d};
+const affiliates=require('./affiliates.js').create(__dirname,{banned:id=>admin.banned(id),bills,codes:{put:admin.putCode},payer,rate:()=>usdRate('SOL'),holdDays:setting('AFFILIATE_HOLD_DAYS',14,365),minUsd:setting('AFFILIATE_MIN_USD',20,100000),
+ alert:(title,body,tag)=>admin.alert(title,body,tag),tell:(user,title,body)=>push.notify({title,body,tag:'affiliate',real:true,url:'/affiliates/dashboard'},user)});
+setInterval(()=>affiliates.sweep().catch(e=>console.error('affiliates:',e.message)),30000).unref();
 /* a paid plan that just ran out: tell the owner's devices, unless a plan set by hand is still on */
 function planEnds(){for(const e of bills.newlyEnded()){if(accounts.planOf(e.user).name!=='free')continue;const n=e.plan==='max'?'Max':'Plus';
   push.notify({title:`Your ${n} plan has ended`,body:'Your account is on Free now. Renew to get your sandboxes back.',tag:'plan-ended',real:true},e.user)}}
 /* what the owner page does. The caller has been checked: only the owner gets here. */
 async function adminView(){await accounts.ready();return admin.view({planOf:id=>accounts.planOf(id).name,paidFor:id=>bills.active(id),book:bills.history(),
- sandboxes:id=>{const all=mine(id);return{count:all.length,live:all.filter(x=>x.real).length}}})}
+ sandboxes:id=>{const all=mine(id);return{count:all.length,live:all.filter(x=>x.real).length}}}).then(async v=>({...v,program:await affiliates.ownerView()}))}
 async function adminAction(b){const a=String(b.action||''),id=String(b.id||'');
  if(a==='code-save')admin.saveCode(b);
  else if(a==='code-delete')admin.deleteCode(b);
  else if(a==='payout')admin.payout(b);
+ else if(a.startsWith('aff-'))return affiliateAction(a.slice(4),b,id);
  else if(['ban','unban','plan','note'].includes(a)){admin.change(b);
   /* a ban stops new buys at once; open positions keep their exit rules unless you ask to sell them */
   if(a==='ban'&&b.sell===true)for(const x of mine(id))setMode(x,'stopped');
@@ -55,6 +73,29 @@ async function adminAction(b){const a=String(b.action||''),id=String(b.id||'');
   for(const u of to)push.notify({title,body:text,tag:'news',real:true},u);admin.log(`Announcement to ${to.length} member${to.length===1?'':'s'}: ${title}`);return{ok:true,sent:to.length}}
  else throw{code:400,msg:'Unknown action.'};
  return{ok:true}}
+/* the owner's side of the affiliate program. id: an account, or a payout */
+async function affiliateAction(a,b,id){
+ if(a==='approve'){affiliates.approve(id,b);admin.log('Approved an affiliate with code '+String(b.code).toUpperCase())}
+ else if(a==='reject'){affiliates.reject(id,b.reason);admin.log('Declined an affiliate application')}
+ else if(a==='suspend'||a==='resume'){affiliates.suspend(id,a==='suspend');admin.log(a==='suspend'?'Paused an affiliate':'Resumed an affiliate')}
+ else if(a==='edit'){affiliates.edit(id,b);admin.log('Changed an affiliate\'s percentages')}
+ else if(a==='pay'){const r=await affiliates.send(id);admin.log(`Approved a payout (${r.status})`);return r}
+ else if(a==='decline'){affiliates.decline(id,b.reason);admin.log('Declined a payout')}
+ else if(a==='void'||a==='unvoid'){affiliates.cancelCommission(id,b.why,a==='unvoid');admin.log(a==='void'?'Cancelled a commission':'Restored a commission')}
+ else if(a==='wallet'){await makePayoutWallet();admin.log('Made the payout wallet')}
+ else throw{code:400,msg:'Unknown action.'};
+ return{ok:true}}
+/* what an affiliate (or someone who wants to be one) sees and does */
+function affiliateView(user){const v=affiliates.view(user),list=[];
+ const add=(label,w)=>{if(w&&!list.some(x=>x.address===w.address))list.push({label,address:w.address})};
+ if(v.state==='active'){add('My StrainAI bot wallet',accounts.walletOf(user));for(const x of mine(user))if(x.wk&&x.wk!==user)add(`Bot wallet of ${x.name}`,accounts.walletOf(x.wk))}
+ return{...v,email:whoIs.emailOf(user),wallets:list}}
+async function affiliatePost(user,b){
+ if(b.action==='apply'){affiliates.apply(user,whoIs.emailOf(user),b);return affiliateView(user)}
+ if(b.action!=='payout')throw{code:400,msg:'Unknown action.'};
+ /* like a withdrawal: the address is kept here and only the emailed code sends that request on to the owner */
+ if(b.code===undefined)return payoutGate.ask(user,async()=>({to:affiliates.canRequest(user,b.to).to}));
+ const p=await payoutGate.check(user,b.code);affiliates.request(user,p.to);return affiliateView(user)}
 const watchMembers=()=>admin.watch().catch(e=>console.error('member watch:',e.message));
 setTimeout(watchMembers,5000).unref();setInterval(watchMembers,120000).unref();
 setInterval(()=>bills.sweep().then(planEnds).catch(e=>console.error('plan payments:',e.message)),60000).unref();
@@ -238,21 +279,26 @@ async function withdraw(user,b,dry){
  finally{withdrawing.delete(user)}}
 /* Money leaves only after the account's owner types the code from their email. The first request is checked and kept here,
    and the code sends exactly that request: the browser cannot change the address or amount afterwards. */
-const wdCodes=new Map(),CODE_MS=10*60000,CODE_WAIT=+process.env.WITHDRAW_CODE_WAIT_MS||60000;
+const CODE_MS=10*60000,CODE_WAIT=+process.env.WITHDRAW_CODE_WAIT_MS||60000;
+function emailGate(){const codes=new Map();
+ return{
+  /* make(): checks the request and gives what to keep until the code arrives */
+  async ask(user,make){const email=whoIs.emailOf(user||OWNER);if(!email)throw{code:409,msg:'This account has no email address to send a code to.'};
+   let p=codes.get(user);const left=p?CODE_WAIT-(Date.now()-p.at):0;if(left>0)throw{code:429,msg:`A code was just sent. Wait ${Math.ceil(left/1000)} seconds for a new one.`};
+   p={...await make(),at:Date.now(),tries:0};codes.set(user,p);
+   try{await whoIs.sendCode(email)}catch(e){codes.delete(user);throw e}
+   const[n,d]=email.split('@');return{ok:true,code:true,email:n.slice(0,2)+'***@'+d}},
+  /* the kept request, once, when the code is right */
+  async check(user,code){const id=user||OWNER,p=codes.get(user);
+   if(!p||Date.now()-p.at>CODE_MS)throw{code:409,msg:'That code has expired. Ask for a new one.'};
+   if(!/^\d{6}$/.test(String(code)))throw{code:400,msg:'Enter the 6-digit code from the email.'};
+   if(++p.tries>5)throw{code:429,msg:'Too many wrong codes. Ask for a new one.'};
+   if(await whoIs.checkCode(whoIs.emailOf(id),String(code))!==id)throw{code:400,msg:'That code is not right.'};
+   if(codes.get(user)!==p)throw{code:409,msg:'That code has expired. Ask for a new one.'};codes.delete(user);return p}}}
+const withdrawGate=emailGate(),payoutGate=emailGate();
 async function confirmedWithdraw(user,b){
- const id=user||OWNER,email=whoIs.emailOf(id);if(!email)throw{code:409,msg:'This account has no email address to send a code to.'};
- let p=wdCodes.get(user);
- if(b.code===undefined){
-  const left=p?CODE_WAIT-(Date.now()-p.at):0;if(left>0)throw{code:429,msg:`A code was just sent. Wait ${Math.ceil(left/1000)} seconds for a new one.`};
-  const{sb}=await withdraw(user,b,true);
-  wdCodes.set(user,p={to:String(b.to),amount:b.amount,sb,at:Date.now(),tries:0});
-  try{await whoIs.sendCode(email)}catch(e){wdCodes.delete(user);throw e}
-  const[n,d]=email.split('@');return{ok:true,code:true,email:n.slice(0,2)+'***@'+d}}
- if(!p||Date.now()-p.at>CODE_MS)throw{code:409,msg:'That code has expired. Ask for a new one.'};
- if(!/^\d{6}$/.test(String(b.code)))throw{code:400,msg:'Enter the 6-digit code from the email.'};
- if(++p.tries>5)throw{code:429,msg:'Too many wrong codes. Ask for a new one.'};
- if(await whoIs.checkCode(email,String(b.code))!==id)throw{code:400,msg:'That code is not right.'};
- if(wdCodes.get(user)!==p)throw{code:409,msg:'That code has expired. Ask for a new one.'};wdCodes.delete(user);
+ if(b.code===undefined)return withdrawGate.ask(user,async()=>{const{sb}=await withdraw(user,b,true);return{to:String(b.to),amount:b.amount,sb}});
+ const p=await withdrawGate.check(user,b.code);
  return withdraw(user,{to:p.to,amount:p.amount,sb:p.sb})}
 async function walletInfo(x){if(x.user)return userWallet(x);
  const own=ownKey(x);if(own){const w=accounts.walletOf(own),real={type:'real',address:w?w.address:'',bal:null,ready:!!(process.env.PRIVY_APP_ID&&process.env.PRIVY_APP_SECRET),note:w?'':'This sandbox gets its own wallet when you switch it to real money.'};
@@ -499,6 +545,11 @@ const server=http.createServer(async(req,res)=>{try{
  if(path==='/admin-api'){if(user!=='')return send(res,404,{error:'Not found.'});
   if(req.method==='GET')return send(res,200,await adminView(),req);
   if(req.method==='POST')return send(res,200,await adminAction(await body(req)))}
+ /* the affiliate program. The owner runs it from the owner page instead. */
+ if(path==='/affiliate-api'){
+  if(user==='')return send(res,200,{state:'owner'});
+  if(req.method==='GET')return send(res,200,affiliateView(user),req);
+  if(req.method==='POST'){if(admin.banned(user))throw{code:403,msg:'This account is suspended.'};return send(res,200,await affiliatePost(user,await body(req)))}}
  /* a banned account can look, stop its bots and take its money out, nothing else */
  const banned=admin.banned(user),BANNED='This account is suspended. You can still stop your bot and withdraw your money.';
  if(banned&&req.method==='POST'&&!['/withdraw','/mode','/push'].includes(path))throw{code:403,msg:BANNED};

@@ -11,8 +11,10 @@ const row=(text,button)=>`<div class="ev"><div>${text}</div>${button||''}</div>`
 VIEWS.Overview=()=>{const s=D.stats,m=D.members,now=Date.now(),full=D.source==='supabase';
  const prev=D.payments.filter(p=>p.at>now-60*DAY&&p.at<=now-30*DAY).reduce((a,p)=>a+(p.usd||0),0);
  const change=prev?Math.round((s.revenue30-prev)/prev*100):0;
- const soon=m.filter(x=>x.paidUntil>now&&x.paidUntil<now+7*DAY),owed=D.affiliates.filter(a=>a.owed>0),unconfirmed=m.filter(x=>!x.confirmed).length;
+ const soon=m.filter(x=>x.paidUntil>now&&x.paidUntil<now+7*DAY),owed=D.affiliates.filter(a=>a.owed>0),program=D.program||{payouts:[],applications:[]},asked=program.payouts.filter(x=>x.status==='requested'),unconfirmed=m.filter(x=>!x.confirmed).length;
  const todo=[...soon.map(x=>row(`${esc(who(x))}<br><small>${esc(x.paidPlan)} ends ${day(x.paidUntil)}</small>`,`<button data-member="${esc(x.id)}">Manage</button>`)),
+  ...asked.map(x=>row(`${esc(x.name)}<br><small>asks for a ${usd(x.usd)} payout</small>`,'<button data-tab="Affiliates">Review</button>')),
+  ...(program.applications.length?[row(`${program.applications.length} affiliate application${program.applications.length>1?'s':''} to review`,'<button data-tab="Affiliates">Review</button>')]:[]),
   ...owed.map(a=>row(`${esc(a.affiliate)}<br><small>${usd(a.owed)} commission owed</small>`,'<button data-tab="Affiliates">View</button>')),
   ...(unconfirmed?[row(`${unconfirmed} never confirmed their email`)]:[])];
  const facts=[['Members',s.members],['Paying now',s.paying],['Paying share',(s.members?Math.round(s.paying/s.members*100):0)+'%'],
