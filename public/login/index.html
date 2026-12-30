@@ -23,7 +23,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 .lr{display:flex;justify-content:space-between;align-items:end}.lr a{font-size:13px;margin-bottom:6px}
 .swap{text-align:center;color:#9a9a9a;margin:4px 0 12px}
 #msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:13px;color:#f5cf4f}
-.agree{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;font-size:13px;color:#bbb;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;padding:0;flex:none;accent-color:#3ddc97}.agree a{color:#f4f4f4;font-weight:700;text-decoration:underline}.agree.miss{color:#ff8b8b}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:13px;color:#bbb;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;padding:0;flex:none;accent-color:#3ddc97}.agree a{color:#f4f4f4;font-weight:700;text-decoration:underline}.agree.miss input{outline:2px solid #3ddc97;outline-offset:2px}
 .back{display:block;text-align:center;font-size:13px;color:#9a9a9a;margin-top:12px}
 .show{display:block;padding:0;height:100vh;position:sticky;top:0;border-left:1px solid #1b1b1b;background:#040605;overflow:hidden}
 .wall{position:absolute;inset:16px 16px 0 16px;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:start;opacity:.75;-webkit-mask-image:linear-gradient(#000 60%,#0004 92%,transparent);mask-image:linear-gradient(#000 60%,#0004 92%,transparent)}
@@ -52,7 +52,6 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 <main class="side"><div class="card">
  <a class="brand" href="/welcome"><img src="/logo.svg" height="28" alt="">StrainAI</a>
  <h1 id="title">Welcome back</h1><p class="sub" id="sub">Sign in to your account</p>
- <label class="agree" id="agree" hidden><input type="checkbox" id="terms"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
  <div id="social"><button type="button" class="google" id="google"><b aria-hidden="true">G</b>Continue with Google</button>
  <div class="or">OR</div></div>
  <form id="f">
@@ -60,6 +59,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
   <div class="lr"><label for="pw" id="pwl">Password</label><a href="#" id="forgot">Forgot password?</a></div><div class="pw"><input id="pw" type="password" required minlength="8" placeholder="••••••••"><button type="button" class="eye" data-for="pw" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
   <div id="meter" hidden><div class="bars"><i></i><i></i><i></i><i></i></div><span id="strength" aria-live="polite"></span></div>
   <div id="again" hidden><label for="pw2">Repeat password</label><div class="pw"><input id="pw2" type="password" minlength="8" placeholder="••••••••"><button type="button" class="eye" data-for="pw2" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
+  <label class="agree" id="agree" hidden><input type="checkbox" id="terms"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
   <button id="go">Sign in</button>
  </form>
  <div id="verify" hidden>
@@ -112,7 +112,7 @@ function cooldown(){clearInterval(timer);left=WAIT;
  const tick=()=>{$('resend').disabled=left>0;$('resend').textContent=left>0?'Send again in '+left+'s':'Send again';if(left--<=0)clearInterval(timer)};
  tick();timer=setInterval(tick,1000)}
 function ask(email,type){pending={email,type};$('f').reset();$('code').value='';$('boxes').classList.remove('bad');boxes();cooldown();show();$('code').focus()}
-function show(){$('gate').hidden=true;$('agree').hidden=true;if(pending){
+function show(){$('gate').hidden=true;$('agree').hidden=true;$('go').before($('agree'));if(pending){
   $('title').textContent='Check your email';$('sub').textContent=pending.type==='recovery'?'Enter the code to reset your password':'Enter the code to finish signing up';
   $('to').textContent=pending.email;$('verify').hidden=false;$('social').hidden=$('f').hidden=$('in').hidden=$('swap').hidden=true;
   document.title='Check your email · StrainAI';return}
@@ -127,7 +127,7 @@ function show(){$('gate').hidden=true;$('agree').hidden=true;if(pending){
  $('again').hidden=!(r||recovering);$('pw2').required=r||recovering;$('pw').autocomplete=r||recovering?'new-password':'current-password';$('forgot').hidden=r||recovering;
  $('ask').textContent=r?'Already have an account?':"Don't have an account?";$('other').textContent=r?'Sign in':'Sign up';$('other').href=r?'#login':'#register';
  document.title=(recovering?'New password':done?'Account':r?'Register':'Sign in')+' · StrainAI';meter();
- if(done&&!accepted()){$('title').textContent='One more step';$('agree').hidden=$('gate').hidden=false;$('social').hidden=$('f').hidden=$('in').hidden=$('swap').hidden=true}}
+ if(done&&!accepted()){$('title').textContent='One more step';$('gate').prepend($('agree'));$('agree').hidden=$('gate').hidden=false;$('social').hidden=$('f').hidden=$('in').hidden=$('swap').hidden=true}}
 $('pw').oninput=meter;
 document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>eyes(b,$(b.dataset.for).type==='password'));
 $('f').onreset=()=>setTimeout(()=>{document.querySelectorAll('.eye').forEach(b=>eyes(b,false));meter()});
@@ -148,7 +148,7 @@ async function go(){if(!user||recovering)return;
 if(sb)sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;user=session?session.user:null;if(user)pending=null;show();go()});
 if(first.get('error_description'))say(first.get('error_description'));
 
-$('google').onclick=()=>{if(location.hash==='#register'){if(!agreed())return;ticked(true)}else ticked(false);run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}))};
+$('google').onclick=()=>{ticked(location.hash==='#register'&&$('terms').checked);run(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}))};
 $('accept').onclick=()=>{if(!agreed())return;ticked(true);run(async()=>{await go();return{}})};
 $('nope').onclick=e=>{e.preventDefault();$('out').click()};
 $('terms').onchange=()=>{$('agree').classList.remove('miss');say('')};
