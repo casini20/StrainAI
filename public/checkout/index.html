@@ -38,7 +38,7 @@ ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #1c1c1c
 .change{background:none;border:0;color:#888;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .lens div.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}@media(max-width:420px){.lens div.two{grid-template-columns:minmax(0,1fr);row-gap:14px}}
 .lens a{position:relative;display:flex;flex-direction:column;gap:2px;background:#000;border:1px solid #242424;border-radius:12px;padding:13px 14px;color:#ededed}.lens a:hover{border-color:#555}.lens a.on{border-color:#3ddc97;box-shadow:0 0 0 1px #3ddc97;background:#3ddc970d}.lens a.on span{color:#3ddc97}.lens a b small{font-weight:400;letter-spacing:0}
-.agree{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:12.5px;line-height:1.55;color:#aaa;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:#3ddc97}.agree a{color:#ededed;font-weight:700;text-decoration:underline}.agree.miss input{outline:2px solid #3ddc97;outline-offset:2px}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:12.5px;line-height:1.55;color:#aaa;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:#3ddc97}.agree a{color:#ededed;font-weight:700;text-decoration:underline}.agree.miss{animation:nudge .35s}@keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media(prefers-reduced-motion:reduce){.agree.miss{animation:none}}
 ul.trust{margin:0 0 16px;border:0;padding:0}
 </style>
 </head>

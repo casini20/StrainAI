@@ -23,7 +23,7 @@ button{width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px;font:i
 .lr{display:flex;justify-content:space-between;align-items:end}.lr a{font-size:13px;margin-bottom:6px}
 .swap{text-align:center;color:#9a9a9a;margin:4px 0 12px}
 #msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:13px;color:#f5cf4f}
-.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:13px;color:#bbb;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;padding:0;flex:none;accent-color:#3ddc97}.agree a{color:#f4f4f4;font-weight:700;text-decoration:underline}.agree.miss input{outline:2px solid #3ddc97;outline-offset:2px}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:13px;color:#bbb;cursor:pointer}.agree input{width:17px;height:17px;margin:1px 0 0;padding:0;flex:none;accent-color:#3ddc97}.agree a{color:#f4f4f4;font-weight:700;text-decoration:underline}.agree.miss{animation:nudge .35s}@keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media(prefers-reduced-motion:reduce){.agree.miss{animation:none}}
 .back{display:block;text-align:center;font-size:13px;color:#9a9a9a;margin-top:12px}
 .show{display:block;padding:0;height:100vh;position:sticky;top:0;border-left:1px solid #1b1b1b;background:#040605;overflow:hidden}
 .wall{position:absolute;inset:16px 16px 0 16px;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:start;opacity:.75;-webkit-mask-image:linear-gradient(#000 60%,#0004 92%,transparent);mask-image:linear-gradient(#000 60%,#0004 92%,transparent)}
