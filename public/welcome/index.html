@@ -242,7 +242,7 @@ header p{max-width:540px;margin:0 auto 28px}
 .ghost{border:1px solid var(--ln2);border-radius:8px;font-weight:600;background:#000a;text-shadow:none}.ghost:hover{border-color:var(--ac)}
 header::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 46% 40% at 50% 52%,#000e 40%,transparent);pointer-events:none}header .wrap{position:relative}
 section{scroll-margin-top:68px}
-.earn{display:inline-block;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#7dffc4;background:#06231a;border:1px solid #1fa97a;border-radius:5px;padding:4px 6px;transform:rotate(10deg);pointer-events:none}.hasearn{position:relative}.hasearn .earn{position:absolute;left:calc(100% - 24px);top:-17px}.affb h2 .earn{font-size:12px;vertical-align:top;margin-left:8px}@media(max-width:980px){nav .links{display:none}}@media(max-width:600px){.affb h2 .earn{margin-left:0}}
+.earn{display:inline-block;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#7dffc4;background:#06231a;border:1px solid #1fa97a;border-radius:5px;padding:4px 6px;transform:rotate(10deg);pointer-events:none}.hasearn{position:relative}.hasearn .earn{position:absolute;left:calc(100% - 24px);top:-17px}.affbtn{position:relative}.affbtn .earn{position:absolute;right:-18px;top:-12px;font-size:11px}@media(max-width:980px){nav .links{display:none}}
 #affiliate{padding:0 0 80px}.affb{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;border:1px solid var(--ln2);border-radius:16px;padding:32px}.affb h2{font-size:28px;margin:0 0 8px}.affb p{margin:0;max-width:460px;color:var(--mu);font-size:15px}
 dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-radius:14px;padding:26px;max-width:340px}dialog::backdrop{background:#000b}dialog form{display:block}
 @media(max-width:820px){nav .wrap{display:flex}header{min-height:600px}}
@@ -964,8 +964,8 @@ document.querySelectorAll('.rs-card').forEach(c=>{
 </div></section>
 
 <section id="affiliate"><div class="wrap"><div class="affb">
- <div><h2>Earn with StrainAI <em class="earn">Earn 20%</em></h2><p>Share your code and earn 20% of every payment from the new customers who use it, for as long as they pay.</p></div>
- <div class="cta"><a class="btn" href="/affiliates">Become an affiliate</a></div>
+ <div><h2>Earn with StrainAI</h2><p>Share your code and earn 20% of every payment from the new customers who use it, for as long as they pay.</p></div>
+ <div class="cta"><a class="btn affbtn" href="/affiliates">Become an affiliate<em class="earn">Earn 20%</em></a></div>
 </div></div></section>
 
 <footer><div class="wrap">
