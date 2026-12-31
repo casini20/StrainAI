@@ -16,8 +16,8 @@ const thin=p=>{const n=p.length,keep=new Set([0,n-1]);let hi=0,lo=0;
    others is followed too, so it stays visible when those checks are too strict. */
 const passes=(t,feat)=>!!(t.mint&&!t.honey&&!(t.dng&&t.dng.length)&&!(t.buys>15&&t.sells===0)&&!t.badDev&&!(has(feat.lp)&&feat.lp<80));
 
-function collector({url,key,fetchFn=fetch,now=Date.now,max=2500,sample=0.03,follow=90*60000,perMin=150,random=Math.random,log=()=>{}}){
- const live=new Map(),seen=new Map(),done=[];let timer=null,flushing=false,busy=0,flushed=now(),saved=0,full=0;
+function collector({url,key,fetchFn=fetch,now=Date.now,max=2500,sample=0.03,follow=90*60000,perMin=150,wait=5000,random=Math.random,log=()=>{}}){
+ const live=new Map(),seen=new Map(),done=[];let said=-60000,timer=null,flushing=false,busy=0,flushed=now(),saved=0,full=0;
  const head={apikey:key,...(String(key).startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'Content-Type':'application/json'};
  function watch(t,feat){if(!t||typeof t.addr!=='string'||!feat||seen.has(t.addr)||!(t.age<=30))return false;
   seen.set(t.addr,now());const ok=passes(t,feat);if(!ok&&random()>=sample)return false;
@@ -30,8 +30,9 @@ function collector({url,key,fetchFn=fetch,now=Date.now,max=2500,sample=0.03,foll
  /* one request: the 30 coins that have waited longest */
  async function tick(){const t=now();
   const due=[...live.values()].filter(s=>s.next<=t&&!s.asking).sort((a,b)=>a.next-b.next).slice(0,30);
-  if(due.length&&busy<4){busy++;due.forEach(s=>s.asking=true);
-   try{const r=await fetchFn(`${DS}/tokens/v1/solana/${due.map(s=>s.mint).join(',')}`,{signal:AbortSignal.timeout(7000),headers:{accept:'application/json'}});
+  /* a few coins wait a moment for company: one request carries up to 30 */
+  if(due.length&&(due.length===30||t-due[0].next>=wait)&&busy<2){busy++;due.forEach(s=>s.asking=true);
+   try{const r=await fetchFn(`${DS}/tokens/v1/solana/${due.map(s=>s.mint).join(',')}`,{signal:AbortSignal.timeout(10000),headers:{accept:'application/json'}});
     if(!r.ok)throw new Error('DexScreener answered '+r.status);
     const best={};for(const p of await r.json()||[]){const a=(p.baseToken||{}).address,liq=Number((p.liquidity||{}).usd)||0,px=Number(p.priceUsd);if(px>0&&(!best[a]||liq>best[a][1]))best[a]=[px,liq]}
     const at=now();for(const s of due){const q=best[s.mint];
@@ -41,7 +42,7 @@ function collector({url,key,fetchFn=fetch,now=Date.now,max=2500,sample=0.03,foll
      if(s.px0&&at-s.t0>=follow)finish(s);
      else if(s.px0&&at-s.last>=300000){s.path.push([Math.round((s.last-s.t0)/1000)+60,0]);finish(s)} /* gone for 5 minutes: a total loss */
      else if(!s.px0&&at-s.at>=600000)live.delete(s.mint)}}
-   catch(e){const at=now();due.forEach(s=>s.next=at+30000);log('coin collector: '+e.message)}
+   catch(e){const at=now();due.forEach(s=>s.next=at+30000);if(at-said>=60000){said=at;log('coin collector: '+e.message+' (shown at most once a minute)')}}
    finally{busy--;due.forEach(s=>s.asking=false)}}
   if(seen.size>200000){const old=now()-3600000;for(const[k,v]of seen)if(v<old)seen.delete(k)}
   if(done.length&&(done.length>=500||now()-flushed>=60000))await flush()}

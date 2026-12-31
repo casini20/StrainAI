@@ -23,7 +23,9 @@ async function run(env,{fetchFn=fetch,log=console.log,now=Date.now}={}){
  /* the newest LEARN_MAX are kept, so the table fits in a small database */
  if(recs.length>=max)await call('coins?at=lt.'+encodeURIComponent(before),{method:'DELETE',headers:{Prefer:'return=minimal'}});
  if(recs.length<1000){log('not enough coins yet, the server keeps learning from trades');return null}
- const out=LIB.build({recs,D:strategy().D,RANGE:T.RANGE,max});
+ const out=LIB.build({recs,D:strategy().D,RANGE:T.RANGE,max,
+  /* nearly every collected coin is tiny, so a preset is not asked to take 8% of them: 30 is enough to judge it */
+  keep:30});
  await call('learned_presets?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{id:1,at:new Date(now()).toISOString(),data:out}])});
  log(out.presets.length+' presets saved');return out}
 module.exports={run,toRec};

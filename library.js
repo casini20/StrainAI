@@ -31,12 +31,12 @@ const GOALS=[
 function mistakes(recs,from,to){const out={avoided:0,missed:0,addedWins:0,addedLosses:0};for(const t of recs){const a=RS.passes(t.feat,from),b=RS.passes(t.feat,to);
  if(a&&!b)t.pnl<0?out.avoided++:t.pnl>0&&out.missed++;else if(b&&!a)t.pnl<0?out.addedLosses++:t.pnl>0&&out.addedWins++}return out}
 
-function*steps({recs,D,RANGE,max}){
+function*steps({recs,D,RANGE,max,keep=Infinity}){
  const data=pool(recs,max),N=data.length,full=p=>({...RS.pick(D),...p.rules});
  const ready=[];for(const p of RS.PRESETS){yield;const rules=full(p);ready.push({id:'g-'+p.id,group:'ready',name:p.name,note:p.note,risk:p.risk,rules,stats:measure(data,rules)})}
  const learned=[];
  if(N>=NEED){
-  const cut=Math.floor(N*0.7),train=data.slice(0,cut),test=data.slice(cut),eps=STAKE*0.05,minKeep=Math.max(15,Math.ceil(train.length*0.08)),exits=train.filter(t=>t.path&&t.path.length>=3).length>=15;
+  const cut=Math.floor(N*0.7),train=data.slice(0,cut),test=data.slice(cut),eps=STAKE*0.05,minKeep=Math.max(15,Math.min(keep,Math.ceil(train.length*0.08))),exits=train.filter(t=>t.path&&t.path.length>=3).length>=15;
   const seen=new Set(RS.PRESETS.map(p=>RS.hash(full(p))));
   for(const p of RS.PRESETS)for(const goal of GOALS){
    const start=full(p),score=r=>{const e=RS.evaluate(train,r);return e.kept<minKeep?-Infinity:goal.score(e)};

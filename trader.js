@@ -503,7 +503,7 @@ function retrier(log,now=Date.now){const state=new Map(),shown=new Map();
  return async(step,max)=>{const s=state.get(step)||{fails:0,until:0};if(now()<s.until)return;
   try{await step();state.delete(step)}
   catch(e){const wait=Math.min(max,2000*2**Math.min(s.fails,10));state.set(step,{fails:s.fails+1,until:now()+wait});
-   if(!(now()-shown.get(e.message)<60000)){shown.set(e.message,now());log('error: '+e.message+' · trying again more slowly (shown at most once a minute)')}}}}
+   if(!(now()-shown.get(e.message)<60000)){shown.set(e.message,now());const why=e.cause&&(e.cause.code||e.cause.message);log('error: '+e.message+(why?' ('+why+')':'')+' · trying again more slowly (shown at most once a minute)')}}}}
 
 /* lock files are removed when the process ends: one listener for all sandboxes */
 const locks=new Set();let unlocking=false;
