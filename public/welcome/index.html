@@ -242,6 +242,7 @@ header p{max-width:540px;margin:0 auto 28px}
 .ghost{border:1px solid var(--ln2);border-radius:8px;font-weight:600;background:#000a;text-shadow:none}.ghost:hover{border-color:var(--ac)}
 header::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 46% 40% at 50% 52%,#000e 40%,transparent);pointer-events:none}header .wrap{position:relative}
 section{scroll-margin-top:68px}
+#affiliate{padding:0 0 80px}.affb{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;border:1px solid var(--ln2);border-radius:16px;padding:32px}.affb h2{font-size:28px;margin:0 0 8px}.affb p{margin:0;max-width:460px;color:var(--mu);font-size:15px}
 dialog{background:#0a0c0b;color:var(--tx);border:1px solid var(--ln2);border-radius:14px;padding:26px;max-width:340px}dialog::backdrop{background:#000b}dialog form{display:block}
 @media(max-width:820px){nav .wrap{display:flex}header{min-height:600px}}
 .pre .p>.go{display:block;margin:18px 0 0;padding:10px;text-align:center;border-radius:8px;border:1px solid var(--c);color:var(--c);font-weight:600;font-size:14px;transition:.2s}
@@ -279,7 +280,7 @@ window.anim=(fn,ids)=>{let last=0,first=true;(function run(t){requestAnimationFr
 <body>
 <nav><div class="wrap">
  <a class="brand" href="#top"><img src="/logo.svg" alt="">StrainAI</a>
- <div class="links"><a href="#demo">Sandbox</a><a href="#learn">AI learning</a><a href="#features">Features</a><a href="#free">Pricing</a><a href="#trust">FAQ</a></div>
+ <div class="links"><a href="#demo">Sandbox</a><a href="#learn">AI learning</a><a href="#features">Features</a><a href="#free">Pricing</a><a href="#trust">FAQ</a><a href="#affiliate">Affiliates</a></div>
  <div class="auth"><a href="/login">Log in</a><a class="btn" href="/start">Register for free</a></div>
 </div></nav>
 
@@ -960,6 +961,11 @@ document.querySelectorAll('.rs-card').forEach(c=>{
 </div>
 <p class="risk fq-risk"><b>Risk warning.</b> Meme coins are extremely volatile and many go to zero. You can lose all the money you put in. Rug checks cannot catch every scam. StrainAI is software, not financial advice. Only trade with money you can afford to lose.</p>
 </div></section>
+
+<section id="affiliate"><div class="wrap"><div class="affb">
+ <div><h2>Earn with StrainAI</h2><p>Share your code and earn 20% of every payment from the new customers who use it, for as long as they pay.</p></div>
+ <div class="cta"><a class="btn" href="/affiliates">Become an affiliate</a><a class="ghost" href="/affiliates/dashboard#withdraw">Request payout</a></div>
+</div></div></section>
 
 <footer><div class="wrap">
  <span>© <span id="yr">2026</span> StrainAI. Not financial advice.</span>

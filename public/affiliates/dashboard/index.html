@@ -74,7 +74,9 @@ $('wd').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
   else{V=await api({action:'payout',code:$('code').value.trim()});reset()}}
  catch(x){$('err').textContent=x.message}$('go').disabled=false};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{})});
-async function load(){const v=await api();if(v.state!=='active'&&v.state!=='suspended')return location.replace('/affiliates');V=v;paint()}
+async function load(){const v=await api();if(v.state!=='active'&&v.state!=='suspended')return location.replace('/affiliates');V=v;paint();
+ /* the app's Request payout link opens the form right away, when there is something to withdraw */
+ if(location.hash==='#withdraw'){history.replaceState(null,'',location.pathname);if(!$('start').disabled)$('start').click()}}
 (async()=>{try{if(!await signedIn())return location.replace('/affiliates');await load()}catch(x){$('gate').textContent=x.message}})();
 /* a payout that is waiting is looked at again now and then, never while you are filling in the form */
 setInterval(()=>{if(V&&$('wd').hidden&&!document.hidden&&V.payouts.some(p=>p.status!=='sent'&&p.status!=='rejected'))load().catch(()=>{})},60000);

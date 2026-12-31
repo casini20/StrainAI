@@ -382,6 +382,7 @@ header #chip,header .bd{display:none}
 /* deposit and withdraw window */
 #wv .depnote,#mny .depnote{border:1px solid var(--tx);border-radius:10px;padding:12px 14px;font-size:13px}.madr.lk code{filter:blur(4px);user-select:none}.depnote p{margin:4px 0 10px;opacity:.75;line-height:1.45}.depnote label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}.depnote input{width:16px;height:16px;margin:0;flex:none;accent-color:#3ddc97}
 #wv .wshow{display:block;width:100%;margin-top:12px;border:0;border-radius:10px;padding:11px;background:#f2f2f2;color:#000;font:inherit;font-weight:600;cursor:pointer}#wv .wshow:disabled{opacity:.4;cursor:default}
+#wv .wpay{display:block;margin-top:12px;border:1px solid var(--ln2);border-radius:10px;padding:10px;text-align:center;color:var(--tx);font-weight:600;text-decoration:none}#wv .wpay:hover{background:var(--sf2)}
 .depmin{margin:0 0 14px;font-size:12px;line-height:1.45;opacity:.6}
 #mny{display:flex;flex-direction:column;gap:12px;min-width:min(360px,80vw)}
 #mny button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:none;border-radius:10px;padding:9px 12px;font-size:13px}
@@ -608,6 +609,7 @@ dialog{z-index:50}
 /* sidebar and pages */
 #side{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:14;display:flex;flex-direction:column;gap:18px;padding:18px 12px;border-right:1px solid var(--ln);background:var(--bg);overflow:auto}
 .sdh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.02em;padding:2px 10px}.sdh .lg{width:24px;height:24px;flex:none;fill:var(--tx)}.sdh .lg .g{fill:var(--up)}
+#paylink{display:flex;align-items:center;gap:12px;flex:none;margin-top:auto;border:1px solid var(--ln);border-radius:8px;padding:9px 10px;font-size:13.5px;color:var(--mu);text-decoration:none}#paylink:hover{background:var(--sf2);color:var(--tx)}#paylink svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #side .vw{display:flex;flex-direction:column;flex:none;width:100%;gap:2px;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:visible}
 #side .vw button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0!important;border-radius:8px!important;padding:9px 10px;font-size:13.5px;color:var(--mu);background:transparent}
 #side .vw button:hover{background:var(--sf2);color:var(--tx)}#side .vw button.on{background:var(--sf2);color:var(--tx)}
@@ -650,6 +652,7 @@ body:not(.dv) #hud{display:none!important}
 main>.stats .pnl .pt b{font-size:clamp(15px,1.45vw,23px);letter-spacing:-.03em}.pfg b{font-size:clamp(15px,1.4vw,21px)}
 @media(max-width:1200px){.adv{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){body{padding-left:0}
+ #paylink{display:none}
  #side{position:static;width:auto;border:0;padding:10px 10px 0;overflow:visible;gap:0;background:none}.sdh,.sds>.lbl{display:none}.sds{border:0;padding:0}
  .sds{display:flex;gap:8px;align-items:center}#side .sbt{flex:1;min-width:0}#mvb{order:-1;width:auto;flex:none;margin:0;gap:6px;white-space:nowrap}
  #side .sbt{flex-direction:row;overflow-x:auto}#side .sbt button{width:auto;border-color:var(--ln)}
@@ -736,6 +739,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
   <div class="sdh"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</div>
   <nav class="vw" id="vw" role="tablist" aria-label="Pages"><button data-v="sandbox" role="tab" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="1.3"/><path d="M12 4.8V8"/><rect x="4.5" y="8" width="15" height="12" rx="4"/><path d="M9.5 12.5v2M14.5 12.5v2M2 13v3M22 13v3"/></svg><span>Sandbox</span></button><button data-v="dash" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></button><button data-v="rules" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Rules</span></button><button data-v="journal" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Journal</span></button><button data-v="wallet" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v3M3 6v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 12v4h-4a2 2 0 0 1 0-4z"/></svg><span>Wallet</span></button></nav>
   <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><button type="button" id="mvb" data-v="multi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 4.500h7v15h-7zM13.500 4.500h7v15h-7z"/></svg><span>Multi view</span></button><nav id="sbar" class="sbt" aria-label="Archived sandboxes" hidden></nav></div>
+  <a id="paylink" href="/affiliates/dashboard#withdraw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Request payout</span></a>
 </aside>
 <main>
 <div id="planend" role="status" hidden><div><b></b><span>Your account is on Free now. Sandboxes that Free does not include have stopped buying.</span></div><a href="/upgrade">Renew</a><button type="button">Dismiss</button></div>
@@ -1740,6 +1744,7 @@ const WV=(()=>{
   h+=`<div class="dcard"><h3>Your sandboxes</h3>${ordered().map(x=>{const here=SB.cur&&x.id===SB.cur.id,b=x.real?(here&&r.bal!=null?solf(r.bal):''):x.bal!=null?solf(x.bal):'';
     return`<button class="wsb${here?' on':''}" data-acc="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${x.real?'Real money':'Practice money'}</small></span><b>${esc(b)}</b></button>`}).join('')}</div>`;
   if(live)h+=`<div class="dcard"><h3>Good to know</h3>${W.fee?`<div class="wkv"><span>Fee per buy and per sell</span><b>${esc(String(W.fee))}%</b></div>`:''}<div class="wkv"><span>Kept for network fees</span><b>0.02 SOL</b></div><div class="wkv"><span>To withdraw</span><b>Stop the bot first</b></div></div>`;
+  h+=`<div class="dcard"><h3>Affiliate earnings</h3><p class="mu">Earn from every customer who pays with your code.</p><a class="wpay" href="/affiliates/dashboard#withdraw">Request payout</a></div>`;
   return h}
  function paint(){if(!shown)return;const el=g('wv');
   if(of!==SBID){W=null;err='';all=false}
