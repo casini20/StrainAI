@@ -609,7 +609,7 @@ dialog{z-index:50}
 /* sidebar and pages */
 #side{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:14;display:flex;flex-direction:column;gap:18px;padding:18px 12px;border-right:1px solid var(--ln);background:var(--bg);overflow:auto}
 .sdh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.02em;padding:2px 10px}.sdh .lg{width:24px;height:24px;flex:none;fill:var(--tx)}.sdh .lg .g{fill:var(--up)}
-#paylink{display:flex;align-items:center;gap:12px;flex:none;margin-top:auto;border:1px solid var(--ln);border-radius:8px;padding:9px 10px;font-size:13.5px;color:var(--mu);text-decoration:none}#paylink:hover{background:var(--sf2);color:var(--tx)}#paylink svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#paylink{display:flex;align-items:center;gap:12px;flex:none;margin-top:auto;border:1px solid var(--ln);border-radius:8px;padding:9px 10px;font-size:13.5px;color:var(--mu);text-decoration:none}#paylink:hover{background:var(--sf2);color:var(--tx)}#paylink small{display:block;font-size:12px;margin-top:2px}#paylink small b{color:var(--tx)}#paylink svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #side .vw{display:flex;flex-direction:column;flex:none;width:100%;gap:2px;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:visible}
 #side .vw button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0!important;border-radius:8px!important;padding:9px 10px;font-size:13.5px;color:var(--mu);background:transparent}
 #side .vw button:hover{background:var(--sf2);color:var(--tx)}#side .vw button.on{background:var(--sf2);color:var(--tx)}
@@ -739,7 +739,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
   <div class="sdh"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</div>
   <nav class="vw" id="vw" role="tablist" aria-label="Pages"><button data-v="sandbox" role="tab" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="1.3"/><path d="M12 4.8V8"/><rect x="4.5" y="8" width="15" height="12" rx="4"/><path d="M9.5 12.5v2M14.5 12.5v2M2 13v3M22 13v3"/></svg><span>Sandbox</span></button><button data-v="dash" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></button><button data-v="rules" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Rules</span></button><button data-v="journal" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Journal</span></button><button data-v="wallet" role="tab" class="" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v3M3 6v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 12v4h-4a2 2 0 0 1 0-4z"/></svg><span>Wallet</span></button></nav>
   <div class="sds"><span class="lbl">Sandboxes</span><nav id="sbt" class="sbt" aria-label="Sandboxes" hidden></nav><button type="button" id="mvb" data-v="multi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 4.500h7v15h-7zM13.500 4.500h7v15h-7z"/></svg><span>Multi view</span></button><nav id="sbar" class="sbt" aria-label="Archived sandboxes" hidden></nav></div>
-  <a id="paylink" href="/affiliates/dashboard#withdraw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Request payout</span></a>
+  <a id="paylink" href="/affiliates/dashboard#withdraw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Request payout<small>Available <b data-payav>–</b></small></span></a>
 </aside>
 <main>
 <div id="planend" role="status" hidden><div><b></b><span>Your account is on Free now. Sandboxes that Free does not include have stopped buying.</span></div><a href="/upgrade">Renew</a><button type="button">Dismiss</button></div>
@@ -1379,6 +1379,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('studio').hidden
 setMax(false);g('max').onclick=()=>{const o=!g('sbx').classList.contains('max');setMax(o);fullPage(o)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('dr').classList.contains('on')&&g('sbx').classList.contains('max')){setMax(false);fullPage(false)}},true);
 g('rst').innerHTML=IC.reset+'<span>Reset</span>';g('cust').innerHTML=IC.tune+'<span>Trading rules</span>';g('shuf').innerHTML=IC.reset;g('shuf').title='Reset layout';g('shuf').setAttribute('aria-label','Reset layout');g('rst').onclick=()=>SERVER.reset();
+/* affiliate money that can be paid out now, for the sidebar link and the Wallet page. null until the server has answered */
+let payAv=null,payAt=0;
+const payText=()=>payAv==null?'–':'$'+payAv.toFixed(2);
 /* ---- wallet: view only. The page reads the public address, never asks to sign or send ---- */
 const WALLET=(()=>{
 const WK='agentdesk:wallet',ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -1441,6 +1444,10 @@ async function session(){if(!sb||!accounts){token='';return}try{const{data}=awai
 async function call(path,body){await session();if(body&&body.sb===undefined)body={sb:SBID,...body};if(!body)path+=(path.includes('?')?'&':'?')+'sb='+encodeURIComponent(SBID);const r=await fetch(path,{method:body?'POST':'GET',signal:AbortSignal.timeout(body?60000:15000),headers:{Authorization:'Bearer '+token,...NGH,...(!body&&path.startsWith('/state?')&&ET[SBID]?{'If-None-Match':ET[SBID]}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  if(r.status===304)return{same:true};const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Server error '+r.status);e.status=r.status;throw e}
  if(!body&&path.startsWith('/state?')){const t=r.headers.get('etag');if(t)Object.defineProperty(j,'_et',{value:t})}return j}
+async function fetchPay(){if(document.hidden||Date.now()-payAt<60000)return;await session();if(!token)return;payAt=Date.now();
+ try{const a=await call('/affiliate-api');payAv=a.stats?a.stats.available:a.state==='off'?null:0}catch(e){return}
+ document.querySelectorAll('[data-payav]').forEach(n=>n.textContent=payText())}
+setInterval(fetchPay,3000);
 const status=(t,live)=>{g('st').textContent=t;g('lv').style.animationPlayState=live?'running':'paused'};
 const tell=(title,text)=>dlg(title,'<p class="mu">'+esc(text)+'</p>','OK',()=>{});
 const enable=v=>['run','stp','rst','cust'].forEach(i=>g(i).disabled=!v);
@@ -1744,7 +1751,7 @@ const WV=(()=>{
   h+=`<div class="dcard"><h3>Your sandboxes</h3>${ordered().map(x=>{const here=SB.cur&&x.id===SB.cur.id,b=x.real?(here&&r.bal!=null?solf(r.bal):''):x.bal!=null?solf(x.bal):'';
     return`<button class="wsb${here?' on':''}" data-acc="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${x.real?'Real money':'Practice money'}</small></span><b>${esc(b)}</b></button>`}).join('')}</div>`;
   if(live)h+=`<div class="dcard"><h3>Good to know</h3>${W.fee?`<div class="wkv"><span>Fee per buy and per sell</span><b>${esc(String(W.fee))}%</b></div>`:''}<div class="wkv"><span>Kept for network fees</span><b>0.02 SOL</b></div><div class="wkv"><span>To withdraw</span><b>Stop the bot first</b></div></div>`;
-  h+=`<div class="dcard"><h3>Affiliate earnings</h3><p class="mu">Earn from every customer who pays with your code.</p><a class="wpay" href="/affiliates/dashboard#withdraw">Request payout</a></div>`;
+  h+=`<div class="dcard"><h3>Affiliate earnings</h3><span class="mu">Available balance</span><b class="wbig" data-payav>${payText()}</b><p class="mu">Earned from customers who pay with your affiliate code.</p><a class="wpay" href="/affiliates/dashboard#withdraw">Request payout</a></div>`;
   return h}
  function paint(){if(!shown)return;const el=g('wv');
   if(of!==SBID){W=null;err='';all=false}
