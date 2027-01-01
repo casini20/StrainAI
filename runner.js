@@ -369,10 +369,10 @@ const writeSaved=sets=>{try{fs.writeFileSync(SAVED+'.tmp',JSON.stringify({sets})
 /* the rules a sandbox really enforces now: its own, made stricter by what learning changed */
 function baseOf(x){const t=R(x.id).trader,eff=t?t.effective():x.cfg,b={...x.cfg};for(const k of RS.KEYS)if(num(eff[k]))b[k]=eff[k];return b}
 const rankCache=new Map();let rankLine=Promise.resolve();
-/* one ranking at a time, kept for a minute per sandbox */
+/* one ranking at a time. It is kept for 5 minutes while only new trades came in; changed rules or saved sets redo it at once */
 function rankFor(x){const run=rankLine.then(()=>rankNow(x));rankLine=run.catch(()=>{});return run}
-async function rankNow(x){const base=baseOf(x),saved=savedSets(x.user),recs=recsFor(x),key=x.id+'|'+recs.length+'|'+data.count()+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(x.id);
- if(c&&c.key===key&&Date.now()-c.at<60000)return c.r;
+async function rankNow(x){const base=baseOf(x),saved=savedSets(x.user),recs=recsFor(x),key=x.id+'|'+x.real+'|'+JSON.stringify(base)+'|'+saved.map(s=>s.id+JSON.stringify(s.rules)).join(),c=rankCache.get(x.id);
+ if(c&&c.key===key&&Date.now()-c.at<300000)return c.r;
  const r=await RS.rankAsync({data:recs,base,D,RANGE:T.RANGE,saved});rankCache.set(x.id,{key,at:Date.now(),r});return r}
 function applyKeys(x,set){for(const k of RS.KEYS){const v=set.rules[k];if(num(v)&&T.RANGE[k]&&v>=T.RANGE[k][0]&&v<=T.RANGE[k][1])x.cfg[k]=v}}
 /* put a set into a sandbox. Position size, limits and learning stay as they are; what learning had tightened is dropped. */
@@ -395,8 +395,10 @@ async function saleShare(mint,price){const c=T.settings({...process.env,TRADER_M
  catch(e){if(e.status===400||e.status===404)return 0;throw e} /* no route: it cannot be sold */}
 const coins=require('./coins.js').fromEnv(process.env,{log:m=>console.log(m),sale:process.env.JUPITER_API_KEY?saleShare:null});
 /* what the job learned, read at most every 30 minutes; used while it is under 3 days old */
-let learnedShared=null,learnedAt=0;
-async function fromJob(){const db=require('./coins.js').database(process.env);
+let learnedShared=null,learnedAt=0,learnedRead=null;
+/* one read at a time: whoever asks while it is on its way waits for its answer */
+function fromJob(){return learnedRead=learnedRead||readJob().finally(()=>{learnedRead=null})}
+async function readJob(){const db=require('./coins.js').database(process.env);
  if(!db)return null;
  const{url,key}=db;
  if(Date.now()-learnedAt>18e5){learnedAt=Date.now();
@@ -406,10 +408,13 @@ async function fromJob(){const db=require('./coins.js').database(process.env);
   /* a read that failed is tried again in a minute, not in half an hour, and what was read before stays in use */
   catch(e){learnedAt=Date.now()-18e5+60000;console.error('learned presets:',e.message,e.cause&&e.cause.code||'')}}
  return learnedShared}
-/* rebuilt in the background when enough new trades came in, at most every 10 minutes */
-function shared(){const n=data.count(),stale=!library||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
+/* rebuilt in the background when enough new trades came in, at most every 10 minutes. While the nightly job's presets are
+   there they are what everyone sees, so nothing is searched here: only the trades that listed presets are measured on. */
+async function shared(){const job=await fromJob(),n=data.count();
+ if(job&&Array.isArray(job.presets)){if(!library||!library.light||(n!==library.n&&Date.now()-library.at>6e5))library={light:true,presets:[],coins:job.coins,need:job.need,n,at:Date.now(),measured:new Map(),trades:LIB.pool(data.forRank(false))};return}
+ const stale=!library||library.light||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
  if(stale&&!libJob)libJob=LIB.buildAsync({recs:data.forRank(false),D,RANGE:T.RANGE}).then(r=>{library={...r,n,at:Date.now(),measured:new Map(),trades:LIB.pool(data.forRank(false))}}).catch(e=>console.error('preset library:',e.message)).finally(()=>{libJob=null});
- return library?Promise.resolve():libJob}
+ if(!library||library.light)await libJob}
 /* shared presets the owner deleted from the library: the built-in and learned ones are rebuilt from trades, so they are remembered here */
 const HIDDEN=here('trader-hidden.json');
 const hidden=()=>{try{const j=JSON.parse(fs.readFileSync(HIDDEN,'utf8'));return Array.isArray(j.ids)?j.ids.filter(i=>typeof i==='string'):[]}catch(e){return[]}};

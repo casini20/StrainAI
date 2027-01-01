@@ -145,10 +145,14 @@ function*steps({data,base,D,RANGE,saved=[]}){
 
 /* all at once (tests, scripts) */
 function rank(a){const g=steps(a);for(;;){const x=g.next();if(x.done)return x.value}}
-/* for the running server: about `work` ms of searching, then `rest` ms for the bot, so prices and stop losses are still
-   checked meanwhile and the CPU is not taken in one long burst */
-async function rankAsync(a,work=15,rest=30){const g=steps(a);let from=Date.now();
- for(;;){const x=g.next();if(x.done)return x.value;if(Date.now()-from>=work){await new Promise(ok=>setTimeout(ok,rest));from=Date.now()}}}
+/* For the running server. The two heavy searches (ranking here, and library.js) share one budget: after every short slice of
+   work, everything heavy waits long enough that together they use about BG_SHARE of one core. So the CPU stays level instead
+   of jumping, prices and stop losses are checked in between, and the answers are the same, only a few seconds later. */
+const BG_SHARE=0.15,SLICE=8;let free=0;
+async function paced(g,share=BG_SHARE){for(;;){let wait;while((wait=free-performance.now())>0)await new Promise(ok=>setTimeout(ok,wait));
+ const from=performance.now();let x;do x=g.next();while(!x.done&&performance.now()-from<SLICE);
+ const to=performance.now();free=to+(to-from)*(1/share-1);if(x.done)return x.value}}
+const rankAsync=(a,share)=>paced(steps(a),share);
 
 /* the one set that auto-pick would switch to, or null: validated method, measurable, and a clear gain over the current rules */
 function autoPick(r){if(!r.enough||!r.validated||!r.validated.ok)return null;
@@ -180,4 +184,4 @@ function store(dir,waitMs=60000){const file=path.join(dir,'trader-data.json'),sf
   addTrade(slot,real,x){if(add(compact(slot,real,x)))later()},
   addSkipped(x){if(!x||!x.id||sids.has(x.id)||!has(x.pnl)||!has(x.cost)||!x.feat)return false;sids.add(x.id);skipped.push({...x,shadow:true,feat:feat(x.feat)});sdirty=true;later();return true}}}
 
-module.exports={climb,KEYS,LABEL,UNIT,PRESETS,detail,passes,evaluate,exitAt,rank,rankAsync,autoPick,diff,hash,store,pick,same};
+module.exports={climb,KEYS,LABEL,UNIT,PRESETS,detail,passes,evaluate,exitAt,rank,rankAsync,paced,autoPick,diff,hash,store,pick,same};

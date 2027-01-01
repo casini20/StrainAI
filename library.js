@@ -56,7 +56,6 @@ function*steps({recs,D,RANGE,max,keep=Infinity}){
  return{coins:N,need:NEED,presets:[...learned,...ready]}}
 
 function build(a){const g=steps(a);for(;;){const x=g.next();if(x.done)return x.value}}
-/* for the running server: short bursts, so the bots are not held up */
-async function buildAsync(a,work=15,rest=30){const g=steps(a);let from=Date.now();
- for(;;){const x=g.next();if(x.done)return x.value;if(Date.now()-from>=work){await new Promise(ok=>setTimeout(ok,rest));from=Date.now()}}}
+/* for the running server: paced together with the rankings, so the CPU stays level */
+const buildAsync=(a,share)=>RS.paced(steps(a),share);
 module.exports={NEED,pool,measure,build,buildAsync}
