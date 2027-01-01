@@ -401,7 +401,10 @@ async function fromJob(){const db=require('./coins.js').database(process.env);
  const{url,key}=db;
  if(Date.now()-learnedAt>18e5){learnedAt=Date.now();
   try{const r=await fetch(url+'/rest/v1/learned_presets?id=eq.1&select=at,data',{headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})},signal:AbortSignal.timeout(10000)});
-   if(r.ok){const row=(await r.json())[0];learnedShared=row&&Date.now()-Date.parse(row.at)<3*864e5?row.data:null}}catch(e){console.error('learned presets:',e.message)}}
+   if(!r.ok)throw new Error('Supabase answered '+r.status);
+   const row=(await r.json())[0];learnedShared=row&&Date.now()-Date.parse(row.at)<3*864e5?row.data:null}
+  /* a read that failed is tried again in a minute, not in half an hour, and what was read before stays in use */
+  catch(e){learnedAt=Date.now()-18e5+60000;console.error('learned presets:',e.message,e.cause&&e.cause.code||'')}}
  return learnedShared}
 /* rebuilt in the background when enough new trades came in, at most every 10 minutes */
 function shared(){const n=data.count(),stale=!library||(Date.now()-library.at>6e5&&Math.abs(n-library.n)>=10)||(library.coins<LIB.NEED&&n!==library.n&&Date.now()-library.at>6e4);
