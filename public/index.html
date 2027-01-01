@@ -634,9 +634,24 @@ dialog{z-index:50}
 #sbpop{position:fixed;z-index:120;width:232px;padding:6px;border:1px solid var(--ln2);border-radius:14px;background:var(--sf);box-shadow:0 18px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);animation:sbpop .14s ease-out}@keyframes sbpop{from{opacity:0;transform:translateY(-4px) scale(.97)}}@media(prefers-reduced-motion:reduce){#sbpop{animation:none}}
 #sbpop header{padding:6px 10px 8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbpop hr{border:0;border-top:1px solid var(--ln);margin:5px 4px}
 #sbpop button{display:flex;align-items:center;gap:11px;width:100%;height:auto;border:0;border-radius:9px;background:none;text-align:left;padding:8px 10px;font-size:13.5px;color:var(--tx);cursor:pointer}#sbpop button:hover,#sbpop button:focus-visible{background:var(--sf2)}#sbpop button svg{width:17px;height:17px;color:var(--mu)}#sbpop button small{display:block;font-size:11.5px;color:var(--mu);margin-top:1px}#sbpop button.dn,#sbpop button.dn svg{color:var(--dn)}#sbpop button.dn:hover{background:color-mix(in srgb,var(--dn) 12%,transparent)}
-#rec header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}#rec header h3{margin:0}#rec{margin-bottom:16px;padding:18px 20px}#rec h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:18px}#rec ul{margin:0 0 12px;padding-left:18px;color:var(--mu);font-size:13.5px;line-height:1.6}
-.recg{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:800px){.recg{grid-template-columns:1fr}}.recs{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:10px}.recs small{display:block;font-size:11.5px;color:var(--mu)}.recs b{font-size:15px}#rec .spk{width:100%;height:56px;margin-bottom:12px}#rec .recg p{font-size:11.5px;margin:8px 0 0}
-#rec.busy .recsw{opacity:.5;pointer-events:none}.recsw{display:flex;align-items:flex-start;gap:10px;margin-top:14px;cursor:pointer;position:relative}.recsw input{position:absolute;opacity:0;width:36px;height:20px;margin:0;cursor:pointer}.recsw i{flex:none;width:36px;height:20px;border-radius:20px;background:var(--ln2);position:relative;transition:background .15s;pointer-events:none}.recsw i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}.recsw input:checked+i{background:var(--up)}.recsw input:checked+i::after{transform:translateX(16px)}.recsw input:focus-visible+i{outline:2px solid var(--tx);outline-offset:2px}.recsw b{display:block;font-size:13.5px}.recsw small{display:block;font-size:11.5px;color:var(--mu)}
+#rec{margin-bottom:16px;padding:0;overflow:hidden;min-width:0;max-width:100%}#rec>*{min-width:0}
+#rec header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 0}#rec header>div{min-width:0}
+.reck{display:block;font:11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--up);margin-bottom:6px}#rec.least .reck{color:var(--dn)}
+#rec header h3{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;font-size:21px;letter-spacing:-.02em}#rec header .ib{flex:none}
+.recg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;padding:14px 20px 18px}.recg>div{min-width:0}
+#rec ul{list-style:none;margin:0 0 14px;padding:0;color:var(--mu);font-size:13.5px;line-height:1.55}#rec li{position:relative;padding-left:20px;margin-bottom:6px}#rec li:before{content:"";position:absolute;left:3px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--up)}#rec.least li:before{background:var(--mu)}
+.rech{display:block;font-size:11.5px;color:var(--mu);margin-bottom:8px}.recc{display:flex;flex-wrap:wrap;gap:6px}.recc span{border:1px solid var(--ln);border-radius:8px;background:var(--sf2);padding:5px 9px;font:11.5px "IBM Plex Mono",monospace;color:var(--mu);max-width:100%;overflow-wrap:anywhere}.recc b{color:var(--tx);font-weight:500}
+.recs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.recs>div{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-width:0}.recs small{display:block;font-size:11.5px;color:var(--mu);margin-bottom:3px}.recs b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recs em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--mu)}
+#rec .spk{display:block;width:100%;height:76px;margin-top:10px}
+.recf{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--ln);padding:14px 20px}#rec .recf .go{flex:none;min-width:170px;justify-content:center}
+.recn{margin:0;padding:0 20px 14px;font-size:11.5px;color:var(--mu)}#rec>p.mu{padding:12px 20px 18px;margin:0}
+#rec .recg,#rec header,#rec .recf{animation:recin .35s ease both}@keyframes recin{from{opacity:0;transform:translateY(6px)}}
+.recl{padding:18px 20px}.recl p{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:13px;color:var(--mu)}.recl p i{width:15px;height:15px;flex:none;border:2px solid var(--ln2);border-top-color:var(--up);border-radius:50%;animation:recspin .8s linear infinite}@keyframes recspin{to{transform:rotate(1turn)}}
+.recl .recg{padding:0;animation:none}.recl u{display:block;border-radius:8px;text-decoration:none;background:linear-gradient(100deg,var(--sf2) 30%,var(--ln) 50%,var(--sf2) 70%);background-size:220% 100%;animation:recsh 1.3s linear infinite}@keyframes recsh{from{background-position:120% 0}to{background-position:-100% 0}}
+@media(max-width:900px){.recg{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:640px){#rec header,.recg,.recf,.recl{padding-left:14px;padding-right:14px}.recn{padding-left:14px;padding-right:14px}#rec header h3{font-size:18px}.recs{grid-template-columns:repeat(2,minmax(0,1fr))}.recf{flex-direction:column;align-items:stretch}#rec .recf .go{width:100%;order:-1}#rec .recsw{margin:0}}
+@media(prefers-reduced-motion:reduce){#rec *{animation:none!important}}
+#rec.busy .recsw{opacity:.5;pointer-events:none}.recsw{display:flex;align-items:flex-start;gap:10px;cursor:pointer;position:relative}.recsw input{position:absolute;opacity:0;width:36px;height:20px;margin:0;cursor:pointer}.recsw i{flex:none;width:36px;height:20px;border-radius:20px;background:var(--ln2);position:relative;transition:background .15s;pointer-events:none}.recsw i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}.recsw input:checked+i{background:var(--up)}.recsw input:checked+i::after{transform:translateX(16px)}.recsw input:focus-visible+i{outline:2px solid var(--tx);outline-offset:2px}.recsw b{display:block;font-size:13.5px}.recsw small{display:block;font-size:11.5px;color:var(--mu)}
 #mvb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--mu);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}#mvb:hover{color:var(--tx)}#mvb.on{background:var(--sf2);border-color:var(--ln2);color:var(--tx)}#mvb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -770,7 +785,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
 </section>
 <section class="sec trader" id="trader" hidden></section>
 </div>
-<section class="dcard" id="rec" aria-label="Recommended rule preset" hidden></section>
+<section class="dcard" id="rec" aria-label="Recommended rule preset"><div class="recl" role="status"><p><i></i>Loading your recommended preset…</p><div class="recg" aria-hidden="true"><div><u style="height:22px;width:60%"></u><u style="height:12px;width:90%;margin-top:14px"></u><u style="height:12px;width:75%;margin-top:8px"></u></div><div><u style="height:58px"></u><u style="height:70px;margin-top:10px"></u></div></div></div></section>
 <div class="duo" id="sbduo">
 <section class="sec opn"><p class="ey"><span>Open positions</span><span id="po"></span></p><div class="thead lbl"><span>Coin</span><span>Side</span><span>Invested · P&amp;L</span><span>Return</span></div><div id="pos"></div></section>
 <section class="sec trd"><p class="ey"><span>Recent trades</span><span id="rt2"></span></p><div id="log2" class="rtl"></div></section>
@@ -2029,7 +2044,7 @@ g('rl').addEventListener('change',async e=>{if(e.target.id==='rlo'){order=e.targ
 setInterval(()=>{if(open&&!document.hidden&&(of!==SBID||Date.now()-at>(NGROK?180000:60000)))load()},1500);
 /* the sandbox page's recommendation: one preset, why, and its numbers. Proof on newer or your own trades comes first;
  when nothing made money it says so instead of dressing up the least bad one */
-let RC=null,rcOf=null,rcAt=0,rcBusy=false,rcShown=null;
+let RC=null,rcOf=null,rcAt=0,rcBusy=false,rcShown=null,rcErr=false;const rcBorn=Date.now(),rcWait=g('rec').innerHTML;
 const ENOUGH=20;
 function choose(){const all=(RC.library&&RC.library.presets||[]).filter(p=>p.rules&&!p.locked&&p.stats&&p.stats.kept>=ENOUGH),by=f=>(a,b)=>f(b)-f(a);
  const own=RC.auto&&RC.auto.next&&RC.sets.find(x=>x.kind==='found'&&x.name===RC.auto.next);
@@ -2037,29 +2052,38 @@ function choose(){const all=(RC.library&&RC.library.presets||[]).filter(p=>p.rul
  const held=all.filter(p=>p.proven&&p.unseen).sort(by(p=>p.unseen.avg))[0];if(held)return{p:held,kind:'held'};
  const won=all.filter(p=>p.stats.avg>0).sort(by(p=>p.stats.avg))[0];if(won)return{p:won,kind:'won'};
  const least=all.sort(by(p=>p.stats.avg))[0];return least?{p:least,kind:'least'}:null}
-function recPaint(){const el=g('rec');if(!RC||rcOf!==SBID){el.hidden=true;return}el.hidden=false;R2();
+function recPaint(){const el=g('rec');el.hidden=false;
+ /* until this sandbox's answer is there: the loading card, or why there is none */
+ if(!RC||rcOf!==SBID){el.classList.remove('least');const h=rcErr?'<p class="mu">The recommendation cannot be loaded right now. Trying again shortly.</p>':rcWait;if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h}return}
+ R2();
  function R2(){const c=choose(),coins=(RC.library&&RC.library.coins)||0;
-  if(!c){const h=`<header><h3>Recommended rule preset</h3></header><p class="mu">Not enough trades yet to recommend one (${num(coins)} coins tested so far). Keep the sandbox running.</p>`;if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h}return}
+  el.classList.toggle('least',!!c&&c.kind==='least');
+  if(!c){const h=`<header><div><span class="reck">Recommended preset</span><h3>None yet</h3></div></header><p class="mu">Not enough trades yet to recommend one (${num(coins)} coins tested so far). Keep the sandbox running.</p>`;if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h}return}
   const p=c.p,t=p.stats,own=c.kind==='own',now=same(p.rules,RC.current),st=(l,v,k)=>`<div><small>${l}</small><b class="${k||''}">${v}</b></div>`;
   const why={own:[`It did best on this sandbox's own trades: ${sg(p.gain)} compared with your rules now.`,'This way of picking also won on newer trades it had not seen.'],
    held:[p.unseen&&`On ${p.unseen.kept} newer coins it had not seen, it made ${pp(p.unseen.avg)} per trade.`,p.style?`It did better there than ${esc(p.style)}, the set it started from.`:'It did better there than the set it started from.'],
    won:[`It made ${pp(t&&t.avg||0)} per trade across ${num(t&&t.kept||0)} coins.`,'It has not yet been confirmed on newer coins, so treat it with care.'],
    least:['No preset made money on the collected coins right now.','This one lost the least. Practise with it rather than using real money.']}[c.kind];
   const diff=Object.keys(p.rules).filter(k=>p.rules[k]!==RC.current[k]),u=k=>{const x=(RC.units||{})[k]||'';return v=>x==='$'?'$'+amount(v):v+x};
-  const stats=own?st('Takes',p.kept+' of '+p.n)+st('Won',p.kept?pct(p.win):'–')+st('Result',sg(p.pnl),cls(p.pnl))+st('Deepest drop',sg(p.dd),p.dd<0?'dn':'')
-   :st('Takes',num(t.kept)+' of '+num(t.coins))+st('Won',pct(t.win))+st('Per trade',pp(t.avg),cls(t.avg))+st('All trades added',pp(t.total),cls(t.total))+st('Deepest drop',pp(t.dd),t.dd<0?'dn':'');
-  const html=`<header><h3>${c.kind==='least'?'Least risky to try':'Recommended rule preset'}</h3><button type="button" class="ib" data-to="rules">All presets</button></header>
-  <div class="recg"><div><h4>${esc(p.name)} ${risk(p.risk)}</h4><ul>${why.filter(Boolean).map(w=>`<li>${w}</li>`).join('')}</ul>
-   ${diff.length?`<div class="tags">${diff.slice(0,5).map(k=>`<span>${esc(RC.labels[k]||k)}: ${esc(u(k)(RC.current[k]))} → ${esc(u(k)(p.rules[k]))}</span>`).join('')}${diff.length>5?`<span>+${diff.length-5} more</span>`:''}</div>`:''}</div>
-  <div><div class="recs">${stats}</div>${spark(own?p.curve:t.curve)}<button type="button" class="p go" data-rec="${esc(p.id)}" data-n="${esc(p.name)}"${now?' disabled':''}>${now?'In use in this sandbox':'Use this preset'}</button>
-   ${RC.rec?`<label class="recsw"><input type="checkbox" role="switch" data-follow${RC.rec.on?' checked':''}><i></i><span><b>Auto-pick recommended</b><small>${!RC.rec.on?'Switch to the recommended preset automatically, at most once a day.':c.kind==='own'||c.kind==='held'?'On. Checked once a day.':'On. Waiting for a preset that holds up on newer coins before it switches.'}</small></span></label>`:''}
-   <p class="mu">Tested on past coins. It does not promise future results.</p></div></div>`;
+  const of=(n,m)=>`${num(n)} <em>of ${num(m)}</em>`,stats=own?st('Result',sg(p.pnl),cls(p.pnl))+st('Won',p.kept?pct(p.win):'–')+st('Takes',of(p.kept,p.n))+st('Deepest drop',sg(p.dd),p.dd<0?'dn':'')
+   :st('Per trade',pp(t.avg),cls(t.avg))+st('Won',pct(t.win))+st('Takes',of(t.kept,t.coins))+st('Deepest drop',pp(t.dd),t.dd<0?'dn':'');
+  const html=`<header><div><span class="reck">${c.kind==='least'?'Least risky to try':'Recommended preset'}</span><h3>${esc(p.name)} ${risk(p.risk)}</h3></div><button type="button" class="ib" data-to="rules">All presets</button></header>
+  <div class="recg"><div><ul>${why.filter(Boolean).map(w=>`<li>${w}</li>`).join('')}</ul>
+   ${diff.length?`<small class="rech">What changes in this sandbox</small><div class="recc">${diff.slice(0,4).map(k=>`<span>${esc(RC.labels[k]||k)} <b>${esc(u(k)(RC.current[k]))} → ${esc(u(k)(p.rules[k]))}</b></span>`).join('')}${diff.length>4?`<span>+${diff.length-4} more</span>`:''}</div>`:''}</div>
+  <div><div class="recs">${stats}</div>${spark(own?p.curve:t.curve)}</div></div>
+  <div class="recf">${RC.rec?`<label class="recsw"><input type="checkbox" role="switch" data-follow${RC.rec.on?' checked':''}><i></i><span><b>Auto-pick recommended</b><small>${!RC.rec.on?'Switch to the recommended preset automatically, at most once a day.':c.kind==='own'||c.kind==='held'?'On. Checked once a day.':'On. Waiting for a preset that holds up on newer coins before it switches.'}</small></span></label>`:'<span></span>'}
+   <button type="button" class="p go" data-rec="${esc(p.id)}" data-n="${esc(p.name)}"${now?' disabled':''}>${now?'In use in this sandbox':'Use this preset'}</button></div>
+  <p class="recn">Tested on past coins. It does not promise future results.</p>`;
   if(el.dataset.k!==html){el.dataset.k=html;el.innerHTML=html}}}
-async function recTick(force){if(!document.body.classList.contains('sv')||document.hidden||!token||rcBusy)return;
+async function recTick(force){if(!document.body.classList.contains('sv')||document.hidden||rcBusy)return;
+ /* signed out or not connected: there is nothing to wait for */
+ if(!token){if(Date.now()-rcBorn>12000)g('rec').hidden=true;return}
  if(!force&&rcOf===SBID&&Date.now()-rcAt<300000)return recPaint();
  if(rcOf!==SBID)recPaint();rcBusy=true;const want=SBID;
- try{const r=await call('/rulesets');if(want===SBID){RC=r;rcOf=want;rcAt=Date.now()}}catch(e){rcAt=Date.now()-240000;rcOf=want}rcBusy=false;recPaint()}
-setInterval(recTick,3000);
+ try{const r=await call('/rulesets');if(want===SBID){RC=r;rcOf=want;rcAt=Date.now();rcErr=false}}
+ /* what another sandbox showed is not kept for this one; ask again in a minute */
+ catch(e){rcAt=Date.now()-240000;if(rcOf!==want)RC=null;rcOf=want;rcErr=!RC}rcBusy=false;recPaint()}
+setInterval(recTick,500);
 g('rec').addEventListener('change',e=>{const box=e.target.closest('[data-follow]');if(!box)return;
  const set=async on=>{el_busy(true);if(await post('/rulesets',{action:'follow',on})){await recTick(true);load()}else{g('rec').dataset.k='';recPaint()}el_busy(false)};
  const el_busy=v=>g('rec').classList.toggle('busy',v);
