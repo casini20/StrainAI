@@ -19,7 +19,7 @@ function signatureOf(base64){const tx=Buffer.from(base64,'base64');if(!(tx[0]>=1
 /* bills: {money(), firstPaid(), recheck(users)} from billing.js. codes: {put(code, entry, create), has(code)} from admin.js.
    payer: the payout wallet {info(make) → {address, lamports} or null, latest() → {blockhash, lastValidBlockHeight},
    sign(to, lamports, blockhash) → signed transaction, send(tx), status(signature), height()}. rate(): dollars for 1 SOL. */
-function create(dir,{bills,codes,payer,rate,holdDays=14,minUsd=20,defaults={discount:10,pct:20},now=Date.now,tell=()=>{},alert=()=>{},banned=()=>false,pause=ms=>new Promise(ok=>setTimeout(ok,ms))}){
+function create(dir,{bills,codes,payer,rate,holdDays=14,minUsd=20,defaults={discount:10,pct:20},now=Date.now,tell=()=>{},note=()=>{},alert=()=>{},banned=()=>false,pause=ms=>new Promise(ok=>setTimeout(ok,ms))}){
  const FILE=path.join(dir,'trader-affiliates.json');
  let d={people:{},referred:{},voids:{},payouts:[]},broken=false;
  try{d={...d,...JSON.parse(fs.readFileSync(FILE,'utf8'))}}catch(e){if(e.code!=='ENOENT'){broken=true;console.error('trader-affiliates.json is damaged; restore it. The affiliate program is off until then.')}}
@@ -41,6 +41,7 @@ function create(dir,{bills,codes,payer,rate,holdDays=14,minUsd=20,defaults={disc
   if(!CODE.test(wanted))fail(400,'A code is 3 to 20 letters, numbers, - or _.');
   if(b.agree!==true)fail(400,'Accept the affiliate rules first.');
   d.people[user]={status:'pending',email:text(email,120),name,channels,about,audience,wanted,at:now()};save();
+  note(user,'Affiliate application sent','We are reviewing it. You will see the answer here.');
   alert('New affiliate application',`${name} · ${audience}`,'aff-'+user)}
 
  /* ---- the owner ---- */
@@ -54,7 +55,8 @@ function create(dir,{bills,codes,payer,rate,holdDays=14,minUsd=20,defaults={disc
  function reject(user,reason){writable();const p=known(user);if(p.status!=='pending')fail(409,'That application was already handled.');
   p.status='rejected';p.reason=text(reason,200);p.at=now();save();tell(user,'About your affiliate application','It was not accepted this time.')}
  function suspend(user,on){writable();const p=known(user);if(!approved(p))fail(409,'Not an affiliate yet.');
-  codes.put(p.code,entry(user,p,on));p.status=on?'suspended':'active';save()}
+  codes.put(p.code,entry(user,p,on));p.status=on?'suspended':'active';save();
+  note(user,on?'Affiliate account paused':'Affiliate account resumed',on?'Your code does not work for now. Contact us about it.':`Your code ${p.code} works again.`)}
  /* a new percentage counts for customers who join from now on; earlier ones keep theirs */
  function edit(user,b){writable();const p=known(user);if(!approved(p))fail(409,'Not an affiliate yet.');settle();
   const next={...p,discount:share(b.discount,90,'Discount'),pct:share(b.pct,90,'Commission')};
@@ -97,7 +99,7 @@ function create(dir,{bills,codes,payer,rate,holdDays=14,minUsd=20,defaults={disc
   settle();const b=balance(user);if(b.available<minUsd*100)fail(400,`You can withdraw from $${minUsd}.`);
   return{to:wallet,cents:b.available}}
  function request(user,to){const r=canRequest(user,to),x={id:crypto.randomBytes(8).toString('hex'),aff:user,cents:r.cents,to:r.to,at:now(),status:'requested'};
-  d.payouts.push(x);save();alert('Payout requested',`${d.people[user].name} · $${(x.cents/100).toFixed(2)}`,'payout-'+x.id);return x}
+  d.payouts.push(x);save();note(user,'Payout requested',`$${(x.cents/100).toFixed(2)} is waiting for approval.`);alert('Payout requested',`${d.people[user].name} · $${(x.cents/100).toFixed(2)}`,'payout-'+x.id);return x}
  const payout=id=>d.payouts.find(p=>p.id===id)||fail(404,'That payout is not known.');
  function decline(id,reason){writable();const x=payout(id);if(x.status!=='requested')fail(409,'That payout can no longer be declined.');
   x.status='rejected';x.reason=text(reason,200);x.done=now();save();tell(x.aff,'Payout declined',x.reason||'Your balance is unchanged.')}
@@ -143,7 +145,10 @@ function create(dir,{bills,codes,payer,rate,holdDays=14,minUsd=20,defaults={disc
    for(let i=0;i<8&&x.status==='sending';i++){await pause(2000);try{await resolve(x)}catch(e){console.error('payout status:',e.message)}}
    return{ok:true,status:x.status,signature:x.sig||''}}
   finally{approving=false}}
- async function sweep(){if(broken)return;settle();for(const x of d.payouts)if(x.status==='sending')try{await resolve(x)}catch(e){console.error('payout status:',e.message)}}
+/* a new sale is news for the affiliate. note() keeps one message per key, so asking again changes nothing */
+ function news(){for(const[id,p]of Object.entries(d.people)){if(!approved(p))continue;
+   for(const c of commissions(id))if(c.at>now()-DAY&&(c.status==='pending'||c.status==='earned'))note(id,'Commission earned',`You earned $${(c.amount/100).toFixed(2)} from a customer's payment.`,'com-'+c.id,c.at)}}
+ async function sweep(){if(broken)return;settle();news();for(const x of d.payouts)if(x.status==='sending')try{await resolve(x)}catch(e){console.error('payout status:',e.message)}}
 
  /* ---- what the pages show ---- */
  const shownPayout=x=>({id:x.id,usd:x.cents/100,sol:x.lamports?x.lamports/1e9:0,to:x.to,at:x.at,done:x.done||0,status:x.status,signature:x.status==='sent'||x.status==='sending'?x.sig:'',reason:x.reason||''});

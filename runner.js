@@ -25,14 +25,17 @@ const rpcFrom=(()=>{const outside=process.env.SOLANA_RPC_URL;let lines=[];
 T.loadEnv(__dirname);
 const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
+/* money in and out, affiliate and plan news, per account */
+const IN=require('./inbox.js'),inbox=IN.create(__dirname,{chain:()=>chain()});
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
    for the owner, otherwise the account id. The owner signs in with that account. */
 const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname,process.env,fetch,id=>bills.active(id),id=>admin.planSet(id)),USER_MAXS=20;
 /* the owner's dashboard: bans, plans, codes, members and notifications about them */
-const admin=require('./admin.js').create(__dirname,{push,ownerId:OWNER,known:()=>[...new Set([...sbs.map(x=>x.user),...bills.users()])]});
+const admin=require('./admin.js').create(__dirname,{push,ownerId:OWNER,onAlert:(title,text)=>inbox.add('',{title,text,url:'/owner'}),known:()=>[...new Set([...sbs.map(x=>x.user),...bills.users()])]});
 /* paying for a plan with crypto. SOL, USDC and USDT go to PLAN_WALLET (or the wallet that gets the preset fees),
    bitcoin to PLAN_WALLET_BTC and ether to PLAN_WALLET_ETH. A coin without an address is not offered. */
-const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),onPaid:p=>{admin.paid(p);try{affiliates.settle()}catch(e){console.error('affiliates:',e.message)}},
+const bills=require('./billing.js').billing(__dirname,{wallets:{sol:process.env.PLAN_WALLET||process.env.MARKET_FEE_WALLET,btc:process.env.PLAN_WALLET_BTC,eth:process.env.PLAN_WALLET_ETH},chain:()=>chain(),onPaid:p=>{admin.paid(p);
+  if(p.user)inbox.add(p.user,{title:p.renewal?'Subscription renewed':'Payment received',text:`${p.plan==='max'?'Max':'Plus'} ${p.bill}${p.usd!=null?', $'+p.usd.toFixed(2):''} by ${p.method}.`,url:'/upgrade',key:'paid-'+p.ref});try{affiliates.settle()}catch(e){console.error('affiliates:',e.message)}},
  paypal:{clientId:(process.env.PAYPAL_CLIENT_ID||'').trim(),secret:(process.env.PAYPAL_CLIENT_SECRET||'').trim(),sandbox:process.env.PAYPAL_ENV==='sandbox'},
  rate:usdRate});
 async function usdRate(coin){const r=await fetch(`https://api.coinbase.com/v2/exchange-rates?currency=${coin}`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('no rate');return Number((await r.json()).data.rates.USD)}
@@ -50,10 +53,12 @@ async function makePayoutWallet(){if(!(process.env.PRIVY_APP_ID&&process.env.PRI
  catch(e){console.error('payout wallet:',e.message);throw{code:502,msg:'The payout wallet could not be made. Try again in a minute.'}}}
 const setting=(name,d,max)=>{const v=Number(process.env[name]);return process.env[name]!==undefined&&process.env[name]!==''&&v>=0&&v<=max?v:d};
 const affiliates=require('./affiliates.js').create(__dirname,{banned:id=>admin.banned(id),bills,codes:{put:admin.putCode},payer,rate:()=>usdRate('SOL'),holdDays:setting('AFFILIATE_HOLD_DAYS',14,365),minUsd:setting('AFFILIATE_MIN_USD',20,100000),
- alert:(title,body,tag)=>admin.alert(title,body,tag),tell:(user,title,body)=>push.notify({title,body,tag:'affiliate',real:true,url:'/affiliates/dashboard'},user)});
+ alert:(title,body,tag)=>admin.alert(title,body,tag),note:(user,title,text,key,at)=>inbox.add(user,{title,text,key,at,url:'/affiliates/dashboard'}),
+ tell:(user,title,body)=>{inbox.add(user,{title,text:body,url:'/affiliates/dashboard'});push.notify({title,body,tag:'affiliate',real:true,url:'/affiliates/dashboard'},user)}});
 setInterval(()=>affiliates.sweep().catch(e=>console.error('affiliates:',e.message)),30000).unref();
 /* a paid plan that just ran out: tell the owner's devices, unless a plan set by hand is still on */
 function planEnds(){for(const e of bills.newlyEnded()){if(accounts.planOf(e.user).name!=='free')continue;const n=e.plan==='max'?'Max':'Plus';
+  inbox.add(e.user,{title:`Your ${n} plan has ended`,text:'Your account is on Free now.',url:'/upgrade'});
   push.notify({title:`Your ${n} plan has ended`,body:'Your account is on Free now. Renew to get your sandboxes back.',tag:'plan-ended',real:true},e.user)}}
 /* what the owner page does. The caller has been checked: only the owner gets here. */
 async function adminView(){await accounts.ready();return admin.view({planOf:id=>accounts.planOf(id).name,paidFor:id=>bills.active(id),book:bills.history(),
@@ -64,13 +69,18 @@ async function adminAction(b){const a=String(b.action||''),id=String(b.id||'');
  else if(a==='payout')admin.payout(b);
  else if(a.startsWith('aff-'))return affiliateAction(a.slice(4),b,id);
  else if(['ban','unban','plan','note'].includes(a)){admin.change(b);
+  if(a==='ban')inbox.add(id,{title:'Account suspended',text:'You can still stop your bot and withdraw your money.'});
+  if(a==='unban')inbox.add(id,{title:'Account restored',text:'Your account is no longer suspended.'});
+  if(a==='plan')inbox.add(id,{title:'Your plan was changed',text:`Your account is now on ${{free:'Free',plus:'Plus',max:'Max'}[accounts.planOf(id).name]||accounts.planOf(id).name}.`,url:'/upgrade'});
   /* a ban stops new buys at once; open positions keep their exit rules unless you ask to sell them */
   if(a==='ban'&&b.sell===true)for(const x of mine(id))setMode(x,'stopped');
   if((a==='ban'||a==='plan')&&b.cancelPaypal===true){try{const n=await bills.cancel(id);if(n)admin.log(`Cancelled ${n} PayPal subscription${n>1?'s':''}`)}
    catch(e){console.error('cancel PayPal:',e.message);throw{code:502,msg:'The change is saved, but PayPal could not cancel the subscription. Cancel it in PayPal.'}}}}
  else if(a==='announce'){const title=plain(b.title,60),text=plain(b.body,180);if(!title||!text)throw{code:400,msg:'Write a title and a message.'};
   const to=push.users().filter(u=>!admin.banned(u)&&(b.to==='all'||(b.to==='paying')===!!bills.active(u)));
-  for(const u of to)push.notify({title,body:text,tag:'news',real:true},u);admin.log(`Announcement to ${to.length} member${to.length===1?'':'s'}: ${title}`);return{ok:true,sent:to.length}}
+  for(const u of to)push.notify({title,body:text,tag:'news',real:true},u);
+  /* the inbox reaches members without a device for notifications too */
+  for(const u of new Set([...to,...sbs.map(x=>x.user),...bills.users()]))if(u&&!admin.banned(u)&&(b.to==='all'||(b.to==='paying')===!!bills.active(u)))inbox.add(u,{title,text});admin.log(`Announcement to ${to.length} member${to.length===1?'':'s'}: ${title}`);return{ok:true,sent:to.length}}
  else throw{code:400,msg:'Unknown action.'};
  return{ok:true}}
 /* the owner's side of the affiliate program. id: an account, or a payout */
@@ -274,7 +284,8 @@ async function withdraw(user,b,dry){
   const have=await api.balance();if(all)l=have-5000;if(!(l>0)||l+5000>have)throw{code:400,msg:'Your balance is too low for that.'};
   if(to===c.wallet)throw{code:400,msg:'That is the bot wallet itself. Paste your own wallet address.'};
   if(dry)return{sb:x.id};
-  const sig=await api.signAndSend(T.transferTx(c.wallet,to,l,await api.blockhash()));realInfo.at=0;console.log('withdrawal by account',user,l/1e9,'SOL to',to,sig);return{ok:true,signature:sig}}
+  const sig=await api.signAndSend(T.transferTx(c.wallet,to,l,await api.blockhash()));realInfo.at=0;
+  inbox.add(user,{title:'Withdrawal sent',text:`${IN.sol(l)} is on its way to ${to.slice(0,4)}…${to.slice(-4)}.`});console.log('withdrawal by account',user,l/1e9,'SOL to',to,sig);return{ok:true,signature:sig}}
  catch(e){if(e.code&&e.msg)throw e;console.error('withdrawal failed for account',user,e.message);throw{code:502,msg:'The withdrawal did not go through. Check your balance before trying again.'}}
  finally{withdrawing.delete(user)}}
 /* Money leaves only after the account's owner types the code from their email. The first request is checked and kept here,
@@ -510,6 +521,17 @@ function sendState(req,res,x){const c=stateFor(x),head={'Cache-Control':'no-stor
 const send=(res,code,obj,req)=>{let b=obj?JSON.stringify(obj):'';const head={'Content-Type':'application/json','Cache-Control':'no-store'};
  if(req&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){b=zlib.gzipSync(b,{level:1});head['Content-Encoding']='gzip'}res.writeHead(code,head);res.end(b)};
 const body=req=>new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>1e5){no({code:413,msg:'Too much data.'});req.destroy()}else s+=c});req.on('end',()=>{try{ok(JSON.parse(s||'{}'))}catch(e){no({code:400,msg:'Invalid request.'})}});req.on('error',no)});
+/* look on Solana for money that came into bot wallets: now and then for everybody, sooner while the inbox is open */
+function ownerAddress(){const w=accounts.walletOf('owner');if(ownerPrivy())return w?w.address:process.env.PRIVY_WALLET_ID&&process.env.WALLET_ADDRESS||'';
+ try{return T.settings({...process.env,TRADER_MODE:'practice'}).wallet}catch(e){return''}}
+async function watchDeposits(user,every){
+ const all=sbs.filter(x=>x.user===user).map(x=>{const key=x.user?walletKey(x):ownKey(x),w=key&&accounts.walletOf(key);return w?w.address:''});
+ /* the owner's main wallet takes deposits also while no sandbox trades with it */
+ if(!user)all.push(ownerAddress());
+ for(const address of new Set(all.filter(Boolean)))await inbox.scan(user,address,every)}
+let watching=false;
+setInterval(async()=>{if(watching)return;watching=true;
+ try{for(const user of new Set(sbs.map(x=>x.user)))await watchDeposits(user,240000)}catch(e){console.error('inbox:',e.message)}finally{watching=false}},300000).unref();
 /* who is asking: '' for the owner, an account id for anyone else signed in, null for nobody */
 async function userOf(req){const h=req.headers.authorization||'';if(!OWNER||!h.startsWith('Bearer '))return null;const id=await whoIs(h.slice(7));return id===null?null:id===OWNER?'':id}
 /* first-run setup: the rule sets a new account chooses from, applied to its first sandbox */
@@ -550,6 +572,9 @@ const server=http.createServer(async(req,res)=>{try{
   if(user==='')return send(res,200,{state:'owner'});
   if(req.method==='GET')return send(res,200,affiliateView(user),req);
   if(req.method==='POST'){if(admin.banned(user))throw{code:403,msg:'This account is suspended.'};return send(res,200,await affiliatePost(user,await body(req)))}}
+ if(path==='/inbox-api'){
+  if(req.method==='GET'){watchDeposits(user,60000).catch(e=>console.error('inbox:',e.message));return send(res,200,inbox.view(user),req)}
+  if(req.method==='POST'){const b=await body(req);return send(res,200,inbox.read(user,b.upTo))}}
  /* a banned account can look, stop its bots and take its money out, nothing else */
  const banned=admin.banned(user),BANNED='This account is suspended. You can still stop your bot and withdraw your money.';
  if(banned&&req.method==='POST'&&!['/withdraw','/mode','/push'].includes(path))throw{code:403,msg:BANNED};
@@ -574,7 +599,9 @@ if(path==='/billing'&&req.method==='GET'){if(q.get('order'))return send(res,200,
   if(path==='/mode'){if(banned&&b.mode==='running')throw{code:403,msg:BANNED};const x=getSb(b.sb,user);setMode(x,b.mode);return send(res,200,{ok:true,mode:x.mode})}
   if(path==='/deposit')return send(res,200,await deposit(user,b));
   if(path==='/withdraw')return send(res,200,await confirmedWithdraw(user,b));
-  if(path==='/wallets'){return send(res,200,{ok:true,...await setWallet(getSb(b.sb,user),b.to,b.check===true)})}
+  if(path==='/wallets'){const x=getSb(b.sb,user),was=x.real,info=await setWallet(x,b.to,b.check===true);
+   if(x.real&&!was)inbox.add(user,{title:'Sandbox switched to real money',text:`"${x.name}" now trades with real SOL once you press Start.`,url:'/dashboard'});
+   return send(res,200,{ok:true,...info})}
   if(path==='/sandboxes'){return send(res,200,await sandboxAction(b,user))}
   if(path==='/push'){return send(res,200,await pushAction(b,user))}
   if(path==='/forget'){forgetLessons(unlocked(getSb(b.sb,user)));return send(res,200,{ok:true})}

@@ -280,4 +280,5 @@ People apply at /affiliates. You approve them on the owner page (Affiliates), wh
 
 - Press "Create payout wallet" on the owner page once, then send SOL to it. It is a Privy wallet of its own (needs `PRIVY_APP_ID` and `PRIVY_APP_SECRET`); no bot trades with it. Keep only what you expect to pay out.
 - `AFFILIATE_HOLD_DAYS` (14) and `AFFILIATE_MIN_USD` (20) in `.env` change the waiting period and the minimum payout.
+- `trader-inbox.json` holds each account's inbox (the bell at the top right): deposits, withdrawals, affiliate and plan news.
 - `trader-affiliates.json` says who is owed money. Back it up, together with `trader-billing.json` and `accounts.json`.

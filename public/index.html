@@ -294,6 +294,12 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 @media(max-width:760px){.ob-pick,.ob-3,.ob-2{grid-template-columns:1fr}.ob-hero{width:120px;height:120px}.ob-bots canvas{width:56px;height:56px}.ob-body header{margin:24px 0 16px}.ob-steps span{font-size:0;justify-content:center}.ob-steps i{font-size:12px}#onb .ob-foot button.go{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){#onb *,#onb *:before,#onb *:after{animation:none!important;transition:none!important}}
 #mew{position:relative}
+#inb{position:relative}#inb[hidden]{display:none}#inbb{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:10px;background:var(--sf2);color:var(--tx);cursor:pointer}#inbb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#inbb i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b4e;color:#fff;font:700 11px/18px "Inter Tight",system-ui,sans-serif;font-style:normal;text-align:center}#inbb i[hidden]{display:none}
+#inbp{position:absolute;right:0;top:46px;z-index:60;width:min(340px,calc(100vw - 24px));max-height:min(440px,70vh);overflow:auto;border:1px solid var(--ln2);border-radius:14px;background:var(--sf);box-shadow:0 14px 40px rgba(0,0,0,.6);padding:6px;text-align:left}#inbp[hidden]{display:none}
+#inbp h3{margin:0;padding:10px 10px 8px;font-size:14px;font-weight:600}#inbp .none{margin:0;padding:4px 10px 14px;font-size:13px;color:var(--mu)}
+#inbp .m{display:block;position:relative;padding:10px 10px 10px 22px;border-top:1px solid var(--ln);color:var(--tx);text-decoration:none}#inbp a.m:hover{background:var(--sf2)}#inbp .m.new:before{content:"";position:absolute;left:8px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--up)}
+#inbp .m b{display:block;font-size:13.5px;font-weight:600}#inbp .m span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px;overflow-wrap:anywhere}#inbp .m small{display:block;font-size:11px;color:var(--mu);margin-top:4px;opacity:.75}
 #me{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:50%;background:var(--sf2);color:var(--tx);overflow:hidden;cursor:pointer}
 #me b{display:grid;place-items:center;width:100%;height:100%;background:var(--up);color:#000;font-size:15px}#me img{width:100%;height:100%;object-fit:cover}#me svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #mem{position:absolute;right:0;top:46px;z-index:60;min-width:220px;max-width:280px;background:var(--sf2);border:1px solid var(--ln2);border-radius:12px;padding:6px;box-shadow:0 12px 40px #0009}
@@ -304,7 +310,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 @media(max-width:640px){.top .ct{gap:6px}.top .ct .ib{padding:0 10px}.top .ct #wlt svg{display:none}#ntf.on:before{display:none}}
 @media(max-width:640px){.ct #wlt span{display:inline;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* the profile button sits in the top right corner */
-@media(max-width:640px){header.top{position:relative}header.top #mew{position:absolute;top:10px;right:12px}}
+@media(max-width:640px){header.top{position:relative}header.top #mew{position:absolute;top:10px;right:12px}header.top #inb{position:absolute;top:10px;right:58px}header.top #inbp{right:-46px}}
 /* server */
 .lsn h4{margin:18px 0 4px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mu);letter-spacing:.08em}
 .ls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln);font-size:13px}
@@ -733,6 +739,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
   <div class="ct"><button id="wlt" class="ib" title="Wallet" aria-haspopup="true"></button><span class="ctsep"></span><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
+  <div id="inb" hidden><button id="inbb" type="button" aria-label="Inbox" title="Inbox" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0"/></svg><i hidden></i></button><div id="inbp" role="dialog" aria-label="Inbox" hidden></div></div>
   <div id="mew"><button id="me" title="Account" aria-label="Account menu" aria-haspopup="true" aria-expanded="false"></button><div id="mem" hidden></div></div>
 </header>
 <aside id="side">
@@ -2064,7 +2071,7 @@ return{show(v){open=v;document.body.classList.toggle('rl',v);if(v){window.scroll
 addEventListener('rules-applied',()=>load()); /* the dashboard's own load: balance, rules chip */
 return{sandboxes:()=>({list:ordered(),max:SB.max}),addSandbox:()=>addSb(),openSandbox:id=>{const first=SB.list[0]&&SB.list[0].id,to=id===first?'':id;if(to!==SBID)pick(to)},rulesView:RULES.show,current:()=>SB.cur,wallets:openWallets,rename:async name=>{const ok=await post('/sandboxes',{action:'rename',name});if(ok)load();return ok},walletView:v=>WV.show(v),accounts:v=>{accounts=!!v},rules,mode:setMode,toggle:()=>setMode(mode==='running'?'paused':'running'),
  reset:()=>dlg('Reset this prop account?','<p class="mu">All practice trades, open positions and results will be erased.</p><label>Starting balance (SOL)<input id="rb" type="number" min="0.01" max="1000" step="0.1" value="'+(cfg.start||1)+'"></label>','Reset',async()=>{if(await post('/reset',{start:+g('rb').value||cfg.start||1})){lastCoin=lastTrade=null;load()}}),
- call:(p,b)=>call(p,b),online:()=>on,
+ call:(p,b)=>call(p,b),signedIn:async()=>{await session();return!!token},online:()=>on,
  start(){on=true;
   /* no refreshing while the tab is hidden, and slower once nothing has changed for a while */
   let tick=0;load();setInterval(()=>{if(document.hidden)return;if(!NGROK&&calm>=5&&++tick%3)return;load()},NGROK?15000:1000);
@@ -2261,6 +2268,27 @@ b.onclick=()=>{if(!menu.hidden)return close();const u=info();
 document.addEventListener('click',e=>{if(!e.target.closest('#mew'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* "Log out" on the profile page comes here, where this device's notifications can be turned off too */
 if(location.hash==='#logout'){history.replaceState(null,'',location.pathname);setTimeout(leave,0)}})();
+/* ---- the inbox: money in and out, affiliate and plan news. A red number says how many are new. ---- */
+(()=>{const box=g('inb'),btn=g('inbb'),panel=g('inbp'),badge=btn.querySelector('i');let items=[],fresh=new Set(),failed=false,busy=false,at=0;
+const born=Date.now(),when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function paint(){const n=items.filter(x=>!x.read).length,t=n>9?'9+':String(n);badge.hidden=!n;badge.textContent=t;btn.setAttribute('aria-label',n?`Inbox, ${n} new`:'Inbox');
+ if(panel.hidden)return;
+ const h='<h3>Inbox</h3>'+(items.length?items.map(x=>{const tag=x.url?'a':'div';return`<${tag} class="m${!x.read||fresh.has(x.id)?' new':''}"${x.url?` href="${esc(x.url)}"`:''}><b>${esc(x.title)}</b><span>${esc(x.text)}</span><small>${when(x.at)}</small></${tag}>`}).join('')
+  :`<p class="none">${failed?'Your inbox cannot be loaded right now.':'Nothing yet. Deposits, withdrawals, payouts and account news show up here.'}</p>`);
+ if(panel.innerHTML!==h)panel.innerHTML=h}
+/* opening it is reading it: the number goes, the dots stay until it is closed */
+async function seen(){const un=items.filter(x=>!x.read);if(panel.hidden||!un.length)return;un.forEach(x=>{fresh.add(x.id);x.read=true});paint();
+ try{await SERVER.call('/inbox-api',{action:'read',upTo:Math.max(...un.map(x=>x.at))})}catch(e){}}
+async function load(){if(busy)return;busy=true;at=Date.now();
+ /* signed out, or a server from before the inbox (404): no bell */
+ if(!await SERVER.signedIn()){box.hidden=true;items=[]}else try{const r=await SERVER.call('/inbox-api');items=Array.isArray(r.items)?r.items:[];failed=false;box.hidden=false}
+ catch(e){failed=true;if(e.status===401||e.status===404){box.hidden=true;items=[]}}
+ if(box.hidden)close();
+ busy=false;paint();seen()}
+const close=()=>{panel.hidden=true;fresh.clear();btn.setAttribute('aria-expanded','false')};
+btn.onclick=()=>{if(!panel.hidden)return close();panel.hidden=false;btn.setAttribute('aria-expanded','true');paint();seen();load()};
+document.addEventListener('click',e=>{if(!e.target.closest('#inb'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+if(EMBED===null){setTimeout(load,1500);setInterval(()=>{if(!document.hidden&&Date.now()-at>(box.hidden&&Date.now()-born<30000?5000:NGROK?60000:20000))load()},5000)}})();
 /* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
 /* ---- Multi view: several sandboxes side by side, each one live in its own tile ---- */
 const MULTI=(()=>{const MK='agentdesk:multi';let shown=[],menu=false,before=null;

@@ -13,7 +13,7 @@ const text=(t,max)=>String(t==null?'':t).replace(/[\u0000-\u001f]/g,' ').trim().
 const cents=v=>Math.round(v*100)/100;
 
 /* push: push.js. env/fetchFn: for Supabase. ownerId: never listed or banned. known(): account ids this server has. */
-function create(dir,{push,env=process.env,fetchFn=fetch,ownerId='',known=()=>[],now=Date.now}={}){
+function create(dir,{push,env=process.env,fetchFn=fetch,ownerId='',known=()=>[],onAlert=()=>{},now=Date.now}={}){
  const FILE=path.join(dir,'owner-data.json'),CODES=path.join(dir,'codes.json');
  let d={members:{},seen:{},seeded:false,payouts:[],log:[],events:[]},broken=false;
  try{d={...d,...JSON.parse(fs.readFileSync(FILE,'utf8'))}}catch(e){if(e.code!=='ENOENT'){broken=true;console.error('owner-data.json is damaged; restore it. Owner changes are off until then, and nobody is let in who might be banned.')}}
@@ -21,7 +21,7 @@ function create(dir,{push,env=process.env,fetchFn=fetch,ownerId='',known=()=>[],
  const save=()=>{if(!broken)writeJson(FILE,d)};
  const log=t=>{d.log.unshift({at:now(),text:t});d.log.length=Math.min(d.log.length,300)};
  /* a notification to the owner's devices, also kept in the list on the owner page */
- function alert(title,body,tag){d.events.unshift({at:now(),title,body});d.events.length=Math.min(d.events.length,100);save();
+ function alert(title,body,tag){onAlert(title,body);d.events.unshift({at:now(),title,body});d.events.length=Math.min(d.events.length,100);save();
   if(push)push.notify({title,body,tag,real:true,url:'/owner'},'')}
 
  /* ---- what runner.js and accounts.js ask ---- */

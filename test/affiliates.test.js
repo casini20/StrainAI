@@ -12,7 +12,7 @@ function setup({dir=tmp()}={}){
  const codes={put(code,e,fresh){if(fresh&&w.codes[code])throw{code:409,msg:'exists'};w.codes[code]=e}};
  const payer={info:async()=>({address:PAYER,lamports:w.lamports}),latest:async()=>({blockhash:PAYER,lastValidBlockHeight:100}),
   sign:async()=>signed(++w.n),send:async tx=>{w.sent.push(tx)},status:async()=>w.chain,height:async()=>w.height};
- w.make=()=>create(dir,{bills,codes,payer,rate:async()=>100,now:()=>w.t,pause:async()=>{}});
+ w.notes=[];w.make=()=>create(dir,{bills,codes,payer,rate:async()=>100,now:()=>w.t,pause:async()=>{},note:(...x)=>w.notes.push(x)});
  w.a=w.make();
  w.join=(id,code,pct=20)=>{w.a.apply(id,id+'@x.com',{name:id,channels:'youtube.com/x',audience:'Under 1,000',code,agree:true});w.a.approve(id,{code,discount:10,pct})};
  w.pay=(user,usd,code='',extra={})=>{const e={id:'p'+w.money.length,user,usd,at:w.t,code,plan:'plus',bill:'monthly',method:'PayPal',...extra};w.money.push(e);if(!w.first.has(user))w.first.set(user,{at:e.at,code});w.a.settle();return e};
@@ -36,6 +36,10 @@ test('refunded and cancelled payments do not count',()=>{const w=setup();w.join(
  assert.equal(stats(w).earned,60);w.a.cancelCommission(b.id,'',true);assert.equal(stats(w).earned,100);assert.ok(a)});
 
 const ready=()=>{const w=setup();w.join('anna','ANNA');w.pay('cust',500,'ANNA');w.t+=15*DAY;return w};
+
+test('a sale is news for the affiliate, dated at the payment',async()=>{const w=setup();w.join('anna','ANNA');const e=w.pay('c',10,'ANNA');
+ await w.a.sweep();const n=w.notes.find(x=>x[3]==='com-'+e.id);assert.deepEqual([n[0],n[2],n[4]],['anna',"You earned $2.00 from a customer's payment.",e.at]);
+ w.notes.length=0;w.t+=2*DAY;await w.a.sweep();assert.equal(w.notes.length,0,'old sales are not told again')});
 
 test('nothing leaves before the owner approves; then exactly once',async()=>{const w=ready();
  const x=w.a.request('anna',WALLET);assert.equal(x.cents,10000);assert.equal(w.sent.length,0);assert.equal(stats(w).available,0);assert.equal(stats(w).requested,100);
@@ -119,7 +123,14 @@ test('through the server: apply, approve, a sale, an emailed code, approval, mon
   assert.equal((await call('owner','/admin-api',{action:'aff-wallet'})).status,200);
   assert.equal((await call('owner','/admin-api')).program.wallet.address,PAYER);
   assert.equal((await call('owner','/admin-api',{action:'aff-pay',id})).status,'sent');
-  assert.equal((await call('anna','/affiliate-api')).stats.paid,27.52)}
+  assert.equal((await call('anna','/affiliate-api')).stats.paid,27.52);
+  /* the inbox: each of them hears about their own things only */
+  const box=await call('anna','/inbox-api'),titles=box.items.map(x=>x.title);
+  for(const t of['Affiliate application sent','You are an affiliate','Payout requested','Payout sent'])assert.ok(titles.includes(t),t+' in '+titles);
+  assert.equal(box.unread,box.items.length);
+  assert.equal((await call('anna','/inbox-api',{action:'read',upTo:box.items[0].at})).unread,0);
+  const boss=(await call('owner','/inbox-api')).items.map(x=>x.title);assert.ok(boss.includes('New affiliate application')&&boss.includes('Payout requested')&&!boss.includes('Payout sent'),String(boss));
+  assert.ok((await call('cust','/inbox-api')).items.every(x=>!/affiliate|Payout/i.test(x.title)))}
  finally{child.kill('SIGKILL');fake.close();fs.rmSync(dir,{recursive:true,force:true})}});
 
 test('a banned account is not paid',async()=>{const w=ready();let banned=false;
