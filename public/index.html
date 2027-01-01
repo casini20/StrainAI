@@ -927,6 +927,13 @@ const LINE=[];
 function undecided(){const m=new Map(LINE.map(c=>[c.id,c.stop]));
  for(const f of NV.flying())if(f.k<(f.stop<0?f.P.length-1:f.stop+1))m.set(f.c.id,f.stop);return m}
 const feedTick=()=>window.dispatchEvent(new Event('strain:feed'));
+/* each robot's decisions, kept a little longer than the server sends them, so the list stays full while coins are still
+   on their way. A row appears when its coin reaches that robot. */
+const DEC={};
+function keepDecisions(){S.st.forEach((a,i)=>{const k=SBID+':'+i,h=a.h||[],seen=new Set(h.map(x=>x.id));DEC[k]=h.length?h.concat((DEC[k]||[]).filter(x=>!seen.has(x.id))).slice(0,45):[]})}
+function decisions(i){const wait=new Set(),on=(c,at)=>{if(at<i+1&&(c.stop<0||i<=c.stop))wait.add(c.id)};
+ for(const c of LINE)on(c,0);for(const x of NV.flying())on(x.c,x.k);
+ return(DEC[SBID+':'+i]||[]).filter(h=>!wait.has(h.id)).slice(0,10)}
 function onScreen(){const st=S.st.map(s=>({p:s.p,f:s.f}));let seen=S.n,bought=S.ent;
  const hold=(c,at)=>{st.forEach((s,i)=>{if(at<i+1&&(c.stop<0||i<=c.stop)){const k=c.stop===i?'f':'p';s[k]=Math.max(0,s[k]-1)}});
   if(c.stop<0&&at<st.length+1)bought=Math.max(0,bought-1)};
@@ -1080,6 +1087,7 @@ function robot(c,x,y,R,col,glyph,st,t,ph,o){o=o||BASE;
  if(top==='halo'){const hy=-1.72+(still?0:Math.sin(t/500+ph)*.05);c.beginPath();c.ellipse(0,hy*R,.62*R,.16*R,0,0,6.283);c.lineWidth=R*.09;c.strokeStyle=eye;glow(.9);c.stroke();dim()}
  c.restore()}
 function arrive(f,n){n.fl=1;
+ if(DR&&DR.node===n.id)queueMicrotask(renderDr); /* its list and counters move with the coin */
  if(f.stop<0?n.id==='core':n.ag&&f.stop===n.i)queueMicrotask(feedTick);
  if(n.ag){const i=n.i;if(f.stop===i){n.st=-1;n.stT=T+1800;ripple(n.x,n.y,R0*2.4,1.5);if(V.bubbles)say={n,s:short(f.sym+' · '+f.why),t:T}}else{n.st=1;n.stT=T+1100}}
  else if(n.id==='core'){n.st=1;n.stT=T+1800;ripple(n.x,n.y,R0*4,2);say=null;text(n.x,n.y-R0*3.7,'BUY '+f.sym);if(RAW){S=veil();render()}}}
@@ -1301,8 +1309,9 @@ function openNode(id){DR={node:id};DRD=null;g('dr').classList.add('on');g('ov').
 function renderNode(id){const el=g('dr'),y=el.scrollTop,n=NV.node(id),ag=n.ag,now=onScreen(),s=ag?{...S.st[n.i],...now.st[n.i]}:null,tot=s?s.p+s.f:0,k=ag?ag.k:{in:'I',core:'C',exit:'X',watch:'W',vault:'B'}[id];
  const wr=S.closed.length?Math.round(S.closed.filter(x=>x.pnl>0).length/S.closed.length*100)+'%':'–';
  const stats=ag?[['Passed',s.p],['Stopped',s.f],['Pass rate',tot?Math.round(s.p/tot*100)+'%':'–']]:id==='in'?[['Coins seen',now.seen],['Queued',S.queued]]:id==='core'?[['Buys',now.bought],['Open now',S.pos.length]]:id==='exit'?[['Exits',S.exits],['Realised',sg(S.real)]]:id==='watch'?[['Watching',S.pos.length],['Price age',S.px&&S.pos.length?Math.round((Date.now()-S.px)/1000)+'s':'–']]:[['Notes',S.closed.length],['Win rate',wr]];
+ const done=ag?decisions(n.i):[];
  const headH=`<div class="dh"><div style="display:flex;gap:14px;align-items:center"><canvas id="avc" class="avc" width="192" height="192"></canvas><div><h3 id="nh3">${esc(nodeName(n))}</h3><small class="mu">${ag?'agent '+(n.i+1)+' of '+AGENTS.length+(V.off.includes(ag.k)?' · switched off':''):'network node'}</small></div></div><button id="dx" aria-label="Close">✕</button></div>${DR.cust?'<div class="dact" style="justify-content:flex-start;margin:14px 0 0"><button id="lbk">← Back to info</button></div>':`<p class="mu" style="margin:12px 0">${ABOUT[k]}</p><div class="dact" style="justify-content:flex-start;margin:0 0 4px"><button id="lcu">Customize</button></div>`}`,
-  bodyH=`<div class="dg">${stats.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`,recH=`${s&&s.h&&s.h.length?'<h4>RECENT DECISIONS</h4>'+s.h.map(h=>`<div class="ck" data-id="${esc(h.id)}" style="cursor:pointer"><span class="${h.ok?'up':'dn'}">${h.ok?'✓':'✕'}</span><b>${esc(h.s)}</b><small class="mu">${esc(h.n)}</small></div>`).join(''):''}`;
+  bodyH=`<div class="dg">${stats.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`,recH=`${done.length?'<h4>RECENT DECISIONS</h4>'+done.map(h=>`<div class="ck" data-id="${esc(h.id)}" style="cursor:pointer"><span class="${h.ok?'up':'dn'}">${h.ok?'✓':'✕'}</span><b>${esc(h.s)}</b><small class="mu">${esc(h.n)}</small></div>`).join(''):''}`;
  const cu=!!DR.cust,tag=id+(cu?':c':':i');
  if(el.dataset.cn===tag&&g('nhead')&&g(cu?'ncust':'nbody')){g('nhead').innerHTML=headH;if(!cu){g('nbody').innerHTML=bodyH;g('nrec').innerHTML=recH}}
  else{el.dataset.cn=tag;el.innerHTML=cu?`<div id="nhead">${headH}</div><div id="ncust">${custInner(id)}</div>`:`<div id="nhead">${headH}</div><div id="nbody">${bodyH}</div><div id="nrules"></div><div id="nrec">${recH}</div>`;if(cu)g('ncust').querySelectorAll('.skb').forEach(b=>paintSk(b,0))}
@@ -1533,7 +1542,7 @@ function apply(j){planEnd(j.ended);lockPaint(j);const first=lastCoin===null,b=j.
  /* every coin checked since the last refresh goes through the robots (not a backlog from a hidden tab). A bought one skips the line. */
  const newest=RAW.recent.length?RAW.recent[RAW.recent.length-1].n:0;
  if(!first&&!document.hidden)for(const c of RAW.recent.filter(c=>c.n>lastCoin))c.stop<0?NV.fire(c):LINE.push(c);if(LINE.length>30)LINE.splice(0,LINE.length-30);lastCoin=newest;
- S=veil();
+ S=veil();keepDecisions();
  let redraw=false;if(REAL!==real){REAL=real;redraw=true}
  if(!dirty){const next={...cfg,...j.cfg};if(Object.keys(j.cfg).some(k=>cfg[k]!==j.cfg[k])||V.off.join()!==j.off.join()){cfg=next;V.off=j.off.slice();redraw=true;if(DR&&DR.cfg)renderCfg()}}
  cfg.start=S.start;if(redraw){drawStudio();NV.apply()}
