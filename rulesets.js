@@ -33,7 +33,9 @@ const tooBig=(rules,feat)=>!!feat&&has(feat.mc)&&has(rules.maxMc)&&feat.mc>rules
 const passes=(feat,rules)=>{if(tooBig(rules,feat))return false;for(const k in TUNE)if(refuses(k,rules,feat))return false;return true};
 /* where the price path (ratio to the buy, by seconds) first meets an exit rule; null if it never does */
 function exitAt(p,r){let peak=1;for(const[sec,x]of p){if(x>peak)peak=x;const pct=(x-1)*100;
- if(pct>=r.tp||pct<=-r.sl||(peak>1.1&&x<=peak*(1-r.trail/100))||sec>=r.hold*60)return x}return null}
+ /* a price that jumps past the target is booked at the target: nobody can count on selling higher */
+ if(pct>=r.tp)return Math.min(x,1+r.tp/100);
+ if(pct<=-r.sl||(peak>1.1&&x<=peak*(1-r.trail/100))||sec>=r.hold*60)return x}return null}
 const hasPath=t=>Array.isArray(t.path)&&t.path.length>=3;
 
 /* A search asks for the same sums thousands of times, so what does not change is worked out once per list of trades:

@@ -17,3 +17,10 @@ test('presets are learned from the losing trades and judged on newer ones',()=>{
 test('with few trades there are only the ready-made presets, each with its coin count',()=>{
  const r=L.build({recs:trades(10),D,RANGE});
  assert.equal(r.presets.length,RS.PRESETS.length);assert.ok(r.presets.every(p=>p.stats.coins===10))});
+
+test('broken prices are left out, and a jump past the target is booked at the target',()=>{
+ const rec=(id,path)=>({id,at:Number(id)*36e5,cost:1e8,pnl:Math.round(1e8*(path.at(-1)[1]-1)),feat:{},path});
+ const LIB=require('../library.js'),good=rec('1',[[0,1],[30,1.2],[60,2.9]]);
+ const data=LIB.pool([good,rec('2',[[0,1],[30,1],[60,30761]]),rec('3',[[0,1],[30,2.9],[60,8],[90,20],[120,45]])]);
+ assert.equal(data.length,1);
+ const m=LIB.measure(data,{tp:100,sl:20,trail:40,hold:30});assert.equal(m.avg,100)});
