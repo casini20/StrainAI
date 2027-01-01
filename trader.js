@@ -90,6 +90,7 @@ function services(c,fetchFn){
   signAndSend:async tx=>{if(c.signer){const s=c.signer.sign(tx);await rpc('sendTransaction',[s.tx,{encoding:'base64',preflightCommitment:'confirmed'}]);return s.signature}
    return(await privy(`/wallets/${c.walletId}/rpc`,{method:'signAndSendTransaction',caip2:CAIP,params:{transaction:tx,encoding:'base64'}})).data.hash},
   walletInfo:()=>privy('/wallets/'+c.walletId),
+  decimals:async mint=>(await rpc('getTokenSupply',[mint])).value.decimals,
   createWallet:()=>privy('/wallets',{chain_type:'solana'}),
   balance:async()=>(await rpc('getBalance',[c.wallet,{commitment:'confirmed'}])).value,
   tokens:async mint=>{const r=await rpc('getTokenAccountsByOwner',[c.wallet,{mint},{encoding:'jsonParsed',commitment:'confirmed'}]);

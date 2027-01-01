@@ -384,7 +384,16 @@ function liveResult(x,rules){const t=R(x.id).trader,out={n:0,w:0,pnl:0};for(cons
 /* ---- the shared library (library.js): presets learned from all sandboxes' trades, and the ones people listed ---- */
 let library=null,libJob=null;
 /* coins every sandbox screens, followed and saved for the nightly learning job (coins.js, learn-job.js) */
-const coins=require('./coins.js').fromEnv(process.env,{log:m=>console.log(m)});
+/* what a sale of about $5 at the claimed price would really pay, as a share of it. Asked only for coins that rose a lot;
+   practice settings, so a bot's own trades go first in Jupiter's queue */
+let solUsd={at:0,v:0};
+async function saleShare(mint,price){const c=T.settings({...process.env,TRADER_MODE:'practice'}),api=T.services(c,fetch);
+ if(Date.now()-solUsd.at>300000)solUsd={at:Date.now(),v:await usdRate('SOL')};
+ const amount=String(BigInt(Math.round(5/price*1000))*10n**BigInt(await api.decimals(mint))/1000n);
+ try{const o=await api.order({inputMint:mint,outputMint:'So11111111111111111111111111111111111111112',amount,slippageBps:'500'});
+  return Number(o.outAmount)>0?Number(o.outAmount)/1e9*solUsd.v/5:0}
+ catch(e){if(e.status===400||e.status===404)return 0;throw e} /* no route: it cannot be sold */}
+const coins=require('./coins.js').fromEnv(process.env,{log:m=>console.log(m),sale:process.env.JUPITER_API_KEY?saleShare:null});
 /* what the job learned, read at most every 30 minutes; used while it is under 3 days old */
 let learnedShared=null,learnedAt=0;
 async function fromJob(){const db=require('./coins.js').database(process.env);

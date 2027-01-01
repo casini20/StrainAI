@@ -10,13 +10,14 @@
 const RS=require('./rulesets.js');
 const STAKE=1e8,NEED=60,MAX=6000,has=v=>typeof v==='number'&&isFinite(v);
 
-/* Price feeds sometimes report nonsense, like 30,000 times the price from one check to the next. A path that more than
-   triples between two checks, or passes 30 times the buy price, cannot be traded on and is left out. */
-const broken=p=>Array.isArray(p)&&p.some((q,i)=>q[1]>30||i>0&&p[i-1][1]>0&&q[1]/p[i-1][1]>3);
+/* Price feeds sometimes report nonsense, like 30,000 times the price from one check to the next. Paths the collector has
+   confirmed with sell quotes (feat.ck) are taken as they are. Of the others, one that grows more than five times between
+   two checks, or passes 30 times the buy price, is left out. */
+const broken=t=>!(t.feat&&t.feat.ck)&&Array.isArray(t.path)&&t.path.some((q,i)=>q[1]>30||i>0&&t.path[i-1][1]>0&&q[1]/t.path[i-1][1]>5);
 
 /* the trades everyone's presets are learned from, oldest first */
 function pool(recs,max=MAX){const seen=new Set(),out=[];
- for(const t of [...recs].sort((a,b)=>a.at-b.at)){if(!t||!t.feat||!has(t.pnl)||!(t.cost>0)||broken(t.path))continue;
+ for(const t of [...recs].sort((a,b)=>a.at-b.at)){if(!t||!t.feat||!has(t.pnl)||!(t.cost>0)||broken(t))continue;
   const coin=String(t.id).split('-').pop()+':'+Math.floor(t.at/36e5);if(seen.has(coin))continue;seen.add(coin);
   const r={id:out.length,at:t.at,cost:STAKE,pnl:t.pnl/t.cost*STAKE,feat:t.feat,path:t.path||null};if(t.shadow)r.shadow=true;out.push(r)}
  return out.slice(-max)}

@@ -26,3 +26,16 @@ test('the nightly job learns from the saved coins and stores the presets',async(
   return{ok:true,json:async()=>page++===0?rows:[]}}});
  assert.equal(out.coins,1500);assert.ok(stored.data.presets.length>=8);
 });
+
+test('a big rise counts only when it could be sold, and one pool is followed',async()=>{
+ const run=async sale=>{let t=1e12;const saved=[],asked=[];let i=0;
+  const prices=[1,1,1.2,8,8,8,8];
+  const c=C.collector({url:'https://x.test',key:'sb_secret_k',now:()=>t,random:()=>0.9,follow:90000,wait:0,sale:async(m,px)=>{asked.push(px);return sale()},fetchFn:async(u,o)=>{
+   if(u.includes('/rest/v1/')){saved.push(...JSON.parse(o.body));return{ok:true}}
+   const px=prices[Math.min(i++,prices.length-1)];
+   return{ok:true,json:async()=>[{pairAddress:'A',baseToken:{address:'AAA'},priceUsd:String(px),liquidity:{usd:1000}},{pairAddress:'B',baseToken:{address:'AAA'},priceUsd:'500',liquidity:{usd:900}}]}}});
+  c.watch(coin('AAA'),{lp:99});for(let k=0;k<9;k++){await c.tick();t+=15000;await new Promise(setImmediate)}await c.flush();c.close();
+  return{saved,asked,path:saved[0]&&JSON.parse(saved[0].path).map(p=>p[1])}};
+ const real=await run(()=>0.95);assert.equal(Math.max(...real.path),7.6);assert.equal(real.saved[0].feat.ck,1);assert.equal(real.asked[0],8);
+ const fake=await run(()=>0);assert.equal(Math.max(...fake.path),1.2);
+ const down=await run(()=>{throw new Error('busy')});assert.equal(down.saved.length,0,'nothing is saved about a rise that could not be checked')});

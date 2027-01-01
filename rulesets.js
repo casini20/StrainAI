@@ -32,9 +32,9 @@ const refuses=(k,rules,feat)=>{const v=feat&&feat[TUNE[k].f];return has(v)&&has(
 const tooBig=(rules,feat)=>!!feat&&has(feat.mc)&&has(rules.maxMc)&&feat.mc>rules.maxMc;
 const passes=(feat,rules)=>{if(tooBig(rules,feat))return false;for(const k in TUNE)if(refuses(k,rules,feat))return false;return true};
 /* where the price path (ratio to the buy, by seconds) first meets an exit rule; null if it never does */
-function exitAt(p,r){let peak=1;for(const[sec,x]of p){if(x>peak)peak=x;const pct=(x-1)*100;
- /* a price that jumps past the target is booked at the target: nobody can count on selling higher */
- if(pct>=r.tp)return Math.min(x,1+r.tp/100);
+function exitAt(p,r,checked){let peak=1;for(const[sec,x]of p){if(x>peak)peak=x;const pct=(x-1)*100;
+ /* a price that jumps past the target is booked at the target, unless a sell quote has confirmed it */
+ if(pct>=r.tp)return checked?x:Math.min(x,1+r.tp/100);
  if(pct<=-r.sl||(peak>1.1&&x<=peak*(1-r.trail/100))||sec>=r.hold*60)return x}return null}
 const hasPath=t=>Array.isArray(t.path)&&t.path.length>=3;
 
@@ -47,7 +47,7 @@ function prepare(recs){let c=prepared.get(recs);if(c&&c.n===recs.length)return c
 /* each trade's result under these exit rules, and whether its price path decided it */
 function results(c,recs,r){const key=r.tp+' '+r.sl+' '+r.trail+' '+r.hold;let e=c.exits.get(key);if(e)return e;
  const P=new Float64Array(c.n),H=new Uint8Array(c.n);
- for(let i=0;i<c.n;i++){const t=recs[i];let p=t.pnl;if(hasPath(t)){const last=t.path[t.path.length-1][1],x=exitAt(t.path,r);if(x!=null){p=t.pnl+t.cost*(x-last);H[i]=1}}P[i]=t.shadow?p*SHADOW_WEIGHT:p}
+ for(let i=0;i<c.n;i++){const t=recs[i];let p=t.pnl;if(hasPath(t)){const last=t.path[t.path.length-1][1],x=exitAt(t.path,r,t.feat&&t.feat.ck);if(x!=null){p=t.pnl+t.cost*(x-last);H[i]=1}}P[i]=t.shadow?p*SHADOW_WEIGHT:p}
  if(c.exits.size>=300)c.exits.clear();c.exits.set(key,e={P,H});return e}
 
 /* the result of a set on trades sorted oldest first */

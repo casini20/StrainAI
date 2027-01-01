@@ -21,6 +21,8 @@ test('with few trades there are only the ready-made presets, each with its coin 
 test('broken prices are left out, and a jump past the target is booked at the target',()=>{
  const rec=(id,path)=>({id,at:Number(id)*36e5,cost:1e8,pnl:Math.round(1e8*(path.at(-1)[1]-1)),feat:{},path});
  const LIB=require('../library.js'),good=rec('1',[[0,1],[30,1.2],[60,2.9]]);
- const data=LIB.pool([good,rec('2',[[0,1],[30,1],[60,30761]]),rec('3',[[0,1],[30,2.9],[60,8],[90,20],[120,45]])]);
+ const data=LIB.pool([good,rec('2',[[0,1],[30,1],[60,30761]]),rec('3',[[0,1],[30,4],[60,12],[90,45]])]);
  assert.equal(data.length,1);
- const m=LIB.measure(data,{tp:100,sl:20,trail:40,hold:30});assert.equal(m.avg,100)});
+ const m=LIB.measure(data,{tp:100,sl:20,trail:40,hold:30});assert.equal(m.avg,100);
+ /* a path confirmed with sell quotes keeps its real rise */
+ const ok=rec('4',[[0,1],[30,1],[60,40]]);ok.feat={ck:1};const d=LIB.pool([ok]);assert.equal(d.length,1);assert.equal(LIB.measure(d,{tp:100,sl:20,trail:40,hold:30}).avg,3900)});
