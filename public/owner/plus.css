@@ -14,3 +14,5 @@ nav{position:sticky;top:0;background:#000;z-index:2}
 .ev{align-items:center}
 #rows tr:has([data-member]):hover{background:#141414;cursor:pointer}
 @media(max-width:760px){.duo.lead{grid-template-columns:1fr}}
+.clog{height:58vh;min-height:280px;overflow:auto;background:#000;border:1px solid #1c1c1c;border-radius:8px;padding:10px 12px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.clog time{color:#666;margin-right:6px}.clog .warn{color:#f5cf4f}.clog .error{color:#ff8da0}

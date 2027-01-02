@@ -14,6 +14,7 @@
 'use strict';
 const http=require('http'),fs=require('fs'),crypto=require('crypto'),path_=require('path'),zlib=require('zlib');
 const here=f=>path_.join(__dirname,f);
+const logs=require('./logs.js');logs.capture(); /* first, so the owner's console has every line */
 const T=require('./trader.js'),feeds=require('./feeds.js'),strategy=require('./strategy.js'),RS=require('./rulesets.js'),LIB=require('./library.js');
 /* For the RPC address the .env file wins over a variable left behind in the system or the host's panel, and its last line
    wins over earlier ones: a replaced key must take effect. */
@@ -584,6 +585,14 @@ const server=http.createServer(async(req,res)=>{try{
  if(path==='/admin-api'){if(user!=='')return send(res,404,{error:'Not found.'});
   if(req.method==='GET')return send(res,200,await adminView(),req);
   if(req.method==='POST')return send(res,200,await adminAction(await body(req)))}
+ /* the owner's console: live log and load, and a restart. Restart only under systemd, which starts the bot again. */
+ if(path==='/console-api'){if(user!=='')return send(res,404,{error:'Not found.'});
+  const service=!!process.env.INVOCATION_ID;
+  if(req.method==='GET'){const q=new URLSearchParams(req.url.split('?')[1]||''),after=q.get('boot')===logs.boot?Number(q.get('after'))||0:0;
+   return send(res,200,{boot:logs.boot,restart:service,stats:logs.stats(),lines:logs.since(after)},req)}
+  if(req.method==='POST'){const b=await body(req);if(b.action!=='restart')throw{code:400,msg:'Unknown action.'};
+   if(!service)throw{code:409,msg:'This server would not start again by itself, so restart it from its panel.'};
+   console.log('restart asked from the owner page');send(res,200,{ok:true});setTimeout(()=>process.kill(process.pid,'SIGTERM'),500);return}}
  /* the affiliate program. The owner runs it from the owner page instead. */
  if(path==='/affiliate-api'){
   if(user==='')return send(res,200,{state:'owner'});

@@ -35,3 +35,39 @@ VIEWS.Overview=()=>{const s=D.stats,m=D.members,now=Date.now(),full=D.source==='
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select'))return;const tr=e.target.closest('#rows tr'),b=tr&&tr.querySelector('[data-member]');if(b)b.click()});
 if(D)render();
 })();
+/* Console: the server's log as it happens and how busy it is, so no terminal is needed to look. */
+(()=>{
+const KEEP=800;let lines=[],info=null,boot='',after=0,busy=false,paused=false,q='',problem='';
+const mb=b=>b>=1073741824?(b/1073741824).toFixed(1)+' GB':Math.round(b/1048576)+' MB';
+const up=s=>s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min':Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h';
+const clock=t=>new Date(t).toLocaleTimeString('en-GB');
+function statsHtml(){if(!info)return'';const s=info.stats,pc=o=>Math.round(o.used/o.total*100)+'%';
+ return[['Bot CPU',s.cpu===null?'–':s.cpu+'%','of '+(s.cores>1?s.cores+' cores, per core':'1 core')],['RAM',pc(s.ram),mb(s.ram.used)+' of '+mb(s.ram.total)+' · bot '+mb(s.bot)],
+  ['Disk',s.disk?pc(s.disk):'–',s.disk?mb(s.disk.used)+' of '+mb(s.disk.total):''],['Running for',up(s.uptime),(s.version?'version '+s.version+' · ':'')+'Node '+s.node]]
+  .map(x=>`<div class="card"><small>${x[0]}</small><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div>`).join('')}
+function logHtml(){const w=q.toLowerCase(),shown=w?lines.filter(l=>l.t.toLowerCase().includes(w)):lines;
+ return shown.map(l=>`<div class="${l.level}"><time>${clock(l.at)}</time> ${esc(l.t)}</div>`).join('')||`<div class="mu">${info?'Nothing to show.':'Connecting…'}</div>`}
+function paint(){const box=document.getElementById('clog');if(!box)return;
+ const end=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+ document.getElementById('cstats').innerHTML=statsHtml();
+ const st=document.getElementById('cstate');st.textContent=problem||(paused?'Paused':info?'Live':'Connecting…');st.className='tag'+(problem?' bad':'');
+ document.getElementById('crestart').hidden=!(info&&info.restart);
+ if(!paused){box.innerHTML=logHtml();if(end)box.scrollTop=box.scrollHeight}}
+async function poll(){if(busy||!D||tab!=='Console'||document.hidden)return;busy=true;
+ try{const j=await api('/console-api?boot='+boot+'&after='+after);if(j.boot!==boot){lines=[];boot=j.boot;after=0}
+  info=j;for(const l of j.lines)if(l.n>after){lines.push(l);after=l.n}lines=lines.slice(-KEEP);problem=''}
+ catch(e){problem=e.status===404?'Your server needs the latest files':'Server not answering'}
+ busy=false;paint()}
+VIEWS.Console=()=>{setTimeout(()=>{const box=document.getElementById('clog');if(box){box.scrollTop=box.scrollHeight}poll()},0);
+ return`<div class="stats" id="cstats">${statsHtml()}</div><div class="card"><div class="row" style="margin-bottom:10px"><span class="tag" id="cstate">${paused?'Paused':'Connecting…'}</span><input id="cfind" placeholder="Search the log" value="${esc(q)}" style="flex:1;min-width:140px">
+ <button id="cpause">${paused?'Resume':'Pause'}</button><button id="ccopy">Copy</button><button id="crestart" class="d"${info&&info.restart?'':' hidden'}>Restart bot</button></div><div id="clog" class="clog">${logHtml()}</div>
+ <p class="mu">The last ${KEEP} lines since the bot started. Keys and secrets are blanked. This page can only read the log and restart the bot: it cannot run commands.</p></div>`};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='cpause'){paused=!paused;b.textContent=paused?'Resume':'Pause';paint()}
+ else if(b.id==='ccopy')navigator.clipboard.writeText(lines.map(l=>clock(l.at)+' '+l.t).join('\n')).then(()=>say('Log copied.'),()=>say('Could not copy.'));
+ else if(b.id==='crestart'&&confirm('Restart the bot? It is away for a few seconds and a trade in progress is checked again after.')){b.disabled=true;
+  try{await api('/console-api',{action:'restart'});say('Restarting. The log comes back in about 15 seconds.')}catch(x){say(x.message)}b.disabled=false}});
+document.addEventListener('input',e=>{if(e.target.id!=='cfind')return;q=e.target.value;const box=document.getElementById('clog');box.innerHTML=logHtml();box.scrollTop=box.scrollHeight});
+/* the free ngrok address has a monthly request limit, so only while this tab is open and visible */
+setInterval(poll,5000);
+})();
