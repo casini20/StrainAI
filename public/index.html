@@ -657,7 +657,7 @@ body{padding-left:232px}
 header.top h1{display:none}#pgt{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 #lockcard{text-align:center;border:1px solid #222;background:#0b0b0b;border-radius:16px;padding:48px 24px;margin-bottom:14px}#lockcard[hidden],body:not(.sv) #lockcard{display:none}#lockcard h2{margin:14px 0 8px}#lockcard p{color:#999;max-width:440px;margin:0 auto 22px}#lockcard div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#lockcard a,#lockcard button{border-radius:9px;padding:11px 18px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}#lockcard a{background:#3ddc97;color:#000}#lockcard button{background:none;border:1px solid #333;color:#ededed}#lockcard button[hidden]{display:none}
 #lockcard i,.lki{display:inline-block;width:12px;height:9px;background:currentColor;border-radius:2px;position:relative;margin-top:6px}#lockcard i::before,.lki::before{content:'';position:absolute;left:2px;bottom:100%;width:4px;height:4px;border:2px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}#lockcard i{color:#888;transform:scale(2)}.lki{margin:0 0 0 auto;flex:none}.sbt button.lk{opacity:.5}
-body.locked.sv #mini,body.locked.sv main>.stage,body.locked.sv #sbduo,body.locked #planend,body.locked #run,body.locked #stp,body.locked #rst{display:none!important}
+body.locked.sv #mini,body.locked.sv main>.stage,body.locked.sv #sbduo,body.locked #planend,body.locked #run,body.locked #stp{display:none!important}
 body.locked.sv #rec,body:not(.sv) #rec,#rec[hidden],body:not(.sv) #mini,body:not(.sv) main>.stage,body:not(.sv) #sbduo{display:none!important}
 body:not(.dv) #hud{display:none!important}
 .mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -753,7 +753,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
   <h1><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="9" width="34" height="11" rx="5.5"/><rect x="8" y="26.5" width="48" height="11" rx="5.5" opacity=".7"/><rect class="g" x="8" y="44" width="34" height="11" rx="5.5"/></svg>StrainAI</h1>
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
-  <div class="ct"><button id="wlt" class="ib" title="Wallet" aria-haspopup="true"></button><span class="ctsep"></span><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span><button id="rst" class="ib" title="Reset the practice account"></button></div>
+  <div class="ct"><button id="wlt" class="ib" title="Wallet" aria-haspopup="true"></button><span class="ctsep"></span><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span></div>
   <div id="inb" hidden><button id="inbb" type="button" aria-label="Inbox" title="Inbox" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M8.5 8.8 12 12.3l3.5-3.5M8 5H6.4L3 12.8V18a2.5 2.5 0 0 0 2.5 2.5h13A2.5 2.5 0 0 0 21 18v-5.2L17.6 5H16M3 13h4.6c.5 0 .8.2 1 .7.4 1.4 1.7 2.3 3.4 2.3s3-.9 3.4-2.3c.2-.5.5-.7 1-.7H21"/></svg><i hidden></i></button><div id="inbp" role="dialog" aria-label="Inbox" hidden></div></div>
   <div id="mew"><button id="me" title="Account" aria-label="Account menu" aria-haspopup="true" aria-expanded="false"></button><div id="mem" hidden></div></div>
 </header>
@@ -1418,7 +1418,7 @@ document.addEventListener('click',e=>{const p=e.composedPath();if(!g('studio').h
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('studio').hidden&&!g('dlg').open)setStudio(false)});
 setMax(false);g('max').onclick=()=>{const o=!g('sbx').classList.contains('max');setMax(o);fullPage(o)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('dr').classList.contains('on')&&g('sbx').classList.contains('max')){setMax(false);fullPage(false)}},true);
-g('rst').innerHTML=IC.reset+'<span>Reset</span>';g('cust').innerHTML=IC.tune+'<span>Trading rules</span>';g('shuf').innerHTML=IC.reset;g('shuf').title='Reset layout';g('shuf').setAttribute('aria-label','Reset layout');g('rst').onclick=()=>SERVER.reset();
+g('cust').innerHTML=IC.tune+'<span>Trading rules</span>';g('shuf').innerHTML=IC.reset;g('shuf').title='Reset layout';g('shuf').setAttribute('aria-label','Reset layout');
 /* affiliate money that can be paid out now, for the sidebar link and the Wallet page. null until the server has answered */
 let payAv=null,payAt=0;
 const payText=()=>payAv==null?'–':'$'+payAv.toFixed(2);
@@ -1490,7 +1490,7 @@ async function fetchPay(){if(document.hidden||Date.now()-payAt<60000)return;awai
 setInterval(fetchPay,3000);
 const status=(t,live)=>{g('st').textContent=t;g('lv').style.animationPlayState=live?'running':'paused'};
 const tell=(title,text)=>dlg(title,'<p class="mu">'+esc(text)+'</p>','OK',()=>{});
-const enable=v=>['run','stp','rst','cust'].forEach(i=>g(i).disabled=!v);
+const enable=v=>['run','stp','cust'].forEach(i=>g(i).disabled=!v);
 function ask(){asked=true;if(accounts)dlg('Sign in','<p class="mu">Sign in with your account to see your sandboxes.</p>','Sign in',()=>{location.href='/login'});
  else tell('Sign in not available','Sign in is not available right now. Try again later.')}
 /* the card beside the sandbox (under it on narrow screens): problems and the bot's own log */
@@ -1555,7 +1555,7 @@ function apply(j){planEnd(j.ended);lockPaint(j);const first=lastCoin===null,b=j.
  let redraw=false;if(REAL!==real){REAL=real;redraw=true}
  if(!dirty){const next={...cfg,...j.cfg};if(Object.keys(j.cfg).some(k=>cfg[k]!==j.cfg[k])||V.off.join()!==j.off.join()){cfg=next;V.off=j.off.slice();redraw=true;if(DR&&DR.cfg)renderCfg()}}
  cfg.start=S.start;if(redraw){drawStudio();NV.apply()}
- mode=j.mode;running=mode==='running';setRun();enable(true);g('rst').hidden=real;
+ mode=j.mode;running=mode==='running';setRun();enable(true);
  const bd=document.querySelector('.bd');bd.textContent=real?'REAL MONEY':'prop · no money';bd.classList.toggle('real',real);
  const quiet=!!j.q;
  status(b.error?'bot not running':mode!=='running'?mode:quiet?'running · no market data':'running on server',running&&!b.error);
@@ -1824,16 +1824,17 @@ const MENU=(()=>{
  const live=()=>!!(SB.cur&&SB.cur.real),amount=()=>solf(S.cash||0);
  const close=()=>{el.hidden=true};
  function label(){const b=g('wlt');if(!b.dataset.srv)return;b.classList.toggle('real',live());b.classList.remove('on');
-  const h='<b>'+esc(amount())+'</b> <em>'+(live()?'Live':'Practice')+'</em> ▾';if(b.innerHTML!==h)b.innerHTML=h;b.title='Wallet: deposit and withdraw';b.setAttribute('aria-label',b.title+', '+amount())}
+  const h='<b>'+esc(amount())+'</b> <em>'+(live()?'Live':'Practice')+'</em> ▾';if(b.innerHTML!==h)b.innerHTML=h;b.title=live()?'Wallet: deposit and withdraw':'Practice wallet';b.setAttribute('aria-label',b.title+', '+amount())}
  const item=(k,t,d)=>`<button role="menuitem" data-m="${k}">${t}<small>${d}</small></button>`;
  function open(){if(!token)return ask();if(!el.hidden)return close();CASH.warm();
   el.innerHTML=`<div class="h"><span>${esc(SB.cur?SB.cur.name:'Sandbox')} · ${live()?'live, real money':'practice, no money'}</span><b>${esc(amount())}</b><span>free to trade</span></div>`
-   +item('dep','Deposit',live()?'Add SOL to the bot wallet':'For live trading')
-   +item('wd','Withdraw',live()?'Send SOL back to your wallet':'For live trading')
+   +(live()?item('dep','Deposit','Add SOL to the bot wallet')+item('wd','Withdraw','Send SOL back to your wallet')
+    :item('rst','Reset','Start the practice account again'))
    +item('page','Wallet overview','Results and recent trades')
    +item('set',live()?'Wallet settings':'Go live',live()?'Address, practice or live':'Trade with real SOL');
   el.hidden=false;const r=g('wlt').getBoundingClientRect();el.style.top=r.bottom+8+'px';el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px'}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;close();
+  if(m==='rst')return SERVER.reset();
   if(m==='dep'||m==='wd')return CASH.open(m);if(m==='page')return JOURNAL.show('wallet');live()?openWallets(''):goLive()});
  addEventListener('click',e=>{if(!el.hidden&&!el.contains(e.target)&&!g('wlt').contains(e.target))close()});
  addEventListener('keydown',e=>{if(e.key==='Escape')close()});addEventListener('resize',close);addEventListener('scroll',close,{passive:true});
