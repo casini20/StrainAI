@@ -1,0 +1,8 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),os=require('os'),path=require('path');
+test('support: each user sees only their own questions, three may wait, replies are kept',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sup-')),S=require('../support.js').create(dir);
+ const q=S.ask('ann','a@x.nl','How do I start?');S.ask('ann','a@x.nl','two two');S.ask('ann','a@x.nl','three');
+ assert.throws(()=>S.ask('ann','a@x.nl','four'),e=>e.code===429);assert.equal(S.mine('bob').length,0);
+ S.reply(q.id,'Press Start.');assert.equal(require('../support.js').create(dir).mine('ann').at(-1).reply,'Press Start.');
+ fs.rmSync(dir,{recursive:true,force:true})});

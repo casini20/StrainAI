@@ -294,6 +294,10 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 @media(max-width:760px){.ob-pick,.ob-3,.ob-2{grid-template-columns:1fr}.ob-hero{width:120px;height:120px}.ob-bots canvas{width:56px;height:56px}.ob-body header{margin:24px 0 16px}.ob-steps span{font-size:0;justify-content:center}.ob-steps i{font-size:12px}#onb .ob-foot button.go{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){#onb *,#onb *:before,#onb *:after{animation:none!important;transition:none!important}}
 #mew{position:relative}
+#sup[hidden]{display:none}#supb{width:38px;height:38px;border:1px solid var(--ln2);border-radius:10px;background:var(--sf2);color:var(--tx);font:600 17px "Inter Tight",system-ui,sans-serif;cursor:pointer}
+#supd{background:var(--sf2);color:var(--tx);border:1px solid var(--ln2);border-radius:14px;width:min(440px,92vw);max-height:86vh;padding:20px}#supd::backdrop{background:#000b}#supd h3{margin:0 0 4px}#supd p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}#supd small{opacity:.6}
+#supd textarea{box-sizing:border-box;width:100%;margin:12px 0 8px;padding:10px;background:#000;color:inherit;border:1px solid var(--ln2);border-radius:10px;font:inherit;resize:vertical}#supd .bt{display:flex;justify-content:flex-end;gap:8px}#supd .q{border-top:1px solid var(--ln2);margin-top:12px;padding-top:10px}
+@media(max-width:640px){header.top #sup{position:absolute;top:10px;right:104px}}
 #inb{position:relative}#inb[hidden]{display:none}#inbb{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--ln2);border-radius:10px;background:var(--sf2);color:var(--tx);cursor:pointer}#inbb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #inbb i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b4e;color:#fff;font:700 11px/18px "Inter Tight",system-ui,sans-serif;font-style:normal;text-align:center}#inbb i[hidden]{display:none}
 #inbp{position:absolute;right:0;top:46px;z-index:60;width:min(340px,calc(100vw - 24px));max-height:min(440px,70vh);overflow:auto;border:1px solid var(--ln2);border-radius:14px;background:var(--sf);box-shadow:0 14px 40px rgba(0,0,0,.6);padding:6px;text-align:left}#inbp[hidden]{display:none}
@@ -754,6 +758,8 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
   <div class="sub"><span class="lv" id="lv"></span><span id="st">connecting…</span></div>
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
   <div class="ct"><button id="wlt" class="ib" title="Wallet" aria-haspopup="true"></button><span class="ctsep"></span><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span></div>
+  <div id="sup" hidden><button id="supb" type="button" aria-label="Support" title="Support">?</button></div>
+  <dialog id="supd" aria-label="Support"></dialog>
   <div id="inb" hidden><button id="inbb" type="button" aria-label="Inbox" title="Inbox" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M8.5 8.8 12 12.3l3.5-3.5M8 5H6.4L3 12.8V18a2.5 2.5 0 0 0 2.5 2.5h13A2.5 2.5 0 0 0 21 18v-5.2L17.6 5H16M3 13h4.6c.5 0 .8.2 1 .7.4 1.4 1.7 2.3 3.4 2.3s3-.9 3.4-2.3c.2-.5.5-.7 1-.7H21"/></svg><i hidden></i></button><div id="inbp" role="dialog" aria-label="Inbox" hidden></div></div>
   <div id="mew"><button id="me" title="Account" aria-label="Account menu" aria-haspopup="true" aria-expanded="false"></button><div id="mem" hidden></div></div>
 </header>
@@ -2332,6 +2338,21 @@ const close=()=>{panel.hidden=true;fresh.clear();btn.setAttribute('aria-expanded
 btn.onclick=()=>{if(!panel.hidden)return close();panel.hidden=false;btn.setAttribute('aria-expanded','true');paint();seen();load()};
 document.addEventListener('click',e=>{if(!e.target.closest('#inb'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 if(EMBED===null){setTimeout(load,1500);setInterval(()=>{if(!document.hidden&&Date.now()-at>(box.hidden&&Date.now()-born<30000?5000:NGROK?60000:20000))load()},5000)}})();
+/* ---- support: ask a question, read the answers. The owner reads them on /owner. ---- */
+(()=>{const box=g('sup'),d=g('supd');let items=[],note='';
+const day=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function paint(){const old=d.querySelector('textarea'),typed=old?old.value:'';
+ d.innerHTML=`<h3>Support</h3><p><small>Ask us anything. The answer shows up here. Never send a password or private key.</small></p><form><textarea rows="4" maxlength="1000" required placeholder="Your question"></textarea><p role="status">${esc(note)}</p><div class="bt"><button type="button" class="ib">Close</button><button class="ib p">Send</button></div></form>`
+  +items.map(q=>`<div class="q"><small>You · ${day(q.at)}</small><p>${esc(q.text)}</p>${q.reply?`<small>StrainAI · ${day(q.replied)}</small><p>${esc(q.reply)}</p>`:'<small>Waiting for an answer</small>'}</div>`).join('');
+ const t=d.querySelector('textarea'),f=d.querySelector('form');t.value=typed;d.querySelector('[type=button]').onclick=()=>d.close();
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.p');b.disabled=true;
+  try{await SERVER.call('/support-api',{text:t.value});t.value='';note='Sent.';await load()}catch(x){note=x.message;paint()}}}
+async function load(){try{items=(await SERVER.call('/support-api')).items}catch(e){note=e.message}paint()}
+g('supb').onclick=()=>{note='';paint();d.showModal();load()};
+/* the owner answers questions on /owner, so the button is for everybody else. A server without support answers 404. */
+async function show(){if(!await SERVER.signedIn())return void(box.hidden=true);try{await SERVER.call('/support-api');box.hidden=false}catch(e){box.hidden=true}}
+/* the server can take a few seconds to be found after the page opens */
+if(EMBED===null){setTimeout(show,1500);setInterval(()=>{if(box.hidden&&!document.hidden)show()},5000)}})();
 /* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
 /* ---- Multi view: several sandboxes side by side, each one live in its own tile ---- */
 const MULTI=(()=>{const MK='agentdesk:multi';let shown=[],menu=false,before=null;

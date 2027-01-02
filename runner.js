@@ -28,6 +28,7 @@ const push=require('./push.js').create(__dirname);
 const data=RS.store(__dirname);
 /* money in and out, affiliate and plan news, per account */
 const IN=require('./inbox.js'),inbox=IN.create(__dirname,{chain:()=>chain()});
+const support=require('./support.js').create(__dirname);
 /* Accounts (optional): with OWNER_USER_ID set, people who sign in get their own practice sandboxes. A sandbox's user is ''
    for the owner, otherwise the account id. The owner signs in with that account. */
 const OWNER=(process.env.OWNER_USER_ID||'').trim(),whoIs=require('./auth.js').create(),accounts=require('./accounts.js').create(__dirname,process.env,fetch,id=>bills.active(id),id=>admin.planSet(id)),USER_MAXS=20;
@@ -601,6 +602,12 @@ const server=http.createServer(async(req,res)=>{try{
  if(path==='/inbox-api'){
   if(req.method==='GET'){watchDeposits(user,60000).catch(e=>console.error('inbox:',e.message));return send(res,200,inbox.view(user),req)}
   if(req.method==='POST'){const b=await body(req);return send(res,200,inbox.read(user,b.upTo))}}
+ /* support questions. Open to suspended accounts too, they may want to ask why. */
+ if(path==='/support-api'){
+  if(req.method==='GET')return send(res,200,{items:user===''?support.all():support.mine(user)},req);
+  if(req.method==='POST'){const b=await body(req);
+   if(user===''){const q=support.reply(String(b.id),b.text);inbox.add(q.user,{title:'Support answered',text:'Open the question mark button to read the reply.'});return send(res,200,{ok:true})}
+   const q=support.ask(user,whoIs.emailOf(user),b.text);inbox.add('',{title:'New support question',text:q.text,url:'/owner'});return send(res,200,{ok:true})}}
  /* a banned account can look, stop its bots and take its money out, nothing else */
  const banned=admin.banned(user),BANNED='This account is suspended. You can still stop your bot and withdraw your money.';
  if(banned&&req.method==='POST'&&!['/withdraw','/mode','/push'].includes(path))throw{code:403,msg:BANNED};
