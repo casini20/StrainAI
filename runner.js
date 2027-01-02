@@ -607,6 +607,7 @@ const server=http.createServer(async(req,res)=>{try{
   if(req.method==='GET')return send(res,200,{items:user===''?support.all():support.mine(user)},req);
   if(req.method==='POST'){const b=await body(req);
    if(user===''){const q=support.reply(String(b.id),b.text);inbox.add(q.user,{title:'Support answered',text:'Open the question mark button to read the reply.'});return send(res,200,{ok:true})}
+   if(b.action==='seen'){support.seen(user,b.upTo);return send(res,200,{ok:true})}
    const q=support.ask(user,whoIs.emailOf(user),b.text,b.subject,b.category);inbox.add('',{title:'New support question',text:q.subject,url:'/owner'});return send(res,200,{ok:true})}}
  /* a banned account can look, stop its bots and take its money out, nothing else */
  const banned=admin.banned(user),BANNED='This account is suspended. You can still stop your bot and withdraw your money.';

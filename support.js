@@ -16,5 +16,7 @@ function create(dir,now=Date.now){
   all:()=>list,
   ask(user,email,t,subject,category){const s=text(t),head=clean(subject).replace(/\n/g,' ').slice(0,80);if(head.length<3)throw{code:400,msg:'Give your question a subject.'};if(list.filter(x=>x.user===user&&!x.reply).length>=OPEN)throw{code:429,msg:`You have ${OPEN} questions waiting. We answer those first.`};
    const q={id:crypto.randomBytes(8).toString('hex'),user,email,subject:head,category:KINDS.includes(category)?category:KINDS[0],at:now(),text:s,reply:'',replied:0};list.unshift(q);list.length=Math.min(list.length,KEEP);save();return q},
-  reply(id,t){const s=text(t),q=list.find(x=>x.id===id);if(!q)throw{code:404,msg:'That question does not exist any more.'};q.reply=s;q.replied=now();save();return q}}}
+  reply(id,t){const s=text(t),q=list.find(x=>x.id===id);if(!q)throw{code:404,msg:'That question does not exist any more.'};q.reply=s;q.replied=now();q.seen=false;save();return q},
+  /* the user has looked at the answers that came in up to this time */
+  seen(user,upTo){let n=0;for(const q of list)if(q.user===user&&q.reply&&!q.seen&&q.replied<=Number(upTo)){q.seen=true;n++}if(n)save()}}}
 module.exports={create};

@@ -302,7 +302,7 @@ dialog select{display:block;width:100%;margin-top:6px;background:var(--bg)}
 #inbp .m b{display:block;font-size:13.5px;font-weight:600}#inbp .m span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px;overflow-wrap:anywhere}#inbp .m small{display:block;font-size:11px;color:var(--mu);margin-top:4px;opacity:.75}
 .tools{display:flex;align-items:center;gap:2px}@media(min-width:641px){header.top .tools{margin-left:-14px;padding-left:10px;border-left:1px solid var(--ln)}header.top #mew{margin-left:-20px}}.tools:not(:has(>div:not([hidden]))){display:none}#sup[hidden]{display:none}
 .tools #supb,.tools #inbb{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);cursor:pointer;transition:background .15s,color .15s}.tools #supb:hover,.tools #inbb:hover,.tools #inbb[aria-expanded=true]{color:var(--tx);background:color-mix(in srgb,var(--tx) 10%,transparent)}
-.tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tools #inbb i{top:1px;right:1px;box-shadow:0 0 0 2px var(--bg)}
+.tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tools #inbb i,.tools #supb i{position:absolute;top:1px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b4e;color:#fff;font:700 11px/18px "Inter Tight",system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}.tools #supb i[hidden]{display:none}
 #supd{background:var(--sf);color:var(--tx);border:1px solid var(--ln2);border-radius:16px;width:min(520px,calc(100vw - 24px));max-height:88vh;padding:0;box-shadow:0 24px 70px #000a;text-align:left}#supd::backdrop{background:#000b;backdrop-filter:blur(3px)}
 #supd header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 0}#supd h3{margin:0;font-size:19px;letter-spacing:-.01em}#supd header p{margin:3px 0 0;font-size:13px;color:var(--mu)}
 #supd .x{width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--mu);font-size:20px;line-height:1;cursor:pointer}#supd .x:hover{background:var(--sf2);color:var(--tx)}
@@ -769,7 +769,7 @@ body .trd .rt>.pill{grid-column:3;grid-row:1;justify-self:end}
   <span class="sp"></span><span class="chip" id="chip">READY</span><em class="bd">not connected</em>
   <div class="ct"><button id="wlt" class="ib" title="Wallet" aria-haspopup="true"></button><span class="ctsep"></span><button id="run" class="ib p"></button><button id="stp" class="ib" title="Stop: sell everything"></button><button id="ntf" class="ib" title="Phone notifications" hidden></button><span class="sp"></span></div>
   <div class="tools">
-  <div id="sup" hidden><button id="supb" type="button" aria-label="Support" title="Support" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.3M12 17.2v.1"/></svg></button></div>
+  <div id="sup" hidden><button id="supb" type="button" aria-label="Support" title="Support" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.3M12 17.2v.1"/></svg><i hidden></i></button></div>
   <div id="inb" hidden><button id="inbb" type="button" aria-label="Inbox" title="Inbox" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M8.5 8.8 12 12.3l3.5-3.5M8 5H6.4L3 12.8V18a2.5 2.5 0 0 0 2.5 2.5h13A2.5 2.5 0 0 0 21 18v-5.2L17.6 5H16M3 13h4.6c.5 0 .8.2 1 .7.4 1.4 1.7 2.3 3.4 2.3s3-.9 3.4-2.3c.2-.5.5-.7 1-.7H21"/></svg><i hidden></i></button><div id="inbp" role="dialog" aria-label="Inbox" hidden></div></div>
   </div>
   <dialog id="supd" aria-label="Support"></dialog>
@@ -2365,20 +2365,26 @@ function paint(){
    <div class="ft"><small><span id="supn">${draft.text.length}</span> / 1000 · never send a password or private key</small><button class="send">Send question</button></div></form>`
   :(sent?'<p class="ok" role="status">Your question was sent. You get an inbox message when we answer.</p>':'')+(items.length?items.map(card).join(''):`<p class="none">${err?esc(err):'You have not asked anything yet.'}</p>`)}</div>`;
  d.querySelector('.x').onclick=()=>d.close();
- d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;err='';sent=false;paint()});
+ d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;err='';sent=false;paint();seen()});
  const f=d.querySelector('form');if(!f)return;
  f.oninput=()=>{draft={category:f.elements.category.value,subject:f.elements.subject.value,text:f.elements.text.value};g('supn').textContent=draft.text.length};
  f.onsubmit=async e=>{e.preventDefault();f.oninput();const b=f.querySelector('.send');b.disabled=true;
   try{await SERVER.call('/support-api',{...draft});draft={category:KINDS[0],subject:'',text:''};err='';sent=true;tab='mine';await load()}catch(x){err=x.message;paint()}}}
 /* repaints only the list, so an answer that loads never takes the cursor out of the form */
+/* the red number: answers that have not been looked at yet. Looking at "My questions" clears it. */
+const unread=()=>items.filter(q=>q.reply&&!q.seen);
+function badge(){const n=unread().length,i=g('supb').querySelector('i');i.hidden=!n;i.textContent=n>9?'9+':n;g('supb').setAttribute('aria-label',n?`Support, ${n} new`:'Support')}
+async function seen(){const un=unread();if(!d.open||tab!=='mine'||!un.length)return;const upTo=Math.max(...un.map(q=>q.replied));un.forEach(q=>q.seen=true);badge();
+ try{await SERVER.call('/support-api',{action:'seen',upTo})}catch(e){}}
 async function load(){try{items=(await SERVER.call('/support-api')).items}catch(e){err=e.message}
- if(tab==='mine')paint();else{const b=d.querySelector('[data-t=mine]');if(b)b.textContent='My questions'+(items.length?' ('+items.length+')':'')}}
-g('supb').onclick=()=>{err='';sent=false;paint();d.showModal();load()};
+ badge();
+ if(tab==='mine'){paint();seen()}else{const b=d.querySelector('[data-t=mine]');if(b)b.textContent='My questions'+(items.length?' ('+items.length+')':'')}}
+g('supb').onclick=()=>{err='';sent=false;if(unread().length)tab='mine';paint();d.showModal();seen();load()};
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
 /* the owner answers questions on /owner, so the button is for everybody else. A server without support answers 404. */
-async function show(){if(!await SERVER.signedIn())return void(box.hidden=true);try{await SERVER.call('/support-api');box.hidden=false}catch(e){box.hidden=true}}
+async function show(){if(!await SERVER.signedIn())return void(box.hidden=true);try{items=(await SERVER.call('/support-api')).items;box.hidden=false;badge()}catch(e){box.hidden=true}}
 /* the server can take a few seconds to be found after the page opens */
-if(EMBED===null){setTimeout(show,1500);setInterval(()=>{if(box.hidden&&!document.hidden)show()},5000)}})();
+if(EMBED===null){setTimeout(show,1500);let at=0;setInterval(()=>{if(!document.hidden&&(box.hidden||Date.now()-at>20000)){at=Date.now();show()}},5000)}})();
 /* ---- first-run setup for new accounts: name and skin, risk level, practice or real. /dashboard#welcome previews it. ---- */
 /* ---- Multi view: several sandboxes side by side, each one live in its own tile ---- */
 const MULTI=(()=>{const MK='agentdesk:multi';let shown=[],menu=false,before=null;
