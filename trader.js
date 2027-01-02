@@ -229,7 +229,11 @@ function createTrader({c,api,feeds,dir,store=null,shadow=null,coins=null,now=Dat
     return{date,from:'supabase',trades:all,missing:Math.max(0,n-all.length)}}
    catch(e){return{date,from:'file',trades:local,missing:Math.max(0,n-local.length),note:e.message}}}
   return{date,from:'file',trades:local,missing:Math.max(0,n-local.length)}}
+ /* the market numbers at the moment of buying: the coin panel shows how each one has moved since. Never holds up a buy. */
+ async function snapEntry(p){try{const r=await feeds('/api/coin?mint='+p.mint),m=r&&r.status<400&&r.body;if(!m||!(m.px>0))return;
+  p.snap={px:+m.px,mc:m.mc,fdv:m.fdv,liq:m.liq,vol:m.vol,tx:m.tx};save()}catch(e){}}
  function open(x,qty,cost){if(shadow)shadow.bought(x.mint);S.pos.push({sym:x.sym,mint:x.mint,qty:String(qty),spent:x.spent,cost,value:x.value,peak:x.value,t0:x.t0,quotedAt:now(),fails:0,hist:[1],hs:[0],feat:x.feat,rv:VER.cur});S.pending=null;S.buys++;save();
+  snapEntry(S.pos[S.pos.length-1]);
   V.cash-=cost;marked=0;V.chip='ENTERED · '+x.sym;V.vd=`${x.sym} bought for ${sol(cost)}`;V.chips.forEach(k=>{if(k.id===x.mint){k.ok=true;k.txt='entered'}});
   log(`BOUGHT ${x.sym} for ${sol(cost)} (fees included)`);
   tell({type:'buy',sym:x.sym,mint:x.mint,cost,real:c.real})}
@@ -448,7 +452,7 @@ function createTrader({c,api,feeds,dir,store=null,shadow=null,coins=null,now=Dat
  function dashboard(){const L=v=>v/LAM,tok={},add=id=>{if(V.tok[id])tok[id]=V.tok[id]};
   V.chips.forEach(x=>add(x.id));V.st.forEach(x=>x.h.forEach(h=>add(h.id)));S.closed.slice(0,200).forEach(x=>add(x.mint));
   const pos=S.pos.map(p=>{const price=p.value/p.spent;tok[p.mint]={...V.tok[p.mint],id:p.mint,addr:p.mint,sym:p.sym,price,hist:p.hist};
-   return{t:{id:p.mint,sym:p.sym,price},t0:p.t0,entry:1,sh:L(p.spent),cost:L(p.cost),nop:p.nop||0,nk:p.nopKind||''}});
+   return{t:{id:p.mint,sym:p.sym,price},t0:p.t0,entry:1,sh:L(p.spent),cost:L(p.cost),nop:p.nop||0,nk:p.nopKind||'',snap:p.snap||null,feat:p.feat||null}});
   const closed=S.closed.slice(0,200).map(x=>({at:x.at,id:x.mint,sym:x.sym,pnl:L(x.pnl),pct:x.cost?(x.got/x.cost-1)*100:0,why:shownWhy(x.why),dur:x.dur||0}));
   const today=S.day===new Date(now()).toISOString().slice(0,10)?S.dayPnl:0;
   return{tok,s:{start:L(S.start),cash:L(c.real?V.cash:S.start+S.total-invested()),real:L(S.total),today:L(today),pos,closed,hist:V.hist.map(([x,e])=>[x,L(e)]),pk:L(V.pk),dd:V.dd,st:V.st,chips:V.chips,chip:V.chip,vd:V.vd,
